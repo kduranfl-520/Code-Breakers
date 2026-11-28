@@ -1173,7 +1173,7 @@ MODULES.push({
 });
 
 /* ===== Code-doku ===== */
-const CD_WORDS = ['LOCKSMITH', 'DANGEROUS', 'SUBMARINE', 'NIGHTMARE', 'CHAMPIONS', 'FORMULATE', 'DUCKLINGS', 'HYDRAULIC'];
+const CD_WORDS = ['LOCKSMITH', 'DANGEROUS', 'SUBMARINE', 'NIGHTMARE', 'CHAMPIONS', 'FORMULATE', 'DUCKLINGS', 'HYDRAULIC', 'DARK HOUSE', 'GOLD MINES', 'HOT SPRING'];
 function sudokuCount(g, limit) {
   const rows = new Array(9).fill(0), cols = new Array(9).fill(0), box = new Array(9).fill(0);
   for (let i = 0; i < 81; i++) if (g[i] >= 0) { const b = 1 << g[i], r = (i / 9) | 0, c = i % 9; rows[r] |= b; cols[c] |= b; box[((r / 3) | 0) * 3 + ((c / 3) | 0)] |= b; }
@@ -1200,7 +1200,7 @@ function sudokuCount(g, limit) {
 }
 function genCD(seed, diff) {
   const r = rngFrom(seed);
-  const word = pick(CD_WORDS, r);
+  const phrase = pick(CD_WORDS, r), word = phrase.replace(/ /g, ''), gapAt = phrase.indexOf(' ');
   const rp = shuffle([0, 1, 2], r), cp = shuffle([0, 1, 2], r);
   const rowOrder = shuffle([0, 1, 2], r).flatMap(b => shuffle([0, 1, 2], r).map(x => b * 3 + x));
   const colOrder = shuffle([0, 1, 2], r).flatMap(b => shuffle([0, 1, 2], r).map(x => b * 3 + x));
@@ -1218,12 +1218,12 @@ function genCD(seed, diff) {
     const keep = puz[i]; puz[i] = -1;
     if (sudokuCount(puz.slice(), 2) !== 1) puz[i] = keep; else clues--;
   }
-  return { word, sol, given: puz.map((d, i) => d >= 0 ? sol[i] : ''), letters: [...word].sort() };
+  return { word, phrase, gapAt, sol, given: puz.map((d, i) => d >= 0 ? sol[i] : ''), letters: [...word].sort() };
 }
 MODULES.push({
   id: 'codedoku', name: 'Code-doku', badge: '9×9',
   desc: 'Sudoku with letters; a word hides in the shaded row',
-  how: 'Fill the grid so every row, column and 3×3 box holds each of the nine letters once. Tap a square, then a letter. Pencil mode jots small notes. When you finish, the shaded middle row spells a secret word.',
+  how: 'Fill the grid so every row, column and 3×3 box holds each of the nine letters once. Tap a square, then a letter. Pencil mode jots small notes. When you finish, the shaded middle row spells a secret word or phrase (a thick bar marks where a new word begins).',
   create(seed, level, ctx, diff) {
     const G = genCD(seed, diff);
     const val = G.given.slice(), notes = Array.from({ length: 81 }, () => new Set());
@@ -1232,6 +1232,7 @@ MODULES.push({
     const els = [];
     for (let i = 0; i < 81; i++) {
       const e = h('div', { class: 'cdc', onclick: () => { sel = i; render(); } }, h('span', { class: 'v' }), h('span', { class: 'nt' }));
+      if (G.gapAt > 0 && i === 36 + G.gapAt) e.style.boxShadow = 'inset 4px 0 0 #b0661a';
       els.push(e); grid.append(e);
     }
     const word = h('div', { class: 'hidden', text: '' });
@@ -1257,7 +1258,7 @@ MODULES.push({
       ctx.markKeys(new Set(G.letters.filter(l => (cnt[l] || 0) >= 9)));
     }
     function check() {
-      if (val.every((v, i) => v === G.sol[i])) { word.textContent = 'Hidden word: ' + G.word; grid.classList.add('solved'); ctx.win({ note: 'The shaded row spells ' + G.word + '.' }); }
+      if (val.every((v, i) => v === G.sol[i])) { word.textContent = 'Hidden ' + (G.gapAt > 0 ? 'phrase: ' : 'word: ') + G.phrase; grid.classList.add('solved'); ctx.win({ note: 'The shaded row spells ' + G.phrase + '.' }); }
     }
     const keys = { rows: [G.letters.slice(0, 5), G.letters.slice(5).concat([{ label: '⌫', key: 'BACK', cls: 'wide' }]), [{ label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] };
     render();
@@ -2996,7 +2997,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '75 · Nov 28';
+const APP_VERSION = '76 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
