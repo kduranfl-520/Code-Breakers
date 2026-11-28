@@ -339,6 +339,9 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .cwside.below .xtray{grid-template-columns:repeat(13,1fr);gap:4px}
 .cwside.below .xt{font-size:clamp(12px,3.4vw,18px);padding:4px 0}
 .xw{box-sizing:border-box}.xc{min-width:0;min-height:0;overflow:hidden}
+
+.xc .ka.sumok,.xc .kd.sumok{color:#3fe06a!important;text-shadow:0 0 4px rgba(63,224,106,.6)}
+.xc .ka.sumbad,.xc .kd.sumbad{color:#ff5a4a!important;text-shadow:0 0 4px rgba(255,90,74,.5)}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1834,6 +1837,13 @@ MODULES.push({
     }
     function render() {
       const bd = bad();
+      G.runs.forEach(run => {
+        const sp = els[run.start] && els[run.start].children[run.dir === 'h' ? 0 : 1]; if (!sp) return;
+        const vs = run.cells.map(c => val[c]);
+        const full = vs.every(Boolean);
+        const good = full && vs.reduce((a, b) => a + b, 0) === run.sum && new Set(vs).size === vs.length;
+        sp.className = (run.dir === 'h' ? 'ka' : 'kd') + (full ? (good ? ' sumok' : ' sumbad') : '');
+      });
       G.order.forEach(i => { els[i].className = 'xc' + (i === sel ? ' sel' : '') + (G.given[i] ? ' given' : '') + (bd.has(i) || (showBad && val[i] && val[i] !== G.sol[i]) ? ' bad' : (showBad && val[i] && !G.given[i] ? ' ok' : '')); els[i].firstChild.textContent = val[i] || ''; els[i].lastChild.textContent = val[i] ? '' : [...notes[i]].sort().join(''); });
     }
     function check() {
@@ -2845,7 +2855,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '54 · Nov 28';
+const APP_VERSION = '55 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
