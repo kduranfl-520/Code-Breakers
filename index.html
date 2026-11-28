@@ -1792,7 +1792,7 @@ const FL_ITEMS = [
 MODULES.push({
   id: 'lastlines', name: 'Famous Last Lines', badge: '“ ”',
   desc: 'Finish the closing line of a themed story',
-  how: 'Each line is the ending of a story in the puzzle theme, with its last word missing. The hint in brackets gives the first letter and length. Type the missing word.',
+  how: 'Each line is a famous line from the puzzle fandom, or a story ending in the theme, with one word missing. Type the missing word. Any letter and length hint is shown in brackets.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [4, 4, 5, 5][diff];
@@ -2168,7 +2168,16 @@ function applyThemeData(id) {
     const pool = uniq(W.filter(w => w.length >= 4 && w.length <= 8)); const rr = rngFrom(12345);
     const sh = shuffle(pool, rr); const tl = shuffle(T, rr);
     const lab = F.length === 1 ? F[0].label : 'Adventure';
-    setIn(FL_ITEMS, sh.slice(0, 12).map((w, i) => [TT[i % TT.length] + ' ' + lab, tl[i % tl.length].replace('____', '____ (' + w[0] + ', ' + w.length + ' letters)'), w]));
+    const REAL = {
+      potter: ['Harry Potter', [['All was ____.','WELL'],['Mischief ____.','MANAGED'],['"After all this time?" "____."','ALWAYS'],['"You\'re a ____, Harry."','WIZARD'],['It does not do to dwell on dreams and forget to ____.','LIVE'],['The scar had not ____ Harry for nineteen years.','PAINED'],['Dobby is a ____ elf.','FREE']]],
+      marvel: ['Marvel movies', [['I am ____ Man.','IRON'],['I can do this all ____.','DAY'],['Avengers, ____!','ASSEMBLE'],['I am ____.','GROOT'],['____ forever!','WAKANDA'],['I am ____.','INEVITABLE'],['Hulk ____!','SMASH'],['I\'m always ____.','ANGRY'],['Whatever it ____.','TAKES']]],
+      trek: ['Star Trek', [['Live long and ____.','PROSPER'],['Resistance is ____.','FUTILE'],['Beam me up, ____.','SCOTTY'],['To ____ go where no one has gone before.','BOLDLY'],['Space, the final ____.','FRONTIER'],['Highly ____.','ILLOGICAL'],['Fascinating.','FASCINATING'],['Make it ____.','SO']]],
+      wars: ['Star Wars', [['May the ____ be with you.','FORCE'],['I am your ____.','FATHER'],['Do or do not, there is no ____.','TRY'],['These aren\'t the ____ you\'re looking for.','DROIDS'],['I have a bad ____ about this.','FEELING'],['It\'s a ____!','TRAP'],['Help me, Obi-Wan Kenobi, you\'re my only ____.','HOPE'],['I find your lack of ____ disturbing.','FAITH'],['Never tell me the ____.','ODDS']]],
+      fantasy: ['Lord of the Rings', [['One Ring to ____ them all.','RULE'],['You shall not ____!','PASS'],['My ____.','PRECIOUS'],['Not all those who ____ are lost.','WANDER'],['Fly, you ____!','FOOLS'],['Well, I\'m ____.','BACK'],['In a hole in the ground there lived a ____.','HOBBIT'],['Even the smallest person can change the course of the ____.','FUTURE']]],
+    };
+    const rl = F.length === 1 && REAL[ids[0]];
+    if (rl) setIn(FL_ITEMS, rl[1].filter(x => x[1] !== 'SO' && x[1] !== 'FASCINATING').map(x => [rl[0], x[0], x[1]]));
+    else setIn(FL_ITEMS, sh.slice(0, 12).map((w, i) => [TT[i % TT.length] + ' ' + lab, tl[i % tl.length].replace('____', '____ (' + w[0] + ', ' + w.length + ' letters)'), w]));
   }
   setIn(PC_WORDS, pad(W.filter(w => w.length === 5), ORIG.pc, 30));
   const sets = [];
