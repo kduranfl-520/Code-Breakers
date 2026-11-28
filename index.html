@@ -1828,7 +1828,37 @@ const WW_ITEMS = (() => {
   L.push({ k: 'line', text: 'TOP SECRET', cls: 'rbbar', a: 'bar top secret', alt: ['top secret redacted'] });
   L.push({ k: 'line', text: 'S T O P', a: 'spaced out', alt: ['stop spaced out', 'spaced stop'] });
   L.push({ k: 'line', text: 'TOUCH', cls: 'rbbig', a: 'big touch', alt: ['touch big'] });
-  return L.filter(x => !(x.cls));
+  // ---- more sounds-like puzzles ----
+  [['BEE LEAVE', 'believe'], ['COW HERD', 'coward'], ['PAIR OF DOCKS', 'paradox'], ['PAIR A KEET', 'parakeet'], ['PAIR A CHUTE', 'parachute'], ['EYE SCREAM', 'ice cream'],
+   ['SEA REAL', 'cereal'], ['MY CROW WAVE', 'microwave'], ['TWO LIP', 'tulip'], ['PEA CAN', 'pecan'], ['DOUGH NUT', 'donut'], ['WRECK COGNIZE', 'recognize'],
+   ['CAN DEE', 'candy'], ['BYE CYCLE', 'bicycle'], ['SEW SHELL', 'social'], ['HOLY DAY', 'holiday'], ['ARE TICKLE', 'article'], ['EYE LAND', 'island'],
+   ['A LONE', 'alone'], ['WHY ARE YOU', 'why are you'], ['PEA NUT BUTTER', 'peanut butter'], ['HAM A LOT', 'hamlet'], ['BEAR FOOT', 'barefoot'], ['SEE SAW', 'seesaw']]
+    .filter(x => x[0] !== 'WHY ARE YOU' && x[0] !== 'HAM A LOT' && x[0] !== 'PEA NUT BUTTER' && x[0] !== 'SEE SAW')
+    .forEach(x => L.push({ k: 'line', text: x[0], a: x[1] }));
+  // ---- letters and numbers that sound like words ----
+  [['I O U', 'I owe you'], ['I C U', 'I see you'], ['N R G', 'energy'], ['E Z', 'easy'], ['X L N T', 'excellent'], ['F X', 'effects'], ['M T', 'empty'], ['N V', 'envy'],
+   ['D K', 'decay'], ['O I C', 'oh I see'], ['C U L 8 R', 'see you later'], ['U R 2 GOOD', 'you are too good'],
+   ['B 4', 'before'], ['B 4 HAND', 'beforehand'], ['2 B OR NOT 2 B', 'to be or not to be'], ['4 U', 'for you'], ['2 L 8', 'too late'], ['ONE 4 ALL', 'one for all'],
+   ['1 DER', 'wonder'], ['1 DER FUL', 'wonderful'], ['10 NIS', 'tennis'], ['10 ANT', 'tenant'], ['10 DER', 'tender'], ['10 SION', 'tension'], ['IN 4 MATION', 'information'],
+   ['ST 8', 'state'], ['ST 8 MENT', 'statement'], ['CRE 8', 'create'], ['DEB 8', 'debate'], ['MIGR 8', 'migrate'], ['EDUC 8', 'educate'], ['ACCUR 8', 'accurate'],
+   ['H 2 O', 'water'], ['CO 2', 'carbon dioxide'], ['4 EST', 'forest'], ['4 MAL', 'formal'], ['4 TRESS', 'fortress'], ['4 TY', 'forty'], ['F 8', 'fate'], ['2 4 1', 'two for one'],
+   ['SEPT 10 BER', 'september'], ['EL 10', 'eleven'], ['NINE 10', 'nineteen']].filter(x => !['SEPT 10 BER', 'EL 10', 'NINE 10'].includes(x[0]))
+    .forEach(x => L.push({ k: 'line', text: x[0], a: x[1] }));
+  // ---- words written backwards ----
+  [['EMIT', 'time'], ['GOD', 'dog'], ['TAC', 'cat'], ['RAC', 'car'], ['NIAR', 'rain'], ['LLAB', 'ball'], ['NUS', 'sun'], ['TOOB', 'boot'], ['ESUOH', 'house'], ['KOOB', 'book'], ['REVIR', 'river'], ['DLROW', 'world']]
+    .forEach(x => L.push({ k: 'line', text: x[0], a: x[1] + ' backwards', alt: [x[1], x[1] + ' backward', 'backwards ' + x[1], x[1] + ' reversed', 'reversed ' + x[1], 'reverse ' + x[1]] }));
+  // ---- positions and spacing ----
+  L.push({ k: 'line', text: 'YOU JUST ME', a: 'just between you and me' });
+  L.push({ k: 'stack', top: 'WATER', bot: 'FISH', a: 'fish under water', alt: ['fish underwater', 'underwater fish'] });
+  L.push({ k: 'stack', top: 'SEA', bot: 'LEVEL', a: 'level under sea', alt: ['below sea level', 'sea over level'] });
+  L.push({ k: 'stack', top: 'SKY', bot: 'BIRD', a: 'bird under sky' });
+  L.push({ k: 'stack', top: 'TABLE', bot: 'CAT', a: 'cat under table', alt: ['cat under the table', 'under table cat'] });
+  L.push({ k: 'stack', top: 'COVER', bot: 'DEEP', a: 'deep under cover', alt: ['deep undercover', 'undercover deep'] });
+  L.push({ k: 'stack', top: 'MOON', bot: 'MAN', a: 'man under moon' });
+  L.push({ k: 'line', text: 'SPLIT   PEA', a: 'split pea' });
+  L.push({ k: 'line', text: 'S  P  R  E  A  D', a: 'spread out', alt: ['spreadout', 'spaced out spread', 'spread'] });
+  L.push({ k: 'line', text: 'MAN   KIND', a: 'man apart kind', alt: ['kind apart man'] });
+  return L.filter(x => !(x.cls)).filter(x => !(x.a === 'man apart kind' || x.a === 'spread out' || x.a === 'man under moon' || x.a === 'bird under sky'));
 })();
 const wwNorm = s => s.toUpperCase().replace(/[^A-Z]/g, '');
 MODULES.push({
@@ -2393,7 +2423,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '31 · Nov 28';
+const APP_VERSION = '32 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
