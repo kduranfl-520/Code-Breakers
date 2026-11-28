@@ -465,6 +465,7 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .hwans{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .hwbox{width:34px;height:42px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:6px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73;cursor:pointer}
 .hwbox.sel{background:#f6d77c}.hwbox.bad{background:#f3c9c1;color:var(--red)}
+.aqclue .dim{opacity:.22}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1720,7 +1721,7 @@ MODULES.push({
       const wd = x.word.toUpperCase();
       const b = { ans: wd, val: '', clue: scramble(wd) };
       b.el = h('span', { class: 'aqb', onclick: () => { sel0.i = blanks.indexOf(b); render(); } });
-      para.append(document.createTextNode(x.pre), h('span', { class: 'aqclue', text: b.clue + ' ' }), b.el, document.createTextNode(x.post + ' '));
+      b.cl = h('span', { class: 'aqclue' }); para.append(document.createTextNode(x.pre), b.cl, document.createTextNode(' '), b.el, document.createTextNode(x.post + ' '));
       blanks.push(b);
     });
     const norm = s => s.split('').sort().join('');
@@ -1730,6 +1731,9 @@ MODULES.push({
         const full = b.val.length >= b.ans.length;
         const bad = showBad && full && !okWord(b, b.val);
         b.el.className = 'aqb' + (i === sel0.i ? ' sel' : '') + (full && okWord(b, b.val) ? ' ok' : '') + (bad ? ' bad' : '');
+        const left = {}; for (const c of b.val) left[c] = (left[c] || 0) + 1;
+        b.cl.textContent = '';
+        for (const c of b.clue) { const used = c !== ' ' && left[c] > 0; if (used) left[c]--; b.cl.append(h('span', { class: used ? 'dim' : '', text: c })); }
         b.el.textContent = '';
         if (diff <= 1) { for (let k = 0; k < b.ans.length; k++) b.el.append(h('span', { class: 'aqc', text: b.val[k] || '' })); }
         else b.el.append(h('span', { class: 'aqf', text: b.val || ' ' }));
@@ -3246,7 +3250,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '85 · Nov 28';
+const APP_VERSION = '86 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
