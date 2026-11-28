@@ -510,6 +510,18 @@ html.dark .figrid .xc.blk{background:#fff}
 .figrid .xc.given{background:#aaa597}
 .figrid .xc.sel{background:#f6d77c}.figrid .xc.bad{background:#f3c9c1}.figrid .xc.ok{background:#cfe9c9}
 .figrid .xc.cand{background:#dfe9ff!important}
+
+.cfhead,.cfrow{display:grid;grid-template-columns:34px repeat(var(--m,3),minmax(0,1fr));gap:6px;align-items:center;max-width:520px;margin:0 auto}
+.cfhead{margin-bottom:6px}.cfh{color:#fff;text-align:center;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:1px;padding:5px 2px;border-radius:7px}
+.cfgrid{display:flex;flex-direction:column;gap:7px;max-width:520px;margin:0 auto}
+.cfnum{width:30px;height:38px;display:flex;align-items:center;justify-content:center;background:#e8c97a;border-radius:6px;font:800 20px Georgia,serif;color:#3b2f1a}
+.cfslot{min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 4px;background:#f6ecd2;border:2px dashed var(--cc);border-radius:10px;cursor:pointer;font:700 14px/1.1 Georgia,serif;color:#1f3a73}
+.cfslot.empty{color:var(--cc);opacity:.7}.cfslot:not(.empty){border-style:solid;background:#fffaf0}
+.cfslot.sel{background:#f6d77c;border-style:solid}.cfslot.given{background:#e8dec4}.cfslot.bad{background:#f3c9c1}
+.cfbank{min-height:46px;align-items:center}.cfchip{font-size:14px;padding:5px 12px;border-width:2px}.cfhint{font:italic 14px Georgia,serif;color:#8b7a5a}
+@media(max-width:560px){.cfslot{font-size:12px}}
+.cfgrid,.cfrow,.cfhead{width:100%;box-sizing:border-box}
+.cfh{white-space:nowrap;font-size:10px;letter-spacing:.5px}.cfeq li{font-size:14px!important;line-height:1.25}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2082,102 +2094,175 @@ MODULES.push({
   },
 });
 
-/* ---- Spy Lineup ---- */
-function luText(c, nm) {
+/* ---- Case File (match agents, covers and items to desks) ---- */
+const CF_ICS = [['●', '#9b4474'], ['▲', '#2f6f7e'], ['◆', '#8a6425'], ['■', '#3f5fa8']];
+const CF_THEMES = [
+  { name: 'Spy Ring', unit: 'desk', attrs: [
+    { h: 'AGENT', v: ['Ace Monroe', 'Blake Hart', 'Cleo Voss', 'Dax Rivera', 'Eve Lindqvist', 'Finn Okoro'], t: v => v },
+    { h: 'COVER', v: ['baker', 'pilot', 'tailor', 'florist', 'waiter', 'diver'], t: v => 'the ' + v },
+    { h: 'CARRIES', v: ['umbrella', 'briefcase', 'camera', 'violin case', 'lantern', 'newspaper'], t: v => 'whoever carries the ' + v },
+    { h: 'DRINK', v: ['tea', 'espresso', 'cocoa', 'lemonade', 'whiskey', 'soda'], t: v => 'whoever is drinking ' + v }] },
+  { name: 'Midnight Casino', unit: 'room', attrs: [
+    { h: 'PLAYER', v: ['Bianca Reymond', 'Cordelia Frost', 'Dmitri Vale', 'Esme Laurent', 'Felix Brandt', 'Gwen Ashby'], t: v => v },
+    { h: 'PLAYING', v: ['poker', 'roulette', 'blackjack', 'baccarat', 'craps', 'keno'], t: v => 'the ' + v + ' player' },
+    { h: 'CHIP COLOR', v: ['ivory', 'silver', 'crimson', 'emerald', 'gold', 'onyx'], t: v => 'whoever stacked the ' + v + ' chips' },
+    { h: 'APERITIF', v: ['negroni', 'martini', 'spritz', 'sherry', 'vermouth', 'campari'], t: v => 'the player drinking the ' + v }] },
+  { name: 'The Late Shift', unit: 'desk', attrs: [
+    { h: 'EMPLOYEE', v: ['Quentin Ash', 'Rosa Delgado', 'Umar Haddad', 'Zoe Park', 'Maya Chen', 'Leo Brandt'], t: v => v },
+    { h: 'DEPARTMENT', v: ['facilities', 'research', 'sales', 'security', 'legal', 'payroll'], t: v => 'the employee from ' + v },
+    { h: 'LUNCH', v: ['sandwich', 'salad', 'soup', 'noodles', 'burrito', 'pizza'], t: v => 'whoever ate the ' + v },
+    { h: 'DRINK', v: ['hot chocolate', 'coffee', 'green tea', 'cola', 'juice', 'water'], t: v => 'the employee with the ' + v }] },
+  { name: 'Night Train', unit: 'compartment', attrs: [
+    { h: 'PASSENGER', v: ['Ines Calder', 'Jonas Pike', 'Kira Novak', 'Luca Moretti', 'Nora Whitfield', 'Omar Sayed'], t: v => v },
+    { h: 'JOB', v: ['doctor', 'violinist', 'painter', 'banker', 'chef', 'professor'], t: v => 'the ' + v },
+    { h: 'LUGGAGE', v: ['trunk', 'hatbox', 'satchel', 'suitcase', 'crate', 'portfolio'], t: v => 'whoever has the ' + v },
+    { h: 'SNACK', v: ['biscuits', 'oranges', 'chocolate', 'sandwiches', 'pastries', 'almonds'], t: v => 'whoever is eating the ' + v }] },
+  { name: 'Manor Weekend', unit: 'bedroom', attrs: [
+    { h: 'GUEST', v: ['Lady Ashford', 'Major Pryce', 'Doctor Wren', 'Miss Calloway', 'Colonel Thorne', 'Reverend Hale'], t: v => v },
+    { h: 'HOBBY', v: ['chess', 'archery', 'painting', 'birdwatching', 'gardening', 'fencing'], t: v => 'the guest who loves ' + v },
+    { h: 'GIFT', v: ['clock', 'brooch', 'telescope', 'snuffbox', 'vase', 'fan'], t: v => 'whoever brought the ' + v },
+    { h: 'DESSERT', v: ['trifle', 'tart', 'pudding', 'sorbet', 'cake', 'custard'], t: v => 'whoever ordered the ' + v }] },
+];
+const cfCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function cfEval(c, loc) {
+  const d = e => loc[e.a][e.v];
+  const a = d(c.x), b = c.y ? d(c.y) : 0, z = c.z ? d(c.z) : 0, n = loc[0].length;
   switch (c.k) {
-    case 'pos': return nm[c.x] + ' is in spot ' + (c.p + 1) + '.';
-    case 'left': return nm[c.x] + ' is somewhere left of ' + nm[c.y] + '.';
-    case 'imm': return nm[c.x] + ' is directly left of ' + nm[c.y] + '.';
-    case 'next': return nm[c.x] + ' is right next to ' + nm[c.y] + '.';
-    case 'nn': return nm[c.x] + ' is not next to ' + nm[c.y] + '.';
-    case 'end': return nm[c.x] + ' is at one end of the line.';
-    case 'ne': return nm[c.x] + ' is not at either end.';
-    case 'btw': return nm[c.x] + ' is somewhere between ' + nm[c.y] + ' and ' + nm[c.z] + '.';
-    case 'gap': return 'Exactly one person stands between ' + nm[c.x] + ' and ' + nm[c.y] + '.';
-  }
-}
-function luEval(c, P, n) {
-  const a = P[c.x], b = P[c.y], d = P[c.z];
-  switch (c.k) {
+    case 'same': return a === b;
+    case 'diff': return a !== b;
     case 'pos': return a === c.p;
-    case 'left': return a < b;
     case 'imm': return a + 1 === b;
+    case 'left': return a < b;
     case 'next': return Math.abs(a - b) === 1;
-    case 'nn': return Math.abs(a - b) !== 1;
     case 'end': return a === 0 || a === n - 1;
     case 'ne': return a !== 0 && a !== n - 1;
-    case 'btw': return (b < a && a < d) || (d < a && a < b);
-    case 'gap': return Math.abs(a - b) === 2;
+    case 'btw': return (b < a && a < z) || (z < a && a < b);
   }
 }
+const cfMax = c => Math.max(c.x.a, c.y ? c.y.a : 0, c.z ? c.z.a : 0);
+let CF_PERMS = {};
 function luPerms(n) {
   const out = [], a = [...Array(n).keys()];
-  const rec = (k) => { if (k === n) { out.push(a.slice()); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
+  const rec = k => { if (k === n) { out.push(a.slice()); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
   rec(0); return out;
 }
-function luGen(r, n, diff) {
-  const kinds = [['pos', 'imm', 'left', 'next', 'end'], ['imm', 'left', 'next', 'nn', 'end', 'ne', 'pos'], ['left', 'next', 'nn', 'ne', 'btw', 'end'], ['left', 'nn', 'ne', 'btw', 'gap', 'next'], ['left', 'nn', 'ne', 'btw', 'gap']][diff];
-  const all = luPerms(n), sol = pick(all, r);
-  const rnd = () => {
-    const k = pick(kinds, r), x = Math.floor(r() * n);
-    const o = [...Array(n).keys()].filter(i => i !== x), y = pick(o, r), z = pick(o.filter(i => i !== y), r);
-    return { k, x, y, z, p: Math.floor(r() * n) };
+function cfPerms(n) { return CF_PERMS[n] || (CF_PERMS[n] = luPerms(n)); }
+function cfCount(clues, n, m, cap) {
+  const by = [...Array(m)].map(() => []);
+  clues.forEach(c => by[cfMax(c)].push(c));
+  const loc = []; let cnt = 0;
+  const rec = a => {
+    if (cnt >= cap) return;
+    if (a === m) { cnt++; return; }
+    for (const P of cfPerms(n)) {
+      loc[a] = P;
+      if (by[a].every(c => cfEval(c, loc))) rec(a + 1);
+      if (cnt >= cap) return;
+    }
+    loc.length = a;
   };
-  let cand = all, clues = [];
-  for (let guard = 0; cand.length > 1 && guard < 200; guard++) {
-    const opts = [];
-    for (let q = 0; q < 60 && opts.length < 24; q++) { const c = rnd(); if (luEval(c, sol, n)) { const rem = cand.filter(P => luEval(c, P, n)).length; if (rem < cand.length) opts.push([c, rem]); } }
-    if (!opts.length) { const c = { k: 'pos', x: Math.floor(r() * n), p: 0 }; c.p = sol[c.x]; opts.push([c, cand.filter(P => luEval(c, P, n)).length]); }
-    opts.sort((a, b) => a[1] - b[1]);
-    const ch = diff === 0 ? opts[0] : diff === 1 ? pick(opts, r) : opts[Math.max(0, opts.length - 1 - Math.floor(r() * Math.ceil(opts.length / 2)))];
-    clues.push(ch[0]); cand = cand.filter(P => luEval(ch[0], P, n));
+  rec(0); return cnt;
+}
+function cfGen(r, n, m, diff) {
+  const kinds = [['same', 'imm', 'pos', 'left', 'end'], ['same', 'imm', 'left', 'next', 'diff', 'end'], ['same', 'imm', 'left', 'next', 'diff', 'ne', 'btw'], ['same', 'left', 'next', 'diff', 'ne', 'btw', 'imm'], ['same', 'left', 'next', 'diff', 'ne', 'btw']][diff];
+  const sol = [...Array(m)].map(() => pick(cfPerms(n), r));
+  const ent = () => ({ a: Math.floor(r() * m), v: Math.floor(r() * n) });
+  const rnd = () => {
+    const k = pick(kinds, r); let x = ent(), y = ent(), z = ent();
+    if (k === 'same' || k === 'diff') { while (y.a === x.a) y = ent(); }
+    else { let g = 0; while ((y.a === x.a && y.v === x.v) && g++ < 20) y = ent(); }
+    while ((z.a === x.a && z.v === x.v) || (z.a === y.a && z.v === y.v)) z = ent();
+    if (k === 'same' || k === 'diff') { /* ok */ } else if (k === 'btw' || k === 'imm' || k === 'left' || k === 'next') { if (x.a === y.a && x.v === y.v) return null; }
+    const one = k === 'pos' || k === 'end' || k === 'ne';
+    return { k, x, y: one ? null : y, z: k === 'btw' ? z : null, p: sol[x.a][x.v] };
+  };
+  let clues = [];
+  for (let guard = 0; guard < 300; guard++) {
+    for (let q = 0; q < (diff >= 3 ? 6 : 3); q++) { let c = null; for (let t = 0; t < 40 && !c; t++) { const k = rnd(); if (k && cfEval(k, sol)) c = k; } if (c) clues.push(c); }
+    if (cfCount(clues, n, m, 2) === 1) break;
   }
   for (let i = clues.length - 1; i >= 0; i--) {
     const rest = clues.filter((_, j) => j !== i);
-    if (all.filter(P => rest.every(c => luEval(c, P, n))).length === 1) clues = rest;
+    if (cfCount(rest, n, m, 2) === 1) clues = rest;
   }
   return { sol, clues: shuffle(clues, r) };
 }
 MODULES.push({
-  id: 'lineup', name: 'Spy Lineup', badge: '1 2 3',
-  desc: 'Put the agents in order from the clues',
-  how: 'The agents stand in a line from left to right, and spot 1 is the far left. Use the clues to work out where everyone stands. Tap an agent, then tap the spot where they go. Tap a filled spot with nothing selected to empty it. Tap a clue to cross it off. There is only one lineup that fits every clue. Higher levels have more agents and weaker clues.',
+  id: 'casefile', name: 'Case File', badge: '▤',
+  desc: 'Match agents, covers and items to desks',
+  how: 'Each numbered card is a spot in a row, and every spot has one value in each column. Every value is used once, and the case themes change from puzzle to puzzle. Use the case notes to work out who sat where. Tap a slot, then tap a value to place it. Tap Clear to empty a slot. Tap a clue to cross it off. There is only one answer that fits every clue. Higher levels have more desks and more indirect clues.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 5, 6, 6, 7][diff], nm = LD_NAMES.slice(0, n);
-    const G = luGen(r, n, diff);
-    const solAt = []; G.sol.forEach((p, i) => solAt[p] = i);
-    const val = Array(n).fill(-1), given = new Set(); let sel = -1, showBad = live();
-    const slots = [...Array(n).keys()].map(i => h('div', { class: 'luslot', onclick: () => {
-      if (given.has(i)) return;
-      if (sel >= 0) { const o = val.indexOf(sel); if (o >= 0 && !given.has(o)) val[o] = -1; if (o >= 0 && given.has(o)) { sel = -1; render(); return; } val[i] = sel; sel = -1; }
-      else val[i] = -1;
-      render(); check();
-    } }, h('span', { class: 'lun', text: String(i + 1) }), h('span', { class: 'luv' })));
-    const chips = nm.map((name, p) => h('span', { class: 'chip fchip luchip', text: name, onclick: () => { sel = sel === p ? -1 : p; render(); } }));
-    const clues = G.clues.map(c => h('li', { text: luText(c, nm), onclick: ev => ev.currentTarget.classList.toggle('done') }));
-    function render() {
-      slots.forEach((e, i) => {
-        e.className = 'luslot' + (given.has(i) ? ' given' : '') + (showBad && val[i] >= 0 && val[i] !== solAt[i] ? ' bad' : '');
-        e.lastChild.textContent = val[i] >= 0 ? nm[val[i]] : '';
-      });
-      chips.forEach((e, p) => { e.className = 'chip fchip luchip' + (val.includes(p) ? ' done' : '') + (sel === p ? ' sel' : ''); });
+    const n = [3, 4, 4, 5, 5][diff], m = [2, 3, 3, 3, 4][diff];
+    const th = pick(CF_THEMES, r), CA = th.attrs.map((A, i) => Object.assign({ ic: CF_ICS[i][0], col: CF_ICS[i][1] }, A)), U = th.unit;
+    const G = cfGen(r, n, m, diff);
+    const names = CA.slice(0, m).map(A => shuffle(A.v.slice(), r).slice(0, n));
+    // sol[a][v] = desk of value index v of attribute a, where value index refers to names[a][v]
+    const want = [...Array(m)].map((_, a) => { const w = Array(n); G.sol[a].forEach((desk, v) => w[desk] = v); return w; });
+    const val = [...Array(m)].map(() => Array(n).fill(-1)), given = new Set(); let sel = null, showBad = live();
+    // entity texts use CF_ATTRS values, so map CF value order to this puzzle's names via names[a]
+    const txt = c => {
+      const E = e => CA[e.a].t(names[e.a][e.v]);
+      return cfTextN(c, E, U);
+    };
+    const slotEls = [], rowEls = [];
+    for (let d = 0; d < n; d++) {
+      const row = [h('div', { class: 'cfnum', text: String(d + 1) })];
+      for (let a = 0; a < m; a++) {
+        const e = h('div', { class: 'cfslot', style: '--cc:' + CA[a].col, onclick: () => { if (given.has(a * n + d)) return; sel = { a, d }; render(); } }, h('span', { class: 'cfv' }));
+        slotEls.push(e); row.push(e);
+      }
+      rowEls.push(h('div', { class: 'cfrow', style: '--m:' + m }, row));
     }
-    function check() { if (val.every((v, i) => v === solAt[i])) ctx.win({ note: 'Lineup: ' + solAt.map(p => nm[p]).join(', ') + '.' }); }
+    const head = h('div', { class: 'cfhead', style: '--m:' + m }, [h('span', {}), ...CA.slice(0, m).map(A => h('span', { class: 'cfh', style: 'background:' + A.col, text: A.ic + ' ' + A.h }))]);
+    const bank = h('div', { class: 'wlist cfbank' });
+    const clues = G.clues.map(c => h('li', { text: txt(c), onclick: ev => ev.currentTarget.classList.toggle('done') }));
+    function render() {
+      for (let a = 0; a < m; a++) for (let d = 0; d < n; d++) {
+        const e = slotEls[d * m + a], v = val[a][d], g = given.has(a * n + d);
+        e.className = 'cfslot' + (v < 0 ? ' empty' : '') + (g ? ' given' : '') + (sel && sel.a === a && sel.d === d ? ' sel' : '') + (showBad && v >= 0 && !g && want[a][d] !== v ? ' bad' : '');
+        e.firstChild.textContent = v >= 0 ? (a === 0 ? names[a][v] : cfCap(names[a][v])) : CA[a].ic;
+      }
+      bank.textContent = '';
+      if (sel) {
+        const a = sel.a;
+        names[a].forEach((nmv, v) => bank.append(h('span', { class: 'chip fchip cfchip' + (val[a].includes(v) ? ' done' : ''), style: 'border-color:' + CA[a].col, text: a === 0 ? nmv : cfCap(nmv), onclick: () => {
+          const o = val[a].indexOf(v); if (o >= 0) { if (given.has(a * n + o)) return; val[a][o] = -1; }
+          val[a][sel.d] = v; sel = null; render(); check();
+        } })));
+        bank.append(h('span', { class: 'chip fchip erase', text: '⌫ Clear', onclick: () => { if (!given.has(sel.a * n + sel.d)) val[sel.a][sel.d] = -1; sel = null; render(); } }));
+      } else bank.append(h('span', { class: 'cfhint', text: 'Tap a slot to fill it.' }));
+    }
+    function check() { if (val.every((row, a) => row.every((v, d) => v === want[a][d]))) ctx.win({ note: 'Case closed.' }); }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Left to right, spot 1 is the far left.' }), h('div', { class: 'luline' }, slots), h('div', { class: 'wlist' }, chips), h('ul', { class: 'eqs' }, clues)),
-      keys: null, noPad: true, onKey() {},
+      node: h('div', {}, h('div', { class: 'theme', text: 'Case: ' + th.name + '. Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank, h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
+      keys: null, noPad: true, scrolls: true, onKey() {},
       hint() {
-        const i = val.findIndex((v, q) => v !== solAt[q]); if (i < 0) return false;
-        const o = val.indexOf(solAt[i]); if (o >= 0) val[o] = -1;
-        val[i] = solAt[i]; given.add(i); sel = -1; render(); check(); return true;
+        for (let d = 0; d < n; d++) for (let a = 0; a < m; a++) if (val[a][d] !== want[a][d]) {
+          const o = val[a].indexOf(want[a][d]); if (o >= 0 && o !== d) val[a][o] = -1;
+          val[a][d] = want[a][d]; given.add(a * n + d); sel = null; render(); check(); return true;
+        }
+        return false;
       },
       check() { showBad = true; render(); },
-      solve() { solAt.forEach((p, i) => val[i] = p); render(); check(); },
+      solve() { for (let a = 0; a < m; a++) for (let d = 0; d < n; d++) val[a][d] = want[a][d]; render(); check(); },
     };
   },
 });
+function cfTextN(c, E, U) {
+  switch (c.k) {
+    case 'same': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' are the same person.';
+    case 'diff': return cfCap(E(c.x)) + ' is not ' + E(c.y) + '.';
+    case 'pos': return cfCap(E(c.x)) + ' was at ' + U + ' ' + (c.p + 1) + '.';
+    case 'imm': return cfCap(E(c.x)) + ' was at the ' + U + ' right before ' + E(c.y) + '.';
+    case 'left': return cfCap(E(c.x)) + ' was somewhere before ' + E(c.y) + ' down the row.';
+    case 'next': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' were at neighboring ' + (U === 'bedroom' ? 'bedrooms' : U + 's') + '.';
+    case 'end': return cfCap(E(c.x)) + ' was at one of the two end ' + (U === 'bedroom' ? 'bedrooms' : U + 's') + '.';
+    case 'ne': return cfCap(E(c.x)) + ' was not at either end.';
+    case 'btw': return cfCap(E(c.x)) + ' was somewhere between ' + E(c.y) + ' and ' + E(c.z) + '.';
+  }
+}
 
 /* ===== shared crossword-style layout generator ===== */
 function xwCanPlace(g, dm, N, w, r0, c0, dir) {
@@ -3605,7 +3690,7 @@ const PV = (() => {
     morse: () => svg(card(t('• – • •', 50, 42, 22, K, 800) + t('– – •', 50, 74, 22, B, 800))),
     phonepad: () => svg(card([['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL']].map(([d,l],i)=>t(d,28+(i%2)*44,34+Math.floor(i/2)*34,18,K,800)+t(l,28+(i%2)*44,46+Math.floor(i/2)*34,8,B,700)).join(''))),
     liars: () => svg(card(t('✓', 28, 40, 24, G, 800) + t('✕', 72, 40, 24, R, 800) + t('“…”', 50, 82, 20, K, 700))),
-    lineup: () => svg(card([0,1,2,3].map(i=>`<rect x="${8+i*22}" y="34" width="20" height="30" rx="4" fill="#fffaf0" stroke="#6a5a3c" stroke-width="2"/>`+t(String(i+1),18+i*22,54,12,B,800)).join('')+t('A < B', 50, 88, 12, K, 700))),
+    casefile: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${14+y*26}" width="20" height="22" rx="4" fill="#fffaf0" stroke="${[R,B,A][x]}" stroke-width="2" stroke-dasharray="3 2"/>`).join('')+t(String(y+1),14,31+y*26,12,K,800)).join(''))),
     numfill: () => svg(grid(['4821', '7.0.', '3915', '.6..'])),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
@@ -3623,7 +3708,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '99 · Nov 28';
+const APP_VERSION = '100 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3691,7 +3776,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill'],['logic','killer','boxcode','codedoku','liars','lineup']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill'],['logic','killer','boxcode','codedoku','liars','casefile']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3720,7 +3805,7 @@ function showHome() {
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill'] },
-    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'lineup'] },
+    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile'] },
   ];
   const seen = new Set(), secs = [];
   const byName = (x, y) => x.name.localeCompare(y.name);
@@ -3835,7 +3920,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'lineup'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'casefile'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
