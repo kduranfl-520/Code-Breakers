@@ -2172,8 +2172,10 @@ let ORIG = null;
 function applyThemeData(id) {
   if (!ORIG) ORIG = {
     pc: PC_WORDS.slice(), pw: PW_SETS.slice(), ss: SS_CITIES.slice(), ln: LG_NAMES.slice(), lp: LG_PROF.slice(), lt: LG_TOWN.slice(),
+    qt: QUOTES.slice(), ic: IC_MSGS.slice(), fl: FL_ITEMS.slice(),
     cl: JSON.parse(JSON.stringify(CL_WORDS)), ck: CK_WORDS.slice(), cw: CW_WORDS.slice(),
   };
+  const plain = id === 'plain';
   const ids = id && FANDOMS[id] ? [id] : Object.keys(FANDOMS);
   const F = ids.map(k => FANDOMS[k]);
   const sp = s => s.split(/\s+/).filter(Boolean);
@@ -2232,6 +2234,7 @@ function applyThemeData(id) {
     return out;
   }));
   setIn(IC_MSGS, F.flatMap(f => f.msgs));
+  if (plain) { setIn(QUOTES, ORIG.qt); setIn(IC_MSGS, ORIG.ic); setIn(FL_ITEMS, ORIG.fl); }
   if (window.setKillerNames) window.setKillerNames(uniq(F.flatMap(f => sp(f.names).filter(n => /^[A-Za-z]+$/.test(n) && n.length >= 3).map(cap))));
 }
 
@@ -2416,13 +2419,16 @@ function startPuzzle(m, opts) {
   const diff = opts.diff != null ? opts.diff : (save.diff[m.id] != null ? save.diff[m.id] : 1);
   const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
   const fids = Object.keys(FANDOMS);
-  const theme = opts.theme || fids[Math.floor(rngFrom(seed + 7)() * fids.length)];
-  const themeName = FANDOMS[theme] ? FANDOMS[theme].label : 'All fandoms';
+  const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy'];
+  const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
+  let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
+  if (QMODS.includes(m.id) && !REAL.includes(theme)) theme = 'plain';
+  const themeName = theme === 'plain' ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
   cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
   const timerEl = h('span', { class: 'timer', text: '0:00' });
   const top = h('header', { class: 'top' },
     h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
-    h('h2', {}, m.name, h('span', { class: 'tsub', text: 'Theme: ' + themeName })), timerEl,
+    h('h2', {}, m.name, themeName ? h('span', { class: 'tsub', text: 'Theme: ' + themeName }) : null), timerEl,
     liveBtn(), themeBtn(),
     h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
   const ctx = {
