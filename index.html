@@ -403,6 +403,7 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .ipmf .cpv{display:block;width:100%;height:100%}.ipmf .cpv svg{width:100%;height:100%;display:block}
 .ipmd{font-size:10px;color:var(--brass);font-family:ui-monospace,Menlo,monospace}
 .ipmini{width:96px}.ipmd{font-size:9.5px;white-space:nowrap}
+.paper.scrollp{overflow:visible}.kstick{top:0!important}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2939,7 +2940,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '66 · Nov 28';
+const APP_VERSION = '67 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3214,7 +3215,7 @@ function startPuzzle(m, opts) {
     d.classList.add('empty');
     return d;
   };
-  const paper = h('div', { class: 'paper' + (p.sidePad === 'fill' && !p.noPad ? ' pfill' : '') }, p.sidePad === 'fill' ? (() => { const sl = p.node.querySelector('.padslot'); if (sl && !p.noPad) sl.replaceWith(mkPad()); else if (sl) sl.remove(); return p.node; })() : side && !p.noPad ? h('div', { class: 'sidewrap' }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
+  const paper = h('div', { class: 'paper' + (p.scrolls ? ' scrollp' : '') + (p.sidePad === 'fill' && !p.noPad ? ' pfill' : '') }, p.sidePad === 'fill' ? (() => { const sl = p.node.querySelector('.padslot'); if (sl && !p.noPad) sl.replaceWith(mkPad()); else if (sl) sl.remove(); return p.node; })() : side && !p.noPad ? h('div', { class: 'sidewrap' }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
   const pwrap = h('div', { class: 'pwrap' + (p.scrolls ? ' scrolls' : '') }, paper);
   const hasPad = !p.noPad;
   const fitbox = h('div', { class: 'fitbox' }, pwrap, side || !hasPad ? null : mkPad());
