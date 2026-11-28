@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12161d"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12161d">
 <title>Code Breakers</title><style>:root{--bg:#12161d;--panel:#1c222c;--panel2:#252d3a;--ink:#2a2118;--paper:#f3ead7;--paper2:#e6dbc2;--brass:#d2a94f;--red:#c0453a;--green:#4f8a5b;--text:#ece6d8;--muted:#8e98a8;--hl:#f7d98a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%}
@@ -425,6 +425,8 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .cat.isclosed .ipmn{height:22px;font-size:10.5px}
 .cat.isclosed .ipmf{height:42px}
 .cat.isclosed .ipmd{font-size:9.5px}
+
+.bxleft .bxlist>*{white-space:nowrap!important}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -646,7 +648,7 @@ MODULES.push({
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const sorted = QUOTES.slice().sort((a, b) => a.t.length - b.t.length);
-    const q = level ? sorted[(level - 1) % sorted.length] : diff === 3 ? pick(sorted.slice(-10), r) : pick(QUOTES, r);
+    const q = level ? sorted[(level - 1) % sorted.length] : diff >= 3 ? pick(sorted.slice(diff >= 4 ? -4 : -10), r) : pick(QUOTES, r);
     const text = q.t.toUpperCase();
     let perm; do { perm = shuffle(ALPHA, r); } while (perm.some((c, i) => c === ALPHA[i]));
     const enc = {}, dec = {};
@@ -654,7 +656,7 @@ MODULES.push({
     const letters = [], count = {};
     for (const ch of text) if (enc[ch]) { const c = enc[ch]; if (!count[c]) { count[c] = 0; letters.push(c); } count[c]++; }
     const map = {}, given = {};
-    const nGive = [4, 2, 0, 0][diff];
+    const nGive = [4, 2, 0, 0, 0][diff];
     const byFreq = letters.slice().sort((a, b) => count[b] - count[a]);
     shuffle(byFreq.slice(0, 6), r).slice(0, nGive).forEach(c => { map[c] = dec[c]; given[c] = true; });
     let sel = letters.find(c => !map[c]) || null, bad = {}, chk = false;
@@ -722,10 +724,10 @@ MODULES.push({
   how: 'Every coded word uses the same secret shift: each letter was moved the same number of steps later in the alphabet (Z wraps around to A). To decode, move each letter back by that amount. The shift is never shown. On Easy and Medium a few letters are filled in to help you find it. On Hard nothing is filled in but the alphabet line helps you test guesses. On Expert there is no alphabet line either. The alphabet line below helps you count.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 5, 6, 6][diff];
+    const n = [4, 5, 6, 6, 7][diff];
     const k = diff === 0 ? 1 + Math.floor(r() * 3) : diff === 1 ? 3 + Math.floor(r() * 5) : diff === 2 ? 2 + Math.floor(r() * 11) : 5 + Math.floor(r() * 17);
     const words = shuffle(PC_WORDS, r).slice(0, n);
-    const nGive = [2, 1, 0, 0][diff];
+    const nGive = [2, 1, 0, 0, 0][diff];
     const rows = words.map((w, i) => {
       const pos = shuffle([0, 1, 2, 3, 4], r).slice(0, nGive);
       const pre = nGive ? [...w].map((c, j) => pos.includes(j) ? c : ' ').join('') : null;
@@ -736,8 +738,9 @@ MODULES.push({
     const head = ['The shift is secret, but every word uses the same one. Two letters per word are filled in. Compare them with the code.',
       'The shift is secret, but every word uses the same one. One letter per word is filled in.',
       'The shift is secret and no letters are filled in. Use the alphabet line to test guesses.',
-      'The shift is secret, no letters are filled in, and there is no alphabet line. Use the letter patterns.'][diff];
-    return Object.assign(wr, { node: h('div', { class: 'plusfill' }, h('div', { class: 'theme', text: head }), h('div', { class: 'twocol' }, wr.node), h('div', { class: 'padslot' }), diff === 3 ? null : h('div', { class: 'striplab', text: 'Alphabet line' }), diff === 3 ? null : strip), keys: ALPHA_KEYS, sidePad: 'fill' });
+      'The shift is secret, no letters are filled in, and there is no alphabet line. Use the letter patterns.',
+      'Master: seven words, a secret shift, no letters filled in and no alphabet line. Use the letter patterns.'][diff];
+    return Object.assign(wr, { node: h('div', { class: 'plusfill' }, h('div', { class: 'theme', text: head }), h('div', { class: 'twocol' }, wr.node), h('div', { class: 'padslot' }), diff >= 3 ? null : h('div', { class: 'striplab', text: 'Alphabet line' }), diff >= 3 ? null : strip), keys: ALPHA_KEYS, sidePad: 'fill' });
   },
 });
 
@@ -765,7 +768,7 @@ MODULES.push({
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const set = pick(PW_SETS, r);
-    const words = shuffle(set.w, r).slice(0, diff === 3 ? 5 : 4);
+    const words = shuffle(set.w, r).slice(0, diff >= 4 ? 6 : diff === 3 ? 5 : 4);
     const rows = [{ label: 'Missing letter', len: 1, answer: set.l, optional: true, prefill: diff === 0 ? set.l : null }]
       .concat(words.map(w => ({ label: '', clue: pwScramble(w, set.l, r).split('').join(' '), len: w.length, answer: w })));
     const wr = WordRows(rows, ctx);
@@ -797,7 +800,7 @@ MODULES.push({
   how: 'Each line hides a city (WHERE) and a time of day (WHEN). The letters of each stay in order, but they are mixed together with the other word. Pull the two words apart.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [3, 3, 3, 4][diff];
+    const n = [3, 3, 3, 4, 5][diff];
     const used = new Set(); const items = [];
     while (items.length < n) { const it = ssGen(r, diff); if (!used.has(it.s)) { used.add(it.s); items.push(it); } }
     const rows = [];
@@ -856,10 +859,11 @@ function lgPred(cat, i) {
   return { name: v, prof: 'the ' + v, town: 'from ' + v, age: v + ' years old' }[cat.k];
 }
 function genLogic(seed, diff) {
+  const diffG = diff;
   const r = rngFrom(seed);
-  const n = diff === 3 ? 6 : diff === 2 ? 5 : 4;
+  const n = diff >= 3 ? 6 : diff === 2 ? 5 : 4;
   const names = shuffle(LG_NAMES, r).slice(0, n), prof = shuffle(LG_PROF, r).slice(0, n), town = shuffle(LG_TOWN, r).slice(0, n);
-  const ages = [23, 26, 29, 32, 35, 38].slice(0, n);
+  const ages = [23, 26, 29, 32, 35, 38, 41, 44].slice(0, n);
   const N = { k: 'name', t: 'Suspects', items: names }, PR = { k: 'prof', t: 'Professions', items: prof },
     TW = { k: 'town', t: 'Towns', items: town }, AG = { k: 'age', t: 'Ages', items: ages };
   const cats = diff === 0 ? [N, PR, TW] : diff === 1 ? [N, AG, PR, TW] : [N, AG, PR];
@@ -874,7 +878,7 @@ function genLogic(seed, diff) {
   for (let c = 1; c < C; c++) { const nx = []; for (const t of cands) for (let p = 0; p < P.length; p++) nx.push(t.concat(p)); cands = nx; }
   const all = cands;
   function randClue() {
-    const kinds = ai >= 0 ? ['same', 'same', 'neg', 'neg', 'neg', 'cmp', 'diff'] : ['same', 'same', 'neg', 'neg', 'neg'];
+    const kinds = ai >= 0 && diffG >= 4 ? ['neg', 'neg', 'neg', 'neg', 'cmp', 'diff', 'same'] : ai >= 0 ? ['same', 'same', 'neg', 'neg', 'neg', 'cmp', 'diff'] : ['same', 'same', 'neg', 'neg', 'neg'];
     const kd = pick(kinds, r);
     if (kd === 'same' || kd === 'neg') {
       const c1 = Math.floor(r() * C); let c2; do { c2 = Math.floor(r() * C); } while (c2 === c1);
@@ -1032,7 +1036,7 @@ MODULES.push({
   desc: 'Work out what each letter equals',
   how: 'Each letter stands for a different number from 1 up to the number of letters. Use the clues to find every value, and mark a ● in the grid where a letter equals a number (✕ for impossible). Tap a clue to cross it off once you have used it.',
   create(seed, level, ctx, diff) {
-    const n = [4, 5, 6, 7][diff]; let G, s = seed;
+    const n = [4, 5, 6, 7, 8][diff]; let G, s = seed;
     for (let k = 0; k < 10; k++) { G = genLN(s, n); if (G.unique) break; s += 31; }
     const marks = {}, k_ = (i, j) => i + ',' + j;
     const cells = [];
@@ -1077,7 +1081,7 @@ const WS_THEMES = [
 const WS_DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
 function genWS(seed, diff) {
   const r0 = rngFrom(seed);
-  const size = [10, 12, 13, 14][diff], count = [6, 8, 10, 12][diff];
+  const size = [10, 12, 13, 14, 15][diff], count = [6, 8, 10, 12, 15][diff];
   const dirs = diff === 0 ? WS_DIRS.slice(0, 2) : diff === 1 ? WS_DIRS.slice(0, 4) : WS_DIRS;
   const theme = pick(WS_THEMES, r0);
   for (let attempt = 0; attempt < 30; attempt++) {
@@ -1201,7 +1205,7 @@ function genCD(seed, diff) {
   const L = []; for (let c = 0; c < 9; c++) L[num[4 * 9 + c]] = word[c];
   const sol = num.map(d => L[d]);
   const puz = num.slice();
-  const target = [40, 33, 28, 25][diff];
+  const target = [40, 33, 28, 25, 22][diff];
   let clues = 81;
   for (const i of shuffle([...Array(81).keys()], r)) {
     if (clues <= target) break;
@@ -1313,7 +1317,7 @@ MODULES.push({
   desc: 'Deduce the secret number from dot clues',
   how: 'Find the secret number. A black dot ● means one digit in that row is right and in the right place. A white dot ○ means a digit is in the code but in a different place. No dots means none of those digits are used. Digits never repeat and the code never starts with 0.',
   create(seed, level, ctx, diff) {
-    const L = diff === 3 ? 5 : diff === 2 ? 4 : 3, G = genMM(seed, L);
+    const L = diff >= 4 ? 6 : diff === 3 ? 5 : diff === 2 ? 4 : 3, G = genMM(seed, L);
     const guess = [];
     const rowsEl = h('div', { class: 'mm' }, G.rows.map(row => h('div', { class: 'mmr' },
       h('div', { class: 'mmd' }, row.g.map(d => h('span', { text: String(d) }))),
@@ -1353,6 +1357,7 @@ const CL_WORDS = {
   1: ['CIPHER', 'SUSPECT', 'MYSTERY', 'ENIGMA', 'SLEUTH', 'DOSSIER', 'WITNESS'],
   2: ['CULPRIT', 'VERDICT', 'DETECTIVE', 'DISGUISE', 'CODEBREAKER', 'SURVEILLANCE'],
   3: ['INTERROGATE', 'ESPIONAGE', 'ACCOMPLICE', 'INFORMANT', 'UNDERCOVER', 'CODEBREAKER'],
+  4: ['INTELLIGENCE', 'ASSASSINATION', 'INFORMATION', 'SECRETIVENESS', 'INTERCEPTION', 'CONSPIRATORS'],
 };
 function genCL(seed, diff) {
   const r = rngFrom(seed);
@@ -1473,7 +1478,7 @@ function genCK(seed, diff) {
     let col = -1; for (let c = 0; c < 6; c++) if (sol[row * 6 + c] === d) col = c;
     marks.push(row * 6 + col);
   }
-  const target = [22, 17, 14, 12][diff];
+  const target = [22, 17, 14, 12, 10][diff];
   const given = sol.slice();
   let cnt = 36;
   for (const i of shuffle([...Array(36).keys()], r)) {
@@ -1611,9 +1616,9 @@ MODULES.push({
     const r = rngFrom(seed);
     let G = null;
     for (let t = 0; t < 30; t++) {
-      const cand = xwGen(shuffle(CW_WORDS, r).slice(0, 40), 10, r, [10, 12, 14, 16][diff]);
+      const cand = xwGen(shuffle(CW_WORDS, r).slice(0, 40), 10, r, [10, 12, 14, 16, 18][diff]);
       if (!G || cand.placed.length > G.placed.length) G = cand;
-      if (G.placed.length >= [10, 12, 14, 16][diff]) break;
+      if (G.placed.length >= [10, 12, 14, 16, 18][diff]) break;
     }
     const used = [...new Set(G.cells.filter(Boolean))];
     const nums = shuffle([...Array(26).keys()].map(i => i + 1), r);
@@ -1621,7 +1626,7 @@ MODULES.push({
     const letOf = {}; used.forEach(l => letOf[numOf[l]] = l);
     const usedNums = used.map(l => numOf[l]).sort((a, b) => a - b);
     const asg = {}, given = new Set();
-    shuffle(usedNums, r).slice(0, [7, 4, 2, 0][diff]).forEach(n => { asg[n] = letOf[n]; given.add(n); });
+    shuffle(usedNums, r).slice(0, [7, 4, 2, 0, 0][diff]).forEach(n => { asg[n] = letOf[n]; given.add(n); });
     const { R, C, cells } = G;
     let sel = cells.findIndex((c, i) => c && !given.has(numOf[c])), showBad = live();
     const grid = xwGrid(R, C), els = [];
@@ -1691,7 +1696,7 @@ MODULES.push({
     const r = rngFrom(seed);
     const theme = pick(FI_THEMES, r);
     let G = null;
-    const want = [7, 9, 11, 13][diff];
+    const want = [7, 9, 11, 13, 15][diff];
     for (let t = 0; t < 30; t++) {
       const cand = xwGen(shuffle(theme.w, r).slice(0, 18), 11, r, want);
       if (!G || cand.placed.length > G.placed.length) G = cand;
@@ -1794,7 +1799,7 @@ MODULES.push({
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const W = 12;
-    const q = pick(QUOTES.filter(x => x.t.split(' ').every(w => w.replace(/[^A-Za-z]/g, '').length <= W) && x.t.replace(/[^A-Za-z]/g, '').length <= (diff === 3 ? 64 : 52)), r);
+    const q = pick(QUOTES.filter(x => x.t.split(' ').every(w => w.replace(/[^A-Za-z]/g, '').length <= W) && x.t.replace(/[^A-Za-z]/g, '').length <= (diff >= 4 ? 78 : diff === 3 ? 64 : 52)), r);
     const words = q.t.split(' ').map(w => w.replace(/[^A-Za-z]/g, '').toUpperCase()).filter(Boolean);
     const rows = []; let line = '';
     for (const w of words) { if (line && (line + w).length + 1 > W) { rows.push(line); line = ''; } line += (line ? ' ' : '') + w; if (false) break; }
@@ -1803,7 +1808,7 @@ MODULES.push({
     const sol = []; rows.forEach(l => { for (let c = 0; c < W; c++) sol.push(l[c] && l[c] !== ' ' ? l[c] : ''); });
     const val = Array(R * W).fill(''), given = new Set();
     const letterCells = sol.map((c, i) => c ? i : -1).filter(i => i >= 0);
-    shuffle(letterCells, r).slice(0, [Math.round(letterCells.length * 0.3), Math.round(letterCells.length * 0.12), 0, 0][diff]).forEach(i => { val[i] = sol[i]; given.add(i); });
+    shuffle(letterCells, r).slice(0, [Math.round(letterCells.length * 0.3), Math.round(letterCells.length * 0.12), 0, 0, 0][diff]).forEach(i => { val[i] = sol[i]; given.add(i); });
     const bank = []; for (let c = 0; c < W; c++) { const b = []; for (let rr = 0; rr < R; rr++) { const i = rr * W + c; if (sol[i]) b.push(sol[i]); } bank.push(b.sort()); }
     let sel = sol.findIndex((c, i) => c && !given.has(i)), showBad = live();
     const bankEl = h('div', { class: 'wcbank', style: 'grid-template-columns:repeat(' + W + ',1fr)' });
@@ -1839,7 +1844,7 @@ MODULES.push({
 
 /* ===== Cross Count (Kakuro-style) ===== */
 function genKK(seed, diff) {
-  const N = diff === 0 ? 5 : 6;
+  const N = diff === 0 ? 5 : diff >= 4 ? 7 : 6;
   for (let att = 0; att < 400; att++) {
     const r = rngFrom(seed + att * 31);
     const white = Array(N * N).fill(false);
@@ -1855,7 +1860,7 @@ function genKK(seed, diff) {
       }
     }
     const wc = white.filter(Boolean).length;
-    if (wc < (diff === 0 ? 9 : diff === 3 ? 19 : 14)) continue;
+    if (wc < (diff === 0 ? 9 : diff === 4 ? 26 : diff === 3 ? 19 : 14)) continue;
     // runs
     const runs = [], hr = Array(N * N).fill(-1), vr = Array(N * N).fill(-1);
     for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
@@ -2022,7 +2027,7 @@ MODULES.push({
   how: 'Each box is a visual riddle. The way the words are arranged, spaced or written is a clue to a word or saying. Type the phrase, using the space key between words. For example, the word MAN stacked above the word BOARD reads: man over board.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [3, 4, 4, 5][diff];
+    const n = [3, 4, 4, 5, 6][diff];
     const items = shuffle(WW_ITEMS, r).slice(0, n);
     const rows = items.map(it => {
       const ans = wwNorm(it.a), accept = [ans].concat((it.alt || []).map(wwNorm));
@@ -2050,7 +2055,7 @@ MODULES.push({
   how: 'Enemy radio static has been mixed into each message. A fake letter was added after every group of letters, and the pattern is given at the top of the puzzle. Cross out the static letters and type the real message, using the space key between words.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [3, 3, 4, 4][diff], gap = [4, 5, 3, 3][diff];
+    const n = [3, 3, 4, 4, 5][diff], gap = [4, 5, 3, 3, 3][diff];
     const rows = shuffle(IC_MSGS, r).slice(0, n).map((m, i) => {
       const clean = m.replace(/ /g, ''), noisy = [];
       for (let k = 0; k < clean.length; k++) { noisy.push(clean[k]); if ((k + 1) % (gap - 1) === 0) { let x; do { x = ALPHA[Math.floor(r() * 26)]; } while (x === clean[k]); noisy.push(x); } }
@@ -2114,9 +2119,9 @@ MODULES.push({
   how: 'Each line is a famous line from the puzzle fandom, or a story ending in the theme, with one word missing. Type the missing word. Any letter and length hint is shown in brackets.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 4, 5, 5][diff];
+    const n = [4, 4, 5, 5, 6][diff];
     const rows = shuffle(FL_ITEMS, r).slice(0, n).map(it => ({
-      label: diff === 3 ? '' : it[0], clue: it[1], len: it[2].length, answer: it[2], free: diff >= 2,
+      label: diff >= 3 ? '' : it[0], clue: it[1], len: it[2].length, answer: it[2], free: diff >= 2,
       prefill: diff === 0 ? it[2][0] : null,
     }));
     rows.forEach(x => { if (x.free) x.len = x.answer.length; });
@@ -2157,7 +2162,7 @@ function genBX(seed, diff) {
       chosen.push(pick(cands, r));
     }
     if (!ok) continue;
-    const wantW = [15, 13, 11, 9][diff];
+    const wantW = [15, 13, 11, 9, 8][diff];
     while (chosen.length < wantW) { const c = pool.filter(w => !chosen.includes(w)); if (!c.length) break; chosen.push(pick(c, r)); }
     const U = [...new Set(chosen.join(''))];
     const Z = ALPHA.filter(l => !U.includes(l));
@@ -2180,7 +2185,7 @@ MODULES.push({
     const val = Array(26).fill(''); const given = new Set(G.given);
     G.given.forEach(i => val[i] = G.boxes[i]);
     const extra = [0, 0, 0]; // optional extra starter boxes
-    const startN = [3, 1, 0, 0][diff];
+    const startN = [3, 1, 0, 0, 0][diff];
     shuffle([...Array(26).keys()].filter(i => i >= 5 && !given.has(i)), rngFrom(seed + 5)).slice(0, startN).forEach(i => { val[i] = G.boxes[i]; given.add(i); });
     let sel = val.findIndex((v, i) => !v), showBad = live();
     const boxEls = [], grid = h('div', { class: 'bxg' });
@@ -2217,16 +2222,16 @@ MODULES.push({
     function fitText() {   // the clues grow until they fill the column from top to bottom, level with the grid
       if (!bxLeft.isConnected) return;
       const gh = grid.offsetHeight; if (!gh) return;
-      let lo = 12, hi = 44;
+      let lo = 7, hi = 44;
       for (let i = 0; i < 8; i++) {
         const mid = (lo + hi) / 2;
         list.style.setProperty('font-size', mid + 'px', 'important'); unused.style.setProperty('font-size', Math.max(12, mid * .8) + 'px', 'important');
-        if (bxLeft.scrollHeight <= bxLeft.clientHeight + 1) lo = mid; else hi = mid;
+        if (bxLeft.scrollHeight <= bxLeft.clientHeight + 1 && bxLeft.scrollWidth <= bxLeft.clientWidth + 1) lo = mid; else hi = mid;
       }
       list.style.setProperty('font-size', lo + 'px', 'important'); unused.style.setProperty('font-size', Math.max(12, lo * .8) + 'px', 'important');
     }
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const w = bxLeft.clientWidth; if (w !== lastW) { lastW = w; fitText(); } }).observe(bxLeft);
-    setTimeout(fitText, 0); setTimeout(fitText, 250);
+    [0, 120, 400, 900, 1800].forEach(t => setTimeout(fitText, t));
     return {
       node: h('div', { class: 'bxsplit' }, bxLeft, grid),
       keys: { rows: ALPHA_KEYS.rows.map(r => r.filter(k => typeof k !== 'string' || !G.Z.includes(k))) },
@@ -2563,7 +2568,7 @@ MODULES.push({
   how: 'Each row gives a clue about a song. Some rows ask for the title of the song. Other rows give you the title and ask which movie it is from or which artist or band sings it. Type your answer using the space key between words. Punctuation does not matter, and you can leave off a starting "The". Easier puzzles show the first letter and how many letters are in each word.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 5, 5, 6][diff];
+    const n = [4, 5, 5, 6, 7][diff];
     const th = songTheme(seed);
     let pool = SONG_ITEMS.filter(th.ok);
     if (pool.length < n + 2) pool = SONG_ITEMS;
@@ -2677,7 +2682,7 @@ function generate(N){
     how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list.',
     create(seed, level, ctx, diff) {
       R = rngFrom(seed);
-      const size = [30, 60, 120, 200][diff];
+      const size = [30, 60, 120, 200, 350][diff];
       const G = generate(size);
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: size + ' names. Cross out everyone who does not fit.' });
@@ -2901,8 +2906,8 @@ function applyThemeData(id) {
   setIn(LG_PROF, pad(roles, ORIG.lp, 14));
   setIn(LG_TOWN, pad(uniq(places.map(cap).filter(n => n.length <= 9)), ORIG.lt, 12));
   const d8 = w => new Set(w).size <= 8;
-  const buckets = { 0: W.filter(w => w.length >= 5 && w.length <= 6 && d8(w)), 1: W.filter(w => w.length >= 6 && w.length <= 7 && d8(w)), 2: W.filter(w => w.length >= 7 && w.length <= 9 && d8(w)), 3: W.filter(w => w.length >= 9 && w.length <= 11 && d8(w)) };
-  for (const k of [0, 1, 2, 3]) CL_WORDS[k] = pad(buckets[k], ORIG.cl[k].filter(d8), 6);
+  const buckets = { 0: W.filter(w => w.length >= 5 && w.length <= 6 && d8(w)), 1: W.filter(w => w.length >= 6 && w.length <= 7 && d8(w)), 2: W.filter(w => w.length >= 7 && w.length <= 9 && d8(w)), 3: W.filter(w => w.length >= 9 && w.length <= 11 && d8(w)), 4: W.filter(w => w.length >= 11 && w.length <= 14 && d8(w)) };
+  for (const k of [0, 1, 2, 3, 4]) CL_WORDS[k] = pad(buckets[k], ORIG.cl[k].filter(d8), 6);
   setIn(CK_WORDS, pad(W.filter(w => w.length === 6 && new Set(w).size === 6), ORIG.ck, 12));
   setIn(CW_WORDS, pad(W.filter(w => w.length <= 9), ORIG.cw, 60));
   setIn(WS_THEMES, F.flatMap(f => [
@@ -2977,7 +2982,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '69 · Nov 28';
+const APP_VERSION = '70 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2996,7 +3001,7 @@ function toggleTheme() { save.dark = !isDark(); persist(); applyTheme(); }
 function themeBtn() { return h('button', { class: 'themebtn', title: 'Dark mode', text: isDark() ? '☀' : '☾', onclick: toggleTheme }); }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
-const DIFFS = ['Easy', 'Medium', 'Hard', 'Expert'];
+const DIFFS = ['Easy', 'Medium', 'Hard', 'Expert', 'Master'];
 let cur = null, tick = null;
 const $app = () => document.getElementById('app');
 
@@ -3356,7 +3361,7 @@ function fitSetup(paper, box, wrap, side) {
     else { let lo = minSc, hi = maxSc; for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } sc = lo; }
     setW(sc);
     { const h0 = paper.offsetHeight; if (h0 * sc > ch + 1 && sc > minSc) { sc = Math.max(minSc, ch / h0); } }
-    const overW = () => { let r = paper.scrollWidth > paper.clientWidth + 1 ? paper.scrollWidth / paper.clientWidth : 1; paper.querySelectorAll('*').forEach(e => { if (e.clientWidth > 20 && e.scrollWidth > e.clientWidth + 1) r = Math.max(r, e.scrollWidth / e.clientWidth); }); return r; };
+    const overW = () => { let r = paper.scrollWidth > paper.clientWidth + 1 ? paper.scrollWidth / paper.clientWidth : 1; paper.querySelectorAll('*').forEach(e => { if (e.clientWidth > 20 && e.scrollWidth > e.clientWidth + 1 && !e.closest('.bxleft')) r = Math.max(r, e.scrollWidth / e.clientWidth); }); return r; };
     if (sc > 1) for (let k = 0; k < 4; k++) {   // when growing the puzzle, fixed-width content (grids) must never be cut off on the right
       setW(sc);
       const r = overW(); if (r <= 1.004) break;
@@ -3450,4 +3455,4 @@ if (typeof document !== 'undefined' && document.getElementById('app')) {
 }
 
 
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});}</script></body></html>
+</script></body></html>
