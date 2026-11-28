@@ -1594,7 +1594,7 @@ function xwGen(words, N, r, target) {
   const ws = words.slice().sort((a, b) => b.length - a.length);
   const first = ws.shift();
   put(first, (N / 2) | 0, Math.max(0, ((N - first.length) / 2) | 0), 0);
-  for (let pass = 0; pass < 4 && placed.length < target; pass++) {
+  for (let pass = 0; pass < 8 && placed.length < target; pass++) {
     for (const w of shuffle(ws.filter(x => !placed.some(p => p.w === x)), r)) {
       if (placed.length >= target) break;
       const cands = [];
@@ -1709,11 +1709,12 @@ MODULES.push({
   how: 'Every word on the list fits into the grid exactly once, across or down, crossing the others where letters match. Tap a word in the list, then tap the spot in the grid where it belongs, or drag the word onto the grid. To undo a word, tap Erase and then tap it in the grid. Use the length of each word and the letters where words cross to work out where each one goes. Each case has its own theme.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const theme = pick(FI_THEMES, r);
+    const rich = FI_THEMES.filter(t => t.w.length >= (diff >= 3 ? 30 : 20));
+    const theme = pick(rich.length ? rich : FI_THEMES, r);
     let G = null;
-    const want = [7, 10, 14, 18, 22][diff], gs = [10, 11, 12, 13, 14][diff];
+    const want = [7, 10, 14, 18, 22][diff], gs = [10, 11, 13, 15, 17][diff];
     for (let t = 0; t < 30; t++) {
-      const cand = xwGen(shuffle(theme.w, r).slice(0, 40), gs, r, want);
+      const cand = xwGen(shuffle(theme.w, r).slice(0, 70), gs, r, want);
       if (!G || cand.placed.length > G.placed.length) G = cand;
       if (G.placed.length >= want) break;
     }
@@ -2997,7 +2998,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '76 · Nov 28';
+const APP_VERSION = '77 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
