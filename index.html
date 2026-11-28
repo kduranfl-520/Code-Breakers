@@ -404,6 +404,28 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .ipmd{font-size:10px;color:var(--brass);font-family:ui-monospace,Menlo,monospace}
 .ipmini{width:96px}.ipmd{font-size:9.5px;white-space:nowrap}
 .paper.scrollp{overflow:visible}.kstick{top:0!important}
+
+.bxleft{display:flex;flex-direction:column;overflow:hidden}
+.bxleft .bxlist{flex:1;justify-content:space-evenly;gap:0!important;line-height:1.2!important}
+.bxsplit{align-items:flex-start}
+.bxsplit>:last-child{flex:0 0 auto}
+#app:not(.padmode) .kbd.compact .krow:not(.r4) .key{flex:1 1 0!important;max-width:68px!important;min-width:0}
+#app:not(.padmode) .kbd.compact .krow:not(.r4) .key[data-k=BACK]{flex:1.5 1 0!important;max-width:96px!important}
+
+.bxsplit{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.bxleft{contain:size;min-height:0}
+#app:not(.padmode) .kbd.compact .krow:not(.r4) .key{min-height:44px!important;font-size:19px!important}
+#app:not(.padmode) .kbd.compact .krow.r4 .key{min-height:40px}
+/* collapsed categories: slim header + small tiles so the whole home page fits one screen */
+.cat.isclosed{margin-bottom:6px}
+.cat.isclosed .cathead{padding:5px 10px!important;margin-bottom:4px!important}
+.cat.isclosed .cathead h3{font-size:17px!important}
+.cat.isclosed .cathead .ctxt span{display:none}
+.cat.isclosed .catip{padding:2px 4px!important;margin:0 0 2px!important;gap:6px}
+.cat.isclosed .ipmini{width:78px;padding:3px;gap:2px}
+.cat.isclosed .ipmn{height:20px;font-size:9.5px}
+.cat.isclosed .ipmf{height:34px}
+.cat.isclosed .ipmd{font-size:9px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2191,8 +2213,23 @@ MODULES.push({
     function check() { if (val.every((v, i) => v === G.boxes[i])) ctx.win({ note: 'The shaded boxes spell ' + G.H + '.' }); }
     render();
     const unused = h('div', { class: 'bxun', text: 'Unused letters: ' + G.Z.join(', ') + ' (placed for you).' });
+    const bxLeft = h('div', { class: 'bxleft' }, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), unused, h('div', { class: 'mmhead', text: 'Where the letters are' }), list);
+    let lastW = -1;
+    function fitText() {   // the clues grow until they fill the column from top to bottom, level with the grid
+      if (!bxLeft.isConnected) return;
+      const gh = grid.offsetHeight; if (!gh) return;
+      let lo = 12, hi = 44;
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        list.style.setProperty('font-size', mid + 'px', 'important'); unused.style.setProperty('font-size', Math.max(12, mid * .8) + 'px', 'important');
+        if (bxLeft.scrollHeight <= bxLeft.clientHeight + 1) lo = mid; else hi = mid;
+      }
+      list.style.setProperty('font-size', lo + 'px', 'important'); unused.style.setProperty('font-size', Math.max(12, lo * .8) + 'px', 'important');
+    }
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const w = bxLeft.clientWidth; if (w !== lastW) { lastW = w; fitText(); } }).observe(bxLeft);
+    setTimeout(fitText, 0); setTimeout(fitText, 250);
     return {
-      node: h('div', { class: 'bxsplit' }, h('div', { class: 'bxleft' }, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), unused, h('div', { class: 'mmhead', text: 'Where the letters are' }), list), grid),
+      node: h('div', { class: 'bxsplit' }, bxLeft, grid),
       keys: { rows: ALPHA_KEYS.rows.map(r => r.filter(k => typeof k !== 'string' || !G.Z.includes(k))) },
       onKey(k) {
         showBad = live();
@@ -2687,6 +2724,7 @@ function generate(N){
         },
         check() { msg.textContent = crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.'; },
         scrolls: true,
+        noPad: true,
         solve() { G.names.forEach((_, i) => { if (i !== G.ki) crossed.add(i); }); render(); finish(); },
       };
     },
@@ -2940,7 +2978,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '67 · Nov 28';
+const APP_VERSION = '68 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
