@@ -359,6 +359,25 @@ html.dark .kb.taok{--ta:#2f9a52}html.dark .kb.tabad{--ta:#c0392b}html.dark .kb.t
 .ipHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;color:var(--brass);font-variant:small-caps;font-size:16px;letter-spacing:.5px}.ipHead span{font-size:12px;color:var(--muted)}
 .iprow{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-top:1px solid #2f3848;padding:7px 2px;color:inherit;text-align:left;font:inherit}
 .iprow:first-of-type{border-top:0}.ipn{font-weight:700;font-size:15px;flex:0 0 auto}.ipd{flex:1;min-width:0;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.iprow .cgo{color:var(--brass);font-size:18px}
+
+#app:not(.padmode) .kbd:not(.always) .krow.r4 .key.off{display:none}
+#app:not(.padmode) .kbd.numonly .krow.r1,#app:not(.padmode) .kbd.numonly .krow.r2{display:none}
+#app:not(.padmode) .kbd.numonly .krow.r3 .key:not([data-k=BACK]){display:none}
+#app:not(.padmode) .kbd.numonly .krow.r3 .key[data-k=BACK]{max-width:none;flex:0 0 140px;min-height:46px}
+#app:not(.padmode) .kbd.alphaonly .krow.r0{display:none}
+#app:not(.padmode) .kbd.numonly .krow.r0 .key{max-width:none;min-height:54px;font-size:22px}
+#app:not(.padmode) .kbd.numonly .krow.r0 .key.off{display:none}
+#app:not(.padmode) .kbd.numonly .krow.r4 .key{min-height:46px}
+
+.lgwrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start}
+.lgwrap .clues{flex:1 1 210px;min-width:200px;margin:0;font-size:15px}
+.lgwrap .scrollx{flex:0 0 auto;margin:0 auto}
+
+.kstick{position:sticky;top:-1px;z-index:3;background:var(--paper,#f3ead7);padding-top:2px}
+.kclue.kh{display:none}.kclue.done{opacity:.45;text-decoration:line-through}
+.kclue{font-size:17px!important;line-height:1.3!important;padding:7px 3px!important}.kclue .kn{font-size:14px!important}
+.kprog{font:700 11px ui-monospace,Menlo,monospace;color:#6a5a3c}.kall{background:none;border:1px solid #8b7a5a;border-radius:10px;color:#5a4a30;font:700 11px ui-monospace,Menlo,monospace;padding:1px 8px}
+.knames{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))!important}.knm{font-size:15px!important;padding:8px 3px!important}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -916,7 +935,7 @@ MODULES.push({
     const clueBox = h('ol', { class: 'clues' }, G.clues.map(t => h('li', { text: t, onclick: ev => ev.currentTarget.classList.toggle('done') })));
     const intro = h('div', { class: 'lgintro', text: 'Five minutes to close the case. ' + cats.map(c => c.t.toLowerCase()).join(', ') + '.' });
     return {
-      node: h('div', {}, clueBox, h('div', { class: 'scrollx' }, table)),
+      node: h('div', { class: 'lgwrap' }, clueBox, h('div', { class: 'scrollx' }, table)),
       keys: null,
       hint() {
         const t = cellEls.find(({ rc, ri, cc, ci }) => truth(rc, ri, cc, ci) && marks[key(rc, ri, cc, ci)] !== 2);
@@ -2600,11 +2619,21 @@ function generate(N){
       const G = generate(size);
       const crossed = new Set(), done = new Set(); let over = false;
       const msg = h('div', { class: 'kmsg', text: size + ' names. Cross out everyone who does not fit.' });
-      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); clueEls[i].classList.toggle('done'); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text })));
+      let showAll = false;
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); render(); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text })));
+      const solvedClue = i => G.names.every((n, j) => G.clues[i].test(n) || crossed.has(j));
+      const clueState = () => { const st = G.clues.map((_, i) => done.has(i) || solvedClue(i)); const act = []; for (let i = 0; i < st.length && act.length < 2; i++) if (!st[i]) act.push(i); return { st, act }; };
+      const progress = h('span', { class: 'kprog' });
+      const allBtn = h('button', { class: 'kall', text: 'All clues', onclick: () => { showAll = !showAll; render(); } });
       const nameEls = G.names.map((n, i) => h('button', { class: 'knm', text: n, onclick: () => tap(i) }));
       const count = h('span', { class: 'kcount' });
       const left = () => G.names.length - crossed.size;
       function render() {
+        const cs = clueState();
+        clueEls.forEach((e, i) => { const act = cs.act.includes(i); e.className = 'kclue' + (cs.st[i] ? ' done' : '') + (showAll || act ? '' : ' kh'); });
+        const usedN = cs.st.filter(Boolean).length;
+        progress.textContent = usedN + ' of ' + G.clues.length + ' clues used';
+        allBtn.textContent = showAll ? 'Just two' : 'All clues';
         nameEls.forEach((e, i) => e.className = 'knm' + (crossed.has(i) ? ' out' + (live() ? (i === G.ki ? ' bad' : ' ok') : '') : '') + (over && i === G.ki ? ' killer' : ''));
         count.textContent = left() + ' of ' + G.names.length + ' left';
       }
@@ -2621,7 +2650,7 @@ function generate(N){
       }
       render();
       return {
-        node: h('div', {}, h('div', { class: 'ksec', text: 'The clues' }), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count), h('div', { class: 'knames' }, nameEls), msg),
+        node: h('div', {}, h('div', { class: 'kstick' }, h('div', { class: 'ksec' }, h('span', { text: 'The clues' }), progress, allBtn), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count)), h('div', { class: 'knames' }, nameEls), msg),
         hint() {
           if (over) return false;
           const inn = G.names.map((_, i) => i).filter(i => i !== G.ki && !crossed.has(i));
@@ -2885,7 +2914,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '63 · Nov 28';
+const APP_VERSION = '64 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2985,14 +3014,15 @@ function showHome() {
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
   const seen = new Set(), secs = [];
-  const favMs = MODULES.filter(m => save.favs[m.id]);
+  const byName = (x, y) => x.name.localeCompare(y.name);
+  const favMs = MODULES.filter(m => save.favs[m.id]).sort(byName);
   if (favMs.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: '★ Favorites' }), h('span', { text: 'Your starred puzzles' })), h('div', { class: 'cards' }, favMs.map(cardFor))));
   CATS.forEach(c => {
-    const ms = c.ids.map(id => MODULES.find(m => m.id === id)).filter(Boolean);
+    const ms = c.ids.map(id => MODULES.find(m => m.id === id)).filter(Boolean).sort(byName);
     ms.forEach(m => seen.add(m.id));
     if (ms.length) secs.push(h('section', { class: 'cat c' + (CATS.indexOf(c) + 1) }, h('div', { class: 'cathead' }, h('h3', { text: c.n }), h('span', { text: c.d })), h('div', { class: 'cards' }, ms.map(cardFor))));
   });
-  const rest = MODULES.filter(m => !seen.has(m.id));
+  const rest = MODULES.filter(m => !seen.has(m.id)).sort(byName);
   if (rest.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: 'More' })), h('div', { class: 'cards' }, rest.map(cardFor))));
   const inkRow = h('div', { class: 'inkrow' }, h('span', { text: 'Letter color' }), INKS.map(c => h('button', { class: 'inksw' + ((save.ink || INKS[0]) === c ? ' on' : ''), style: 'background:' + c, title: c, onclick: () => { save.ink = c; persist(); applyInk(); showHome(); } })));
   const pendAll = (save.cases || []).filter(c => c.status === 'pending' && MODULES.some(m => m.id === c.m)).sort((x, y) => y.ts - x.ts);
@@ -3172,11 +3202,12 @@ function startPuzzle(m, opts) {
     if (allowed.has(key)) press(key);
   };
   if (p.keys || hasPad) {
-    kp = h('div', { class: 'keypad kbd' + (always ? ' always' : '') });
+    const hasL = [...allowed].some(k => /^[A-Z]$/.test(k)), hasD = [...allowed].some(k => /^[0-9]$/.test(k));
+    kp = h('div', { class: 'keypad kbd' + (always ? ' always' : '') + (!always && p.keys && hasD && !hasL ? ' numonly' : '') + (!always && p.keys && hasL && !hasD ? ' alphaonly' : '') });
     const L = r => r.split('');
     [L('1234567890'), L('QWERTYUIOP'), L('ASDFGHJKL'), L('ZXCVBNM').concat([{ l: '⌫', k: 'BACK', c: 'wide' }]),
      ['+', '-', '=', { l: '✎ Pencil', k: 'PENCIL', c: 'wide2 pen' }, { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: '✎ Pad', k: 'PAD', c: 'wide2 padtog' }]].forEach(row => {
-      const rr = h('div', { class: 'krow' });
+      const rr = h('div', { class: 'krow r' + kp.children.length });
       row.forEach(x => {
         const key = typeof x === 'string' ? x : x.k, label = typeof x === 'string' ? x : x.l;
         const off = key === 'PAD' ? !hasPad || always : key === 'ENTER' || '+-='.includes(key) ? true : !allowed.has(key);
