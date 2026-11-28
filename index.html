@@ -491,6 +491,18 @@ html.dark .wcgrid .xc.blk{background:#fff}
 @media(max-width:560px){.codeside .cchart.kp{flex:0 0 104px;gap:2px;padding:4px 3px}.codeside .cchart.kp .cch{min-height:0;padding:1px 0;font-size:8px}.codeside .cchart.kp .cch b{font-size:11px}.codeside .cchart.kp .cch span{font-size:7px;letter-spacing:0}}
 
 .codeside:has(.cchart){align-items:center}
+.ldlist{display:flex;flex-direction:column;gap:6px;max-width:520px;margin:6px auto}
+.ldrow{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fffaf0;border:2px solid #8b7a5a;border-radius:10px;cursor:pointer;color:#2a2118}
+.ldn{min-width:52px;font:800 16px Georgia,serif}.ldq{flex:1;font:italic 15px/1.25 Georgia,serif}
+.ldm{min-width:64px;text-align:center;padding:4px 6px;border-radius:12px;background:#e8dec4;font:700 13px ui-monospace,Menlo,monospace}
+.ldrow.m1{background:#d9efd2}.ldrow.m1 .ldm{background:#7bbf6a;color:#12300c}
+.ldrow.m2{background:#f3d3cc}.ldrow.m2 .ldm{background:#d0675a;color:#fff}
+.ldrow.bad{outline:3px solid #c0392b}.ldrow.given{opacity:.85}
+.luline{display:flex;gap:5px;justify-content:center;margin:8px auto}
+.luslot{flex:1;max-width:76px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;cursor:pointer}
+.lun{font:700 11px ui-monospace,Menlo,monospace;color:#8b7a5a}.luv{font:800 15px Georgia,serif;color:#1f3a73;min-height:20px}
+.luslot.given{background:#e8dec4}.luslot.bad{background:#f3c9c1}
+.luchip{cursor:pointer;font-size:15px;padding:5px 12px}.luchip.sel{background:#f6d77c}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1976,6 +1988,190 @@ MODULES.push({
   },
 });
 
+/* ===== Liar Detector and Spy Lineup ===== */
+const LD_NAMES = ['Ace', 'Blake', 'Cleo', 'Dax', 'Eve', 'Finn', 'Gia'];
+function ldEval(s, A) {
+  switch (s.k) {
+    case 'hon': return !!A[s.x];
+    case 'lie': return !A[s.x];
+    case 'both': return !!(A[s.x] && A[s.y]);
+    case 'either': return !!(A[s.x] || A[s.y]);
+    case 'same': return !!A[s.x] === !!A[s.y];
+    case 'diff': return !!A[s.x] !== !!A[s.y];
+    case 'cnt': return A.filter(v => !v).length === s.n;
+  }
+}
+function ldText(s, nm) {
+  switch (s.k) {
+    case 'hon': return nm[s.x] + ' is honest.';
+    case 'lie': return nm[s.x] + ' is lying.';
+    case 'both': return nm[s.x] + ' and ' + nm[s.y] + ' are both honest.';
+    case 'either': return 'At least one of ' + nm[s.x] + ' and ' + nm[s.y] + ' is honest.';
+    case 'same': return nm[s.x] + ' and ' + nm[s.y] + ' are the same kind: both honest or both lying.';
+    case 'diff': return 'Exactly one of ' + nm[s.x] + ' and ' + nm[s.y] + ' is lying.';
+    case 'cnt': return 'Exactly ' + s.n + ' of the ' + nm.length + ' of us ' + (s.n === 1 ? 'is' : 'are') + ' lying.';
+  }
+}
+function ldCount(st, n) {
+  let c = 0;
+  for (let m = 0; m < (1 << n); m++) {
+    const A = []; for (let i = 0; i < n; i++) A.push(!!((m >> i) & 1));
+    if (st.every((s, i) => ldEval(s, A) === A[i])) c++;
+  }
+  return c;
+}
+function ldGen(r, n, kinds) {
+  const rnd = sp => {
+    const k = pick(kinds, r), o = [...Array(n).keys()].filter(i => i !== sp), x = pick(o, r);
+    const y = pick(o.filter(i => i !== x), r);
+    return { k, x, y, n: 1 + Math.floor(r() * (n - 1)) };
+  };
+  for (let att = 0; att < 400; att++) {
+    const t = [...Array(n)].map(() => r() < 0.5);
+    if (t.every(v => v) || t.every(v => !v)) continue;
+    const cons = sp => { for (let q = 0; q < 200; q++) { const s = rnd(sp); if (ldEval(s, t) === t[sp]) return s; } return null; };
+    const st = []; let bad = false;
+    for (let i = 0; i < n; i++) { const s = cons(i); if (!s) { bad = true; break; } st.push(s); }
+    if (bad) continue;
+    let c = ldCount(st, n);
+    for (let it = 0; it < 300 && c > 1; it++) {
+      const i = Math.floor(r() * n), s = cons(i); if (!s) continue;
+      const old = st[i]; st[i] = s; const c2 = ldCount(st, n);
+      if (c2 <= c) c = c2; else st[i] = old;
+    }
+    if (c === 1) return { t, st };
+  }
+  throw new Error('no liar puzzle');
+}
+MODULES.push({
+  id: 'liars', name: 'Liar Detector', badge: 'T/F',
+  desc: 'Work out who is honest and who is lying',
+  how: 'Every suspect is either honest, so everything they say is true, or a liar, so everything they say is false. Read what each suspect says and work out who is which. Tap a suspect to mark them Honest, Liar, or back to unknown. There is only one answer that fits every statement. Higher levels have more suspects and trickier statements.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [3, 4, 5, 6, 7][diff];
+    const kinds = [['hon', 'lie', 'diff'], ['hon', 'lie', 'same', 'diff'], ['hon', 'lie', 'same', 'diff', 'both', 'either'], ['lie', 'same', 'diff', 'both', 'either', 'cnt'], ['same', 'diff', 'both', 'either', 'cnt', 'lie']][diff];
+    const G = ldGen(r, n, kinds), nm = LD_NAMES.slice(0, n);
+    const mark = Array(n).fill(0), given = new Set(); let showBad = live();
+    const LAB = ['?', 'Honest', 'Liar'];
+    const rows = G.st.map((s, i) => h('div', { class: 'ldrow', onclick: () => { if (given.has(i)) return; mark[i] = (mark[i] + 1) % 3; render(); check(); } },
+      h('b', { class: 'ldn', text: nm[i] }), h('span', { class: 'ldq', text: '“' + ldText(s, nm) + '”' }), h('span', { class: 'ldm', text: '?' })));
+    const want = i => G.t[i] ? 1 : 2;
+    function render() {
+      rows.forEach((e, i) => {
+        e.className = 'ldrow m' + mark[i] + (given.has(i) ? ' given' : '') + (showBad && mark[i] && mark[i] !== want(i) ? ' bad' : '');
+        e.lastChild.textContent = LAB[mark[i]];
+      });
+    }
+    function check() { if (mark.every((m, i) => m === want(i))) ctx.win({ note: 'Liars: ' + (nm.filter((_, i) => !G.t[i]).join(', ') || 'none') + '.' }); }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Honest suspects always tell the truth. Liars never do.' }), h('div', { class: 'ldlist' }, rows)),
+      keys: null, noPad: true, onKey() {},
+      hint() { const i = mark.findIndex((m, q) => m !== want(q)); if (i < 0) return false; mark[i] = want(i); given.add(i); render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { mark.forEach((_, i) => mark[i] = want(i)); render(); check(); },
+    };
+  },
+});
+
+/* ---- Spy Lineup ---- */
+function luText(c, nm) {
+  switch (c.k) {
+    case 'pos': return nm[c.x] + ' is in spot ' + (c.p + 1) + '.';
+    case 'left': return nm[c.x] + ' is somewhere left of ' + nm[c.y] + '.';
+    case 'imm': return nm[c.x] + ' is directly left of ' + nm[c.y] + '.';
+    case 'next': return nm[c.x] + ' is right next to ' + nm[c.y] + '.';
+    case 'nn': return nm[c.x] + ' is not next to ' + nm[c.y] + '.';
+    case 'end': return nm[c.x] + ' is at one end of the line.';
+    case 'ne': return nm[c.x] + ' is not at either end.';
+    case 'btw': return nm[c.x] + ' is somewhere between ' + nm[c.y] + ' and ' + nm[c.z] + '.';
+    case 'gap': return 'Exactly one person stands between ' + nm[c.x] + ' and ' + nm[c.y] + '.';
+  }
+}
+function luEval(c, P, n) {
+  const a = P[c.x], b = P[c.y], d = P[c.z];
+  switch (c.k) {
+    case 'pos': return a === c.p;
+    case 'left': return a < b;
+    case 'imm': return a + 1 === b;
+    case 'next': return Math.abs(a - b) === 1;
+    case 'nn': return Math.abs(a - b) !== 1;
+    case 'end': return a === 0 || a === n - 1;
+    case 'ne': return a !== 0 && a !== n - 1;
+    case 'btw': return (b < a && a < d) || (d < a && a < b);
+    case 'gap': return Math.abs(a - b) === 2;
+  }
+}
+function luPerms(n) {
+  const out = [], a = [...Array(n).keys()];
+  const rec = (k) => { if (k === n) { out.push(a.slice()); return; } for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; rec(k + 1); [a[k], a[i]] = [a[i], a[k]]; } };
+  rec(0); return out;
+}
+function luGen(r, n, diff) {
+  const kinds = [['pos', 'imm', 'left', 'next', 'end'], ['imm', 'left', 'next', 'nn', 'end', 'ne', 'pos'], ['left', 'next', 'nn', 'ne', 'btw', 'end'], ['left', 'nn', 'ne', 'btw', 'gap', 'next'], ['left', 'nn', 'ne', 'btw', 'gap']][diff];
+  const all = luPerms(n), sol = pick(all, r);
+  const rnd = () => {
+    const k = pick(kinds, r), x = Math.floor(r() * n);
+    const o = [...Array(n).keys()].filter(i => i !== x), y = pick(o, r), z = pick(o.filter(i => i !== y), r);
+    return { k, x, y, z, p: Math.floor(r() * n) };
+  };
+  let cand = all, clues = [];
+  for (let guard = 0; cand.length > 1 && guard < 200; guard++) {
+    const opts = [];
+    for (let q = 0; q < 60 && opts.length < 24; q++) { const c = rnd(); if (luEval(c, sol, n)) { const rem = cand.filter(P => luEval(c, P, n)).length; if (rem < cand.length) opts.push([c, rem]); } }
+    if (!opts.length) { const c = { k: 'pos', x: Math.floor(r() * n), p: 0 }; c.p = sol[c.x]; opts.push([c, cand.filter(P => luEval(c, P, n)).length]); }
+    opts.sort((a, b) => a[1] - b[1]);
+    const ch = diff === 0 ? opts[0] : diff === 1 ? pick(opts, r) : opts[Math.max(0, opts.length - 1 - Math.floor(r() * Math.ceil(opts.length / 2)))];
+    clues.push(ch[0]); cand = cand.filter(P => luEval(ch[0], P, n));
+  }
+  for (let i = clues.length - 1; i >= 0; i--) {
+    const rest = clues.filter((_, j) => j !== i);
+    if (all.filter(P => rest.every(c => luEval(c, P, n))).length === 1) clues = rest;
+  }
+  return { sol, clues: shuffle(clues, r) };
+}
+MODULES.push({
+  id: 'lineup', name: 'Spy Lineup', badge: '1 2 3',
+  desc: 'Put the agents in order from the clues',
+  how: 'The agents stand in a line from left to right, and spot 1 is the far left. Use the clues to work out where everyone stands. Tap an agent, then tap the spot where they go. Tap a filled spot with nothing selected to empty it. Tap a clue to cross it off. There is only one lineup that fits every clue. Higher levels have more agents and weaker clues.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [4, 5, 6, 6, 7][diff], nm = LD_NAMES.slice(0, n);
+    const G = luGen(r, n, diff);
+    const solAt = []; G.sol.forEach((p, i) => solAt[p] = i);
+    const val = Array(n).fill(-1), given = new Set(); let sel = -1, showBad = live();
+    const slots = [...Array(n).keys()].map(i => h('div', { class: 'luslot', onclick: () => {
+      if (given.has(i)) return;
+      if (sel >= 0) { const o = val.indexOf(sel); if (o >= 0 && !given.has(o)) val[o] = -1; if (o >= 0 && given.has(o)) { sel = -1; render(); return; } val[i] = sel; sel = -1; }
+      else val[i] = -1;
+      render(); check();
+    } }, h('span', { class: 'lun', text: String(i + 1) }), h('span', { class: 'luv' })));
+    const chips = nm.map((name, p) => h('span', { class: 'chip fchip luchip', text: name, onclick: () => { sel = sel === p ? -1 : p; render(); } }));
+    const clues = G.clues.map(c => h('li', { text: luText(c, nm), onclick: ev => ev.currentTarget.classList.toggle('done') }));
+    function render() {
+      slots.forEach((e, i) => {
+        e.className = 'luslot' + (given.has(i) ? ' given' : '') + (showBad && val[i] >= 0 && val[i] !== solAt[i] ? ' bad' : '');
+        e.lastChild.textContent = val[i] >= 0 ? nm[val[i]] : '';
+      });
+      chips.forEach((e, p) => { e.className = 'chip fchip luchip' + (val.includes(p) ? ' done' : '') + (sel === p ? ' sel' : ''); });
+    }
+    function check() { if (val.every((v, i) => v === solAt[i])) ctx.win({ note: 'Lineup: ' + solAt.map(p => nm[p]).join(', ') + '.' }); }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Left to right, spot 1 is the far left.' }), h('div', { class: 'luline' }, slots), h('div', { class: 'wlist' }, chips), h('ul', { class: 'eqs' }, clues)),
+      keys: null, noPad: true, onKey() {},
+      hint() {
+        const i = val.findIndex((v, q) => v !== solAt[q]); if (i < 0) return false;
+        const o = val.indexOf(solAt[i]); if (o >= 0) val[o] = -1;
+        val[i] = solAt[i]; given.add(i); sel = -1; render(); check(); return true;
+      },
+      check() { showBad = true; render(); },
+      solve() { solAt.forEach((p, i) => val[i] = p); render(); check(); },
+    };
+  },
+});
+
 /* ===== shared crossword-style layout generator ===== */
 function xwCanPlace(g, dm, N, w, r0, c0, dir) {
   const dr = dir ? 1 : 0, dc = dir ? 0 : 1, L = w.length;
@@ -3401,6 +3597,8 @@ const PV = (() => {
     wordladder: () => svg(grid(['COLD', 'CORD', 'WORD', 'WARD', 'WARM'])),
     morse: () => svg(card(t('• – • •', 50, 42, 22, K, 800) + t('– – •', 50, 74, 22, B, 800))),
     phonepad: () => svg(card([['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL']].map(([d,l],i)=>t(d,28+(i%2)*44,34+Math.floor(i/2)*34,18,K,800)+t(l,28+(i%2)*44,46+Math.floor(i/2)*34,8,B,700)).join(''))),
+    liars: () => svg(card(t('✓', 28, 40, 24, G, 800) + t('✕', 72, 40, 24, R, 800) + t('“…”', 50, 82, 20, K, 700))),
+    lineup: () => svg(card([0,1,2,3].map(i=>`<rect x="${8+i*22}" y="34" width="20" height="30" rx="4" fill="#fffaf0" stroke="#6a5a3c" stroke-width="2"/>`+t(String(i+1),18+i*22,54,12,B,800)).join('')+t('A < B', 50, 88, 12, K, 700))),
     numfill: () => svg(grid(['4821', '7.0.', '3915', '.6..'])),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
@@ -3418,7 +3616,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '97 · Nov 28';
+const APP_VERSION = '98 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3486,7 +3684,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill'],['logic','killer','boxcode','codedoku','liars','lineup']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3515,7 +3713,7 @@ function showHome() {
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill'] },
-    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
+    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'lineup'] },
   ];
   const seen = new Set(), secs = [];
   const byName = (x, y) => x.name.localeCompare(y.name);
@@ -3630,7 +3828,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'lineup'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
