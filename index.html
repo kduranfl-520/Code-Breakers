@@ -2077,6 +2077,202 @@ MODULES.push({
   },
 });
 
+/* ===== Name That Song: titles with clues (no lyrics shown) ===== */
+// [title, 'From movie' or 'By artist', clue, optional extra accepted answers]
+const SONG_ITEMS = [
+  // Disney and Pixar movies
+  ['Let It Go', 'From Frozen', 'Elsa\'s big power ballad as she builds an ice palace'],
+  ['Do You Want to Build a Snowman?', 'From Frozen', 'Young Anna knocks on her sister\'s bedroom door', ['Build a Snowman']],
+  ['Into the Unknown', 'From Frozen 2', 'Elsa answers a mysterious calling voice'],
+  ['Hakuna Matata', 'From The Lion King', 'Timon and Pumbaa\'s worry-free motto'],
+  ['Circle of Life', 'From The Lion King', 'The opening number as animals gather at Pride Rock'],
+  ['Can You Feel the Love Tonight', 'From The Lion King', 'Romantic ballad for Simba and Nala'],
+  ['I Just Can\'t Wait to Be King', 'From The Lion King', 'Young Simba\'s showy dream of being in charge', ['Cant Wait to Be King']],
+  ['Under the Sea', 'From The Little Mermaid', 'Sebastian the crab says life is better down below'],
+  ['Part of Your World', 'From The Little Mermaid', 'Ariel dreams of life on land'],
+  ['Kiss the Girl', 'From The Little Mermaid', 'Sebastian coaxes Eric in a lagoon at night'],
+  ['Poor Unfortunate Souls', 'From The Little Mermaid', 'Ursula offers Ariel a deal for her voice'],
+  ['Beauty and the Beast', 'From Beauty and the Beast', 'Mrs. Potts sings the gentle title ballad'],
+  ['Be Our Guest', 'From Beauty and the Beast', 'Lumiere puts on a dinner show for Belle'],
+  ['A Whole New World', 'From Aladdin', 'A magic carpet duet over the night sky'],
+  ['Friend Like Me', 'From Aladdin', 'The Genie\'s showstopping introduction'],
+  ['You\'ve Got a Friend in Me', 'From Toy Story', 'Randy Newman\'s song about Woody and Andy', ['Friend in Me']],
+  ['When You Wish Upon a Star', 'From Pinocchio', 'Jiminy Cricket sings Disney\'s signature song'],
+  ['Bibbidi-Bobbidi-Boo', 'From Cinderella', 'The fairy godmother\'s magical chant', ['Bibbidi Bobbidi Boo']],
+  ['A Dream Is a Wish Your Heart Makes', 'From Cinderella', 'Cinderella sings it to the animals at dawn', ['Dream Is a Wish Your Heart Makes']],
+  ['Once Upon a Dream', 'From Sleeping Beauty', 'Aurora and the prince waltz in the forest'],
+  ['Someday My Prince Will Come', 'From Snow White', 'Snow White wishes by the well'],
+  ['Heigh-Ho', 'From Snow White', 'The Seven Dwarfs march off to the mine', ['Hi Ho', 'Heigh Ho']],
+  ['Colors of the Wind', 'From Pocahontas', 'Pocahontas teaches John Smith to see nature differently'],
+  ['How Far I\'ll Go', 'From Moana', 'Moana longs to see beyond the reef'],
+  ['You\'re Welcome', 'From Moana', 'Maui\'s boastful number about his deeds'],
+  ['We Don\'t Talk About Bruno', 'From Encanto', 'The Madrigal family\'s whispered gossip song'],
+  ['Surface Pressure', 'From Encanto', 'Luisa sings about carrying the weight of everything'],
+  ['Remember Me', 'From Coco', 'A lullaby tied to Miguel\'s great-great-grandfather', ['Recuerdame']],
+  ['Reflection', 'From Mulan', 'Mulan sees someone else in the mirror'],
+  ['I\'ll Make a Man Out of You', 'From Mulan', 'Captain Shang\'s training montage', ['Make a Man Out of You']],
+  ['Zero to Hero', 'From Hercules', 'The Muses tell how Hercules became famous'],
+  ['Go the Distance', 'From Hercules', 'Hercules longs for a place where he belongs'],
+  ['The Bare Necessities', 'From The Jungle Book', 'Baloo\'s lazy-living tune', ['Bare Necessities']],
+  ['Cruella de Vil', 'From 101 Dalmatians', 'Roger\'s tune about the fur-loving villain'],
+  ['A Spoonful of Sugar', 'From Mary Poppins', 'Cleaning the nursery becomes a game', ['Spoonful of Sugar']],
+  ['I See the Light', 'From Tangled', 'Floating lanterns and a boat on the lake'],
+  ['When Will My Life Begin', 'From Tangled', 'Rapunzel fills a long day in her tower'],
+  ['Everybody Wants to Be a Cat', 'From The Aristocats', 'Jazz cats play on a Paris rooftop'],
+  ['Try Everything', 'From Zootopia', 'Shakira\'s hopeful song for Judy Hopps'],
+  // Popular songs
+  ['Bohemian Rhapsody', 'By Queen', 'A 1975 six-minute rock opera with no chorus'],
+  ['We Will Rock You', 'By Queen', 'Stomp, stomp, clap: a stadium chant'],
+  ['Don\'t Stop Believin\'', 'By Journey', 'A 1981 arena-rock sing-along', ['Dont Stop Believing']],
+  ['Billie Jean', 'By Michael Jackson', 'A 1983 hit that came with a famous moonwalk'],
+  ['Thriller', 'By Michael Jackson', 'The 1982 title track with a zombie dance video'],
+  ['Imagine', 'By John Lennon', 'A 1971 piano ballad about peace'],
+  ['Hey Jude', 'By The Beatles', 'A 1968 hit that ends in a long singalong'],
+  ['Yesterday', 'By The Beatles', 'An acoustic ballad that is one of the most covered songs'],
+  ['Let It Be', 'By The Beatles', 'Mother Mary comes to mind in this piano ballad'],
+  ['Yellow Submarine', 'By The Beatles', 'A children\'s favorite sung by Ringo'],
+  ['Stayin\' Alive', 'By Bee Gees', 'Disco hit from Saturday Night Fever', ['Staying Alive']],
+  ['Dancing Queen', 'By ABBA', 'A 1976 Swedish disco classic'],
+  ['Mamma Mia', 'By ABBA', 'Also the name of a musical built on this group\'s songs'],
+  ['I Will Survive', 'By Gloria Gaynor', 'A disco breakup anthem from 1978'],
+  ['Sweet Caroline', 'By Neil Diamond', 'A Fenway Park sing-along'],
+  ['Africa', 'By Toto', '1982 soft rock about a faraway continent'],
+  ['Take On Me', 'By a-ha', 'A 1985 hit with a pencil-sketch music video'],
+  ['Girls Just Want to Have Fun', 'By Cyndi Lauper', 'A 1983 pop anthem'],
+  ['Like a Prayer', 'By Madonna', 'A 1989 hit with a gospel choir'],
+  ['Material Girl', 'By Madonna', 'A 1984 pop hit about money'],
+  ['Livin\' on a Prayer', 'By Bon Jovi', 'A 1986 rock anthem about Tommy and Gina', ['Living on a Prayer']],
+  ['Sweet Child o\' Mine', 'By Guns N\' Roses', 'Famous for its opening guitar riff', ['Sweet Child of Mine']],
+  ['Smells Like Teen Spirit', 'By Nirvana', 'The 1991 grunge anthem'],
+  ['Wonderwall', 'By Oasis', 'A 1995 Britpop ballad'],
+  ['Hotel California', 'By Eagles', 'A 1976 song about a place you can never leave'],
+  ['Stairway to Heaven', 'By Led Zeppelin', 'An eight-minute rock epic that starts softly'],
+  ['Respect', 'By Aretha Franklin', 'The spelling is part of the chorus'],
+  ['My Girl', 'By The Temptations', 'A 1964 Motown hit about sunshine on a cloudy day'],
+  ['What a Wonderful World', 'By Louis Armstrong', 'A gentle 1967 ballad about green trees and red roses'],
+  ['Rolling in the Deep', 'By Adele', 'A 2010 breakup song from the album 21'],
+  ['Someone Like You', 'By Adele', 'A piano ballad about an ex who moved on'],
+  ['Hello', 'By Adele', 'A 2015 comeback single that opens with a phone call'],
+  ['Shake It Off', 'By Taylor Swift', 'The 2014 anthem about ignoring the haters'],
+  ['Love Story', 'By Taylor Swift', 'A 2008 song about Romeo and Juliet'],
+  ['Blank Space', 'By Taylor Swift', 'A 2014 hit that pokes fun at her own image'],
+  ['Shallow', 'By Lady Gaga and Bradley Cooper', 'The Oscar-winning song from A Star Is Born'],
+  ['Poker Face', 'By Lady Gaga', 'A 2008 hit named for a card game expression'],
+  ['Bad Romance', 'By Lady Gaga', 'A 2009 hit with a famous "ra-ra" hook'],
+  ['Firework', 'By Katy Perry', 'A 2010 hit about feeling special and sparkling'],
+  ['Roar', 'By Katy Perry', 'A 2013 hit about finding your strength'],
+  ['Umbrella', 'By Rihanna', 'A 2007 hit about staying close in the rain'],
+  ['Happy', 'By Pharrell Williams', 'From Despicable Me 2: a clap-along feel-good hit'],
+  ['Uptown Funk', 'By Mark Ronson and Bruno Mars', 'A 2014 funk party hit'],
+  ['Just the Way You Are', 'By Bruno Mars', 'A 2010 ballad that says you need no changes'],
+  ['Shape of You', 'By Ed Sheeran', 'A 2017 pop hit named for a body outline'],
+  ['Perfect', 'By Ed Sheeran', 'A 2017 slow dance wedding favorite'],
+  ['Counting Stars', 'By OneRepublic', 'A 2013 hit about lying awake at night'],
+  ['Believer', 'By Imagine Dragons', 'A 2017 song about pain turning into strength'],
+  ['Havana', 'By Camila Cabello', 'A 2017 hit named for a Cuban capital'],
+  ['Despacito', 'By Luis Fonsi', 'A 2017 Spanish-language song that topped charts worldwide'],
+  ['Blinding Lights', 'By The Weeknd', 'A synth-pop hit from 2019 that stayed on charts for years'],
+  ['Levitating', 'By Dua Lipa', 'A 2020 disco-pop hit about floating'],
+  ['Old Town Road', 'By Lil Nas X', 'A 2019 country-rap crossover'],
+  ['Bad Guy', 'By Billie Eilish', 'A 2019 hit with a whispery bass line'],
+  ['As It Was', 'By Harry Styles', 'A 2022 synth-pop hit'],
+  ['Watermelon Sugar', 'By Harry Styles', 'A 2019 summery pop song named for a fruit and a sweetener'],
+  ['Flowers', 'By Miley Cyrus', 'A 2023 hit about buying your own'],
+  ['Party in the U.S.A.', 'By Miley Cyrus', 'A 2009 hit about arriving in Los Angeles', ['Party in the USA']],
+  ['Wrecking Ball', 'By Miley Cyrus', 'A 2013 ballad with a famous video on a demolition tool'],
+  ['Since U Been Gone', 'By Kelly Clarkson', 'A 2004 pop-rock breakup anthem', ['Since You Been Gone']],
+  ['Single Ladies', 'By Beyonce', 'A 2008 hit with a famous one-handed dance', ['Single Ladies Put a Ring on It']],
+  ['Crazy in Love', 'By Beyonce', 'A 2003 debut solo hit with a horn riff'],
+  ['Hips Don\'t Lie', 'By Shakira', 'A 2006 dance hit with Wyclef Jean'],
+  ['Waka Waka', 'By Shakira', 'The 2010 World Cup song', ['Waka Waka This Time for Africa']],
+  ['Livin\' la Vida Loca', 'By Ricky Martin', 'A 1999 Latin pop hit about a crazy life', ['Living la Vida Loca']],
+  ['Macarena', 'By Los del Rio', 'A 1996 dance craze with hand and hip moves'],
+  ['Baby One More Time', 'By Britney Spears', 'A 1998 debut hit with a school uniform video', ['...Baby One More Time']],
+  ['Toxic', 'By Britney Spears', 'A 2004 hit with a spy-style video'],
+  ['I Want It That Way', 'By Backstreet Boys', 'A 1999 boy-band ballad'],
+  ['Bye Bye Bye', 'By NSYNC', 'A 2000 boy-band hit with puppet-style dancing'],
+  ['Wannabe', 'By Spice Girls', 'A 1996 girl-power debut'],
+  ['Jolene', 'By Dolly Parton', 'A 1973 country song begging a rival not to take her man'],
+  ['9 to 5', 'By Dolly Parton', 'A working-day anthem from a 1980 movie', ['Nine to Five']],
+  ['Friends in Low Places', 'By Garth Brooks', 'A 1990 country bar anthem'],
+  ['Tennessee Whiskey', 'By Chris Stapleton', 'A bluesy country ballad that says someone is smooth like a drink'],
+  ['Ring of Fire', 'By Johnny Cash', 'A 1963 country hit with mariachi trumpets'],
+  ['Folsom Prison Blues', 'By Johnny Cash', 'A 1955 song that he later performed in a prison'],
+  ['Sweet Home Alabama', 'By Lynyrd Skynyrd', 'A 1974 Southern rock classic'],
+  ['Born in the U.S.A.', 'By Bruce Springsteen', 'A 1984 anthem often misunderstood as patriotic', ['Born in the USA']],
+  ['Hound Dog', 'By Elvis Presley', 'A 1956 rock and roll hit about a canine'],
+  ['Jailhouse Rock', 'By Elvis Presley', 'A 1957 hit with a famous prison dance number'],
+  ['Johnny B. Goode', 'By Chuck Berry', 'A 1958 rock and roll song about a guitar-playing country boy', ['Johnny B Goode']],
+  ['Eye of the Tiger', 'By Survivor', 'The training theme from Rocky III'],
+  ['The Power of Love', 'By Huey Lewis and the News', 'From Back to the Future'],
+  ['Ghostbusters', 'By Ray Parker Jr.', 'The 1984 theme asking who you would call'],
+  ['I Will Always Love You', 'By Whitney Houston', 'The 1992 ballad from The Bodyguard that Dolly Parton wrote'],
+  ['My Heart Will Go On', 'By Celine Dion', 'The love theme from Titanic'],
+  ['Lose Yourself', 'By Eminem', 'The Oscar-winning rap from 8 Mile'],
+  ['Mr. Brightside', 'By The Killers', 'A 2004 indie rock hit about jealousy', ['Mister Brightside']],
+  ['Seven Nation Army', 'By The White Stripes', 'A 2003 song known for its guitar riff chanted at sports events'],
+  ['Viva la Vida', 'By Coldplay', 'A 2008 hit whose title means long live life'],
+  ['Yellow', 'By Coldplay', 'A 2000 hit about stars and a color'],
+  ['Total Eclipse of the Heart', 'By Bonnie Tyler', 'A 1983 power ballad with a dramatic piano'],
+  ['Footloose', 'By Kenny Loggins', 'The title song from a 1984 dance movie'],
+  ['Purple Rain', 'By Prince', 'The 1984 title ballad with a long guitar solo'],
+  ['Superstition', 'By Stevie Wonder', 'A 1972 funk hit with a clavinet riff'],
+  ['September', 'By Earth, Wind and Fire', 'A funky 1978 hit about a night in the twenty-first'],
+  ['Y.M.C.A.', 'By Village People', 'A 1978 dance hit with letters spelled by arms', ['YMCA']],
+  ['Sailing', 'By Christopher Cross', 'A smooth 1980 soft-rock song about the sea'],
+  ['Margaritaville', 'By Jimmy Buffett', 'A beach-bum anthem about a lost shaker of salt'],
+  ['Three Little Birds', 'By Bob Marley', 'A reggae reassurance that everything will be fine'],
+  ['Don\'t Worry, Be Happy', 'By Bobby McFerrin', 'A 1988 whistle-and-a-cappella hit', ['Dont Worry Be Happy']],
+  ['Surfin\' U.S.A.', 'By The Beach Boys', 'A 1963 song about riding waves across the country', ['Surfin USA', 'Surfing USA']],
+  ['Kokomo', 'By The Beach Boys', 'A 1988 tropical hit about an island getaway'],
+  ['Wouldn\'t It Be Nice', 'By The Beach Boys', 'A 1966 song about wishing to be older and together', ['Wouldnt It Be Nice']],
+  ['Good Vibrations', 'By The Beach Boys', 'A 1966 "pocket symphony"'],
+  ['Brown Eyed Girl', 'By Van Morrison', 'A 1967 hit about a girl and a sunny day'],
+  ['Escape (The Pina Colada Song)', 'By Rupert Holmes', 'A 1979 story about answering a personal ad', ['Pina Colada Song', 'The Pina Colada Song', 'Escape']],
+  ['Cruise', 'By Florida Georgia Line', 'A 2012 country hit named for a ship trip or a drive'],
+];
+const SNG_NORM = s => s.toUpperCase().replace(/[^A-Z]/g, '');
+function sngVariants(arr) {
+  const set = new Set(arr.map(SNG_NORM).filter(Boolean));
+  [...set].forEach(a => { if (a.startsWith('THE')) set.add(a.slice(3)); });
+  [...set].forEach(a => { set.add(a.replace(/ING/g, 'IN')); set.add(a.replace(/IN(?=$)/, 'ING')); });
+  return [...set];
+}
+function sngAccept(it) { return sngVariants([it[0]].concat(it[3] || [])); }
+// accepted answers when the question asks for the movie or the artist instead of the title
+function sngSource(it) {
+  const movie = it[1].startsWith('From ');
+  const name = it[1].replace(/^(From|By) /, '');
+  const alts = [name];
+  if (!movie && !name.includes(',')) name.split(/ and | & /).forEach(p => { if (p.trim().length > 2) alts.push(p); });
+  if (name === 'Guns N\' Roses') alts.push('Guns and Roses');
+  return { movie, name, acc: sngVariants(alts) };
+}
+MODULES.push({
+  id: 'namesong', name: 'Name That Song', badge: '♪♪',
+  desc: 'Name the song, the movie or the band',
+  how: 'Each row gives a clue about a song. Some rows ask for the title of the song. Other rows give you the title and ask which movie it is from or which artist or band sings it. Type your answer using the space key between words. Punctuation does not matter, and you can leave off a starting "The". Easier puzzles show the first letter and how many letters are in each word.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [4, 5, 5, 6][diff];
+    const items = shuffle(SONG_ITEMS, r).slice(0, n);
+    const rows = items.map((it, i) => {
+      const askSource = r() < 0.5;
+      const src = sngSource(it);
+      const ans = askSource ? src.name : it[0];
+      const words = ans.replace(/[^A-Za-z0-9 -]/g, '').split(/[ -]+/).filter(Boolean);
+      const pat = words.map(w => diff === 0 ? w[0].toUpperCase() + '_'.repeat(Math.max(0, SNG_NORM(w).length - 1)) : '_'.repeat(SNG_NORM(w).length));
+      const info = diff <= 1 ? '  (' + pat.join(' ') + ')' : diff === 2 ? '  (' + words.length + ' word' + (words.length > 1 ? 's' : '') + ')' : '';
+      const acc = askSource ? src.acc : sngAccept(it);
+      const label = askSource ? (src.movie ? 'Name the movie' : 'Name the artist or band') : 'Name the song  ·  ' + it[1];
+      const clue = askSource ? '\u201c' + it[0] + '\u201d: ' + it[2] + info : it[2] + info;
+      return { label, clue, len: ans.length + 2, spaces: true, free: true, answer: SNG_NORM(ans), ok: x => acc.includes(SNG_NORM(x)) };
+    });
+    const wr = WordRows(rows, ctx);
+    return Object.assign(wr, { noPad: true, keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
+  },
+});
+
 /* ===== The Killer Isn't... (ported from Kelly's standalone game) ===== */
 (function () {
   let R = Math.random;
@@ -2433,6 +2629,7 @@ const PV = (() => {
     wordcolumns: () => svg(grid(['AGOOD', 'PUZZL', '#REWA', 'ONE##'])),
     fillin: () => svg(grid(['SPY##', 'E#O##', 'CODE#', '#E#A#', '##KEY'])),
     wacky: () => svg(card(t('MAN', 50, 38, 20, B) + `<line x1="20" y1="48" x2="80" y2="48" stroke="${K}" stroke-width="2"/>` + t('BOARD', 50, 72, 20, R))),
+    namesong: () => svg(card(t('♪', 34, 62, 40, R) + t('♫', 68, 50, 36, B) + `<line x1="16" y1="78" x2="84" y2="78" stroke="${K}" stroke-width="2.5" stroke-dasharray="4 3"/>`)),
     lastlines: () => svg(card(t('“', 22, 48, 44, A) + t('THE END', 54, 46, 12, K, 700) + `<line x1="22" y1="66" x2="78" y2="66" stroke="${K}" stroke-width="2.5" stroke-dasharray="4 3"/>` + t('”', 80, 82, 30, A))),
     crypto: () => svg(card(['Q', 'X', 'L', 'M'].map((c, i) => t(c, 20 + i * 20, 42, 17, B) + `<line x1="${12 + i * 20}" y1="48" x2="${28 + i * 20}" y2="48" stroke="${K}" stroke-width="1.5"/>` + t(['C', '?', 'D', '?'][i], 20 + i * 20, 70, 17, i % 2 ? A : G)).join(''))),
     plus: () => svg(card(t('A+3', 50, 46, 24, B) + t('=', 50, 64, 12, K) + t('D', 50, 86, 22, G))),
@@ -2456,7 +2653,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '35 · Nov 28';
+const APP_VERSION = '36 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2524,7 +2721,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 function showHome() {
   delete document.documentElement.dataset.cat;
@@ -2547,7 +2744,7 @@ function showHome() {
       h('span', { class: 'cframe' }, pv, sv ? h('span', { class: 'ribbon', text: '✓ ' + sv }) : null, pend ? h('span', { class: 'pend', text: pend + ' in progress' }) : null));
   };
   const CATS = [
-    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines'] },
+    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
@@ -2644,7 +2841,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wacky'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wacky', 'namesong'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
