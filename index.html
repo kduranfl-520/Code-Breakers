@@ -1491,7 +1491,7 @@ MODULES.push({
       els.forEach((e, i) => {
         if (!cells[i]) return;
         const n = numOf[cells[i]], a = asg[n];
-        e.className = 'xc' + (i === sel ? ' sel' : '') + (cand.has(i) ? ' cand' : '') + (n === sn && i !== sel ? ' same' : '') + (given.has(n) ? ' given' : '') + (showBad && a && !given.has(n) ? (a === cells[i] ? ' ok' : ' bad') : '');
+        e.className = 'xc' + (i === sel ? ' sel' : '') + (n === sn && i !== sel ? ' same' : '') + (given.has(n) ? ' given' : '') + (showBad && a && !given.has(n) ? (a === cells[i] ? ' ok' : ' bad') : '');
         e.lastChild.textContent = a || '';
       });
       tray.textContent = '';
@@ -2384,7 +2384,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '28 · Nov 28';
+const APP_VERSION = '29 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
