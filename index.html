@@ -303,6 +303,8 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .chip.erase{background:#f3d0c9;border-color:#b3412f;color:#7a2a1c}.chip.erase.sel{outline-color:#b3412f;background:#f0b4a8}
 
 .fc{position:relative;display:inline-block}.fc i{position:absolute;top:0;bottom:0;width:50%}.fc i.l{left:0}.fc i.r{right:0}
+.sidewrap.wide .sidemain{flex:0 0 auto!important;width:clamp(212px,63%,300px)!important;max-width:none!important;min-width:0}.sidewrap.wide .pad.side{min-width:0}.sidewrap.wide .sidemain .strip{width:auto;min-width:0;letter-spacing:2px}
+.paper.pfill{display:flex;flex-direction:column}.paper.pfill>.sidewrap{flex:1;min-height:0}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -609,7 +611,7 @@ MODULES.push({
       'The shift is secret, but every word uses the same one. One letter per word is filled in.',
       'The shift is secret and no letters are filled in. Use the alphabet line to test guesses.',
       'The shift is secret, no letters are filled in, and there is no alphabet line. Use the letter patterns.'][diff];
-    return Object.assign(wr, { node: h('div', {}, h('div', { class: 'theme', text: head }), wr.node, diff === 3 ? null : h('div', { class: 'striplab', text: 'Alphabet line' }), diff === 3 ? null : strip), keys: ALPHA_KEYS, sidePad: true });
+    return Object.assign(wr, { node: h('div', {}, h('div', { class: 'theme', text: head }), wr.node, diff === 3 ? null : h('div', { class: 'striplab', text: 'Alphabet line' }), diff === 3 ? null : strip), keys: ALPHA_KEYS, sidePad: 'wide' });
   },
 });
 
@@ -2807,7 +2809,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '40 · Nov 28';
+const APP_VERSION = '41 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3064,7 +3066,7 @@ function startPuzzle(m, opts) {
     d.classList.add('empty');
     return d;
   };
-  const paper = h('div', { class: 'paper' }, side && !p.noPad ? h('div', { class: 'sidewrap' }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
+  const paper = h('div', { class: 'paper' + (side && p.sidePad === 'wide' && !p.noPad ? ' pfill' : '') }, side && !p.noPad ? h('div', { class: 'sidewrap' + (p.sidePad === 'wide' ? ' wide' : '') }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
   const pwrap = h('div', { class: 'pwrap' + (p.scrolls ? ' scrolls' : '') }, paper);
   const hasPad = !p.noPad;
   const fitbox = h('div', { class: 'fitbox' }, pwrap, side || !hasPad ? null : mkPad());
@@ -3148,7 +3150,7 @@ function fitSetup(paper, box, wrap, side) {
     let ch = box.clientHeight - (side ? 0 : scr ? 62 : 54); if (ch < 60) { if (!scr) return; ch = 80; }
     const minSc = scr ? 0.5 : 0.45;
     let sc = 1;
-    paper.style.marginBottom = '0px';
+    paper.style.marginBottom = '0px'; paper.style.minHeight = '0px';
     for (let i = 0; i < 6; i++) {
       paper.style.transform = 'none'; paper.style.width = (100 / sc) + '%';
       const hh = paper.offsetHeight;
@@ -3156,6 +3158,7 @@ function fitSetup(paper, box, wrap, side) {
       if (Math.abs(ns - sc) < 0.005 || (ns >= sc && hh * sc <= ch + 1)) break;
       sc = ns;
     }
+    if (paper.classList.contains('pfill') && sc >= 1) paper.style.minHeight = Math.floor(ch) + 'px';
     paper.style.transformOrigin = 'top left';
     paper.style.transform = sc < 1 ? 'scale(' + sc + ')' : 'none';
     const hh = paper.offsetHeight;
