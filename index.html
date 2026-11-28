@@ -430,6 +430,8 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .wcgrid .xc{background:#c4bfb2}.wcgrid .xc.blk{background:#fffaf0}
 .wcgrid .xc.same{background:#d9cf9f}.wcgrid .xc.sel{background:#f6d77c}.wcgrid .xc.bad{background:#f3c9c1}.wcgrid .xc.ok{background:#cfe9c9}
 html.dark .wcgrid .xc.blk{background:#e6dcc4}
+#app:not(.scribbling) .pad.small{flex:none;height:34px!important;min-height:34px!important;max-height:34px!important;overflow:hidden}
+.clword{gap:6px 22px}.cw2{display:flex;gap:6px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1366,8 +1368,13 @@ function genCL(seed, diff) {
   const r = rngFrom(seed);
   let word, letters;
   for (let t = 0; t < 50; t++) {
-    word = pick(CL_WORDS[diff], r); letters = [...new Set(word)];
-    if (letters.length <= 8) break;
+    word = pick(CL_WORDS[diff], r);
+    if (diff >= 3 && (diff >= 4 || r() < 0.5)) {   // harder levels hide a two-word phrase
+      const a = pick(CL_WORDS[diff >= 4 ? 1 : 0], r), b = pick(CL_WORDS[diff >= 4 ? 2 : 1], r);
+      if (a !== b) word = a + ' ' + b;
+    }
+    letters = [...new Set(word.replace(/ /g, ''))];
+    if (letters.length <= 8 && word.length <= 18) break;
   }
   const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], r).slice(0, letters.length);
   const v = {}; letters.forEach((l, i) => v[l] = nums[i]);
@@ -1391,7 +1398,7 @@ function genCL(seed, diff) {
     clues.push({ t: pick(useStrong ? strong : weak, r) });
     known.push(Z);
   }
-  return { word, letters, v, clues: shuffle(clues, r).map(c => c.t), digits: [...word].map(c => v[c]).join('') };
+  return { word, letters, v, clues: shuffle(clues, r).map(c => c.t), digits: [...word].map(c => c === ' ' ? ' ' : v[c]).join('') };
 }
 MODULES.push({
   id: 'cryptologic', name: 'Crypto-Logic', badge: '5=E',
@@ -1412,9 +1419,12 @@ MODULES.push({
         e.lastChild.textContent = val[l] || '_';
       });
       word.textContent = '';
+      let grp = null;
       [...G.digits].forEach((d, i) => {
+        if (d === ' ') { grp = null; return; }
+        if (!grp) { grp = h('div', { class: 'cw2' }); word.append(grp); }
         const l = G.letters.find(x => String(val[x]) === d);
-        word.append(h('div', { class: 'cc2' }, h('span', { class: 'ct', text: d }), h('span', { class: 'cb', text: l || '' })));
+        grp.append(h('div', { class: 'cc2' }, h('span', { class: 'ct', text: d }), h('span', { class: 'cb', text: l || '' })));
       });
     }
     function check() { if (G.letters.every(l => val[l] === G.v[l])) { word.classList.add('solved'); ctx.win({ note: 'The word was ' + G.word + '.' }); } }
@@ -1656,7 +1666,7 @@ MODULES.push({
     render();
     return {
       node: h('div', { class: 'cwside' }, grid, h('div', { class: 'cwkey' }, h('div', { class: 'mmhead', text: 'Key' }), tray)),
-      keys: ALPHA_KEYS,
+      smallPad: true, keys: ALPHA_KEYS,
       onKey(k) {
         showBad = live();
         if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) sel = xwMoveSel(sel, k, R, C, cells);
@@ -2985,7 +2995,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '73 · Nov 28';
+const APP_VERSION = '74 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3231,7 +3241,7 @@ function startPuzzle(m, opts) {
   const side = !!p.sidePad;
   const mkPad = () => {
     // A plain div instead of a textarea: focusing a real text field makes iOS scroll and blink the screen
-    const d = h('div', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), 'data-ph': 'Scribble pad: jot notes or work out sums here' });
+    const d = h('div', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : '') + (p.smallPad ? ' small' : ''), 'data-ph': 'Scribble pad: jot notes or work out sums here' });
     let val = '', pos = 0, tB = null, tA = null, cs = null;
     const render = () => {
       d.textContent = ''; d.classList.toggle('empty', !val);
