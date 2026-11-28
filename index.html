@@ -2200,7 +2200,7 @@ function applyThemeData(id) {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#0b6b73', '#a85a00', '#222222'];
+const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
 function liveBtn() { return h('button', { class: 'livebtn' + (live() ? ' on' : ''), title: 'Show right and wrong answers', text: '✓✗', onclick: toggleLive }); }
