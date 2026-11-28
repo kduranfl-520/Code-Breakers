@@ -1841,7 +1841,7 @@ MODULES.push({
     const items = shuffle(WW_ITEMS, r).slice(0, n);
     const rows = items.map(it => {
       const ans = wwNorm(it.a), accept = [ans].concat((it.alt || []).map(wwNorm));
-      return { label: '', clue: '', len: Math.max(...[it.a].concat(it.alt || []).map(x => x.length)) + 1, spaces: true, free: true, answer: ans, ok: s => accept.includes(s), _it: it };
+      return { label: '', clue: '', len: Math.max(...[it.a].concat(it.alt || []).map(x => x.length)) + 1, spaces: true, free: true, answer: ans, ok: s => accept.includes(wwNorm(s)), _it: it };
     });
     const wr = WordRows(rows, ctx);
     // inject visuals into each row
@@ -2393,7 +2393,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '30 · Nov 28';
+const APP_VERSION = '31 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
