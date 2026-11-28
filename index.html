@@ -525,6 +525,7 @@ html.dark .figrid .xc.blk{background:#fff}
 
 .cfstick{padding-bottom:6px;border-bottom:2px solid #c9b88f;box-shadow:0 6px 8px -6px #0005}
 .cfstick .theme{margin-bottom:4px;font-size:13px}.cfstick .cfgrid{gap:5px}.cfnum{height:34px}.cfslot{min-height:34px}.cfbank{min-height:38px;margin-top:6px}
+.cfeq li.ok{background:#d9efd2;border-color:#5a9a4a}.cfeq li.bad{background:#f3c9c1;border-color:#c0392b;color:#8a1f12}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2126,6 +2127,23 @@ const CF_THEMES = [
     { h: 'GIFT', v: ['clock', 'brooch', 'telescope', 'snuffbox', 'vase', 'fan'], t: v => 'whoever brought the ' + v },
     { h: 'DESSERT', v: ['trifle', 'tart', 'pudding', 'sorbet', 'cake', 'custard'], t: v => 'whoever ordered the ' + v }] },
 ];
+function cfFandomTheme(fid, r) {
+  const F = FANDOMS[fid]; if (!F) return null;
+  const used = new Set();
+  const take = (str, lower) => {
+    const toks = [...new Set(str.split(/\s+/).filter(w => /^[A-Za-z]+$/.test(w) && w.length >= 3 && w.length <= 11))];
+    const out = [];
+    for (const w of shuffle(toks, r)) { const k = w.toLowerCase(); if (used.has(k)) continue; used.add(k); out.push(lower ? k : w); if (out.length === 6) break; }
+    return out.length === 6 ? out : null;
+  };
+  const a = take(F.names, false), b = take(F.places, false), c = take(F.terms, true), d = take(F.roles, true);
+  if (!a || !b || !c || !d) return null;
+  return { name: F.label, unit: 'seat', attrs: [
+    { h: 'CHARACTER', v: a, t: v => v },
+    { h: 'PLACE', v: b, t: v => 'the one from ' + v },
+    { h: 'ITEM', v: c.map(x => x), t: v => 'whoever holds the ' + v.toLowerCase() },
+    { h: 'ROLE', v: d, t: v => 'the ' + v }] };
+}
 const cfCap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function cfEval(c, loc) {
   const d = e => loc[e.a][e.v];
@@ -2197,7 +2215,7 @@ MODULES.push({
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [3, 4, 4, 5, 5][diff], m = [2, 3, 3, 3, 4][diff];
-    const th = pick(CF_THEMES, r), CA = th.attrs.map((A, i) => Object.assign({ ic: CF_ICS[i][0], col: CF_ICS[i][1] }, A)), U = th.unit;
+    const th = (typeof cur !== 'undefined' && cur && cfFandomTheme(cur.theme, r)) || pick(CF_THEMES, r), CA = th.attrs.map((A, i) => Object.assign({ ic: CF_ICS[i][0], col: CF_ICS[i][1] }, A)), U = th.unit;
     const G = cfGen(r, n, m, diff);
     const names = CA.slice(0, m).map(A => shuffle(A.v.slice(), r).slice(0, n));
     // sol[a][v] = desk of value index v of attribute a, where value index refers to names[a][v]
@@ -2226,12 +2244,19 @@ MODULES.push({
         e.className = 'cfslot' + (v < 0 ? ' empty' : '') + (g ? ' given' : '') + (sel && sel.a === a && sel.d === d ? ' sel' : '') + (showBad && v >= 0 && !g && want[a][d] !== v ? ' bad' : '');
         e.firstChild.textContent = v >= 0 ? (a === 0 ? names[a][v] : cfCap(names[a][v])) : CA[a].ic;
       }
+      clues.forEach((li, i) => {
+        const c = G.clues[i], ents = [c.x, c.y, c.z].filter(Boolean);
+        const loc = val.map((row, a) => names[a].map((_, v) => row.indexOf(v)));
+        const known = ents.every(e => loc[e.a][e.v] >= 0);
+        const res = known && showBad ? cfEval(c, loc) : null;
+        li.classList.toggle('ok', res === true); li.classList.toggle('bad', res === false);
+      });
       bank.textContent = '';
       if (sel) {
         const a = sel.a;
         names[a].forEach((nmv, v) => bank.append(h('span', { class: 'chip fchip cfchip' + (val[a].includes(v) ? ' done' : ''), style: 'border-color:' + CA[a].col, text: a === 0 ? nmv : cfCap(nmv), onclick: () => {
           const o = val[a].indexOf(v); if (o >= 0) { if (given.has(a * n + o)) return; val[a][o] = -1; }
-          val[a][sel.d] = v; sel = null; render(); check();
+          val[a][sel.d] = v; sel = null; showBad = live() || showBad; render(); check();
         } })));
         bank.append(h('span', { class: 'chip fchip erase', text: '⌫ Clear', onclick: () => { if (!given.has(sel.a * n + sel.d)) val[sel.a][sel.d] = -1; sel = null; render(); } }));
       } else bank.append(h('span', { class: 'cfhint', text: 'Tap a slot to fill it.' }));
@@ -3711,7 +3736,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '101 · Nov 28';
+const APP_VERSION = '103 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3923,7 +3948,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'casefile'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
