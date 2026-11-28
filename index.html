@@ -300,6 +300,7 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .chip.sel{outline:3px solid #2f6fe0;background:#dbe8ff}
 .xc.cand{background:#dfe9ff!important;box-shadow:inset 0 0 0 2px #7aa7ff}
 .ghostchip{position:fixed;z-index:99;transform:translate(-50%,-130%);background:#2f6fe0;color:#fff;font:700 15px ui-monospace,Menlo,monospace;padding:6px 12px;border-radius:10px;box-shadow:0 6px 16px #0007;pointer-events:none}
+.chip.erase{background:#f3d0c9;border-color:#b3412f;color:#7a2a1c}.chip.erase.sel{outline-color:#b3412f;background:#f0b4a8}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1540,7 +1541,7 @@ const FI_THEMES = [
 MODULES.push({
   id: 'fillin', name: 'Fill-In', badge: 'ABC',
   desc: 'Fit the themed words into the grid',
-  how: 'Every word on the list fits into the grid exactly once, across or down, crossing the others where letters match. Tap a word in the list, then tap the spot in the grid where it belongs, or drag the word onto the grid. You can also tap a square and type. Use the length of each word and the letters where words cross to work out where each one goes. Each case has its own theme.',
+  how: 'Every word on the list fits into the grid exactly once, across or down, crossing the others where letters match. Tap a word in the list, then tap the spot in the grid where it belongs, or drag the word onto the grid. To undo a word, tap Erase and then tap it in the grid. Use the length of each word and the letters where words cross to work out where each one goes. Each case has its own theme.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const theme = pick(FI_THEMES, r);
@@ -1560,7 +1561,14 @@ MODULES.push({
     for (let rr = 0; rr < R; rr++) { let s = []; for (let cc = 0; cc <= C; cc++) { if (cc < C && cells[rr * C + cc]) s.push(rr * C + cc); else { if (s.length > 1) slots.push({ d: 'h', ix: s }); s = []; } } }
     for (let cc = 0; cc < C; cc++) { let s = []; for (let rr = 0; rr <= R; rr++) { if (rr < R && cells[rr * C + cc]) s.push(rr * C + cc); else { if (s.length > 1) slots.push({ d: 'v', ix: s }); s = []; } } }
     let selWord = null;
-    const candSlots = () => selWord ? slots.filter(s => s.ix.length === selWord.length) : [];
+    const candSlots = () => selWord && selWord !== '*ERASE*' ? slots.filter(s => s.ix.length === selWord.length) : [];
+    function eraseAt(i) {
+      const cs = slots.filter(s => s.ix.includes(i)); if (!cs.length) return;
+      const s = cs.find(x => x.d === dir) || cs[0];
+      const full = x => x.ix.every(ix => val[ix]);
+      s.ix.forEach(ix => { if (given.has(ix)) return; if (slots.some(o => o !== s && o.ix.includes(ix) && full(o))) return; val[ix] = ''; });
+      if (cs.length > 1 && !s.ix.some(ix => val[ix] && !given.has(ix))) { const o = cs.find(x => x !== s); if (o) o.ix.forEach(ix => { if (!given.has(ix) && !slots.some(q => q !== o && q.ix.includes(ix) && full(q))) val[ix] = ''; }); }
+    }
     function placeAt(i) {
       const cs = candSlots().filter(s => s.ix.includes(i)); if (!cs.length) return false;
       const fit = s => s.ix.every((ix, k) => !val[ix] || val[ix] === selWord[k] || given.has(ix));
@@ -1570,7 +1578,7 @@ MODULES.push({
     }
     const grid = xwGrid(R, C), els = [];
     for (let i = 0; i < R * C; i++) {
-      const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { showBad = live(); if (selWord && placeAt(i)) { render(); check(); return; } if (sel === i) dir = dir === 'h' ? 'v' : 'h'; sel = i; render(); } } }, h('span', { class: 'xl' }));
+      const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { showBad = live(); if (selWord === '*ERASE*') { eraseAt(i); render(); return; } if (selWord && placeAt(i)) { render(); check(); return; } if (sel === i) dir = dir === 'h' ? 'v' : 'h'; sel = i; render(); } } }, h('span', { class: 'xl' }));
       els.push(e); grid.append(e);
     }
     const list = h('div', { class: 'wlist' });
@@ -1605,6 +1613,7 @@ MODULES.push({
         });
         list.append(ch);
       });
+      list.append(h('span', { class: 'chip fchip erase' + (selWord === '*ERASE*' ? ' sel' : ''), text: '⌫ Erase', onclick: () => { selWord = selWord === '*ERASE*' ? null : '*ERASE*'; render(); } }));
     }
     function check() {
       const rs = runs();
@@ -1613,7 +1622,7 @@ MODULES.push({
     render();
     return {
       node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Theme: ' + theme.t }), list),
-      keys: ALPHA_KEYS, noPad: true,
+      keys: null, noPad: true,
       onKey(k) {
         showBad = live();
         if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) { dir = k === 'UP' || k === 'DOWN' ? 'v' : 'h'; sel = xwMoveSel(sel, k, R, C, cells); }
@@ -2384,7 +2393,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '29 · Nov 28';
+const APP_VERSION = '30 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
