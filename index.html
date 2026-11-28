@@ -705,14 +705,15 @@ MODULES.push({
           const sub = w => { let k = 0; for (const ch of it.s) if (k < w.length && ch === w[k]) k++; return k === w.length; };
           if (a && b) out.push(ok, ok);
           else out.push(live() && a && !sub(a) ? false : null, live() && b && !sub(b) ? false : null);
-          if (wr && wr.node) {
-            const lab = wr.node.children[2 * i] && wr.node.children[2 * i].querySelector('.wlabel');
+          if (wr && wr.rowsNode) {
+            const lab = wr.rowsNode.children[2 * i] && wr.rowsNode.children[2 * i].querySelector('.wlabel');
             if (lab) { const rest = remain(it.s, a, b, ok === true); lab.textContent = (i + 1) + '.  ' + (rest ? rest.split('').join(' ') : '✓ all letters used'); }
           }
         });
         return out;
       },
     });
+    wr.rowsNode = wr.node;
     return Object.assign(wr, { node: h('div', { class: 'plusfill' }, h('div', { class: 'twocol' }, wr.node), h('div', { class: 'padslot' })), keys: ALPHA_KEYS, sidePad: 'fill' });
   },
 });
@@ -2819,7 +2820,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '49 · Nov 28';
+const APP_VERSION = '50 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
