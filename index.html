@@ -315,6 +315,12 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .twocol .wrow{min-width:0}
 .twocol .boxes{flex-wrap:nowrap}.twocol .bx{flex:1 1 0;min-width:0;width:auto;max-width:36px}
 .wclue.prose{word-break:normal;overflow-wrap:break-word}.twocol .wr{grid-auto-flow:row dense}.twocol .wrow.long{grid-column:1/-1}
+
+.cwside{display:flex;gap:8px;align-items:flex-start}
+.cwside .xw{flex:1 1 0;min-width:0;max-width:none;margin:0;width:auto}
+.cwkey{flex:0 0 auto}.cwkey .mmhead{margin:0 0 4px;text-align:center}
+.cwkey .xtray{display:grid;grid-template-columns:repeat(3,auto);gap:3px;justify-content:center}
+.cwkey .xt{min-width:0;font-size:13px;padding:1px 4px;text-align:center}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1526,7 +1532,7 @@ MODULES.push({
     function check() { if (usedNums.every(n => asg[n] === letOf[n])) ctx.win({ note: 'Every letter cracked.' }); }
     render();
     return {
-      node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Code key' }), tray),
+      node: h('div', { class: 'cwside' }, grid, h('div', { class: 'cwkey' }, h('div', { class: 'mmhead', text: 'Key' }), tray)),
       keys: ALPHA_KEYS,
       onKey(k) {
         showBad = live();
@@ -2820,7 +2826,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '51 · Nov 28';
+const APP_VERSION = '52 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
