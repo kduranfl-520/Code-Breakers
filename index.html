@@ -907,7 +907,7 @@ function genWS(seed, diff) {
 MODULES.push({
   id: 'wordsearch', name: 'Word Search', badge: 'ABC',
   desc: 'Hunt for hidden themed words',
-  how: 'Drag your finger from the first to the last letter of a word. Words run in straight lines. Harder cases run diagonally and backwards.',
+  how: 'Drag your finger from the first to the last letter of a word. Words run in straight lines. Harder puzzles run diagonally and backwards.',
   create(seed, level, ctx, diff) {
     const G = genWS(seed, diff), n = G.size;
     const found = new Set(); const foundCells = {};
@@ -2248,7 +2248,7 @@ function applyThemeData(id) {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '14 · Nov 27';
+const APP_VERSION = '15 · Nov 27';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2357,26 +2357,26 @@ function showMenu(m) {
   document.documentElement.classList.remove('playing');
   cur = null; stopTimer();
   const d = save.diff[m.id] != null ? save.diff[m.id] : 1;
-  const top = h('header', { class: 'top' }, h('button', { class: 'back', text: '‹ Cases', onclick: showHome }), h('h2', { text: m.name }));
+  const top = h('header', { class: 'top' }, h('button', { class: 'back', text: '‹ Puzzles', onclick: showHome }), h('h2', { text: m.name }));
   const seg = h('div', { class: 'seg' }, DIFFS.map((n, i) => h('button', { class: i === d ? 'on' : '', text: n, onclick: () => { save.diff[m.id] = i; persist(); showMenu(m); } })));
   const main = h('main', {},
     h('div', { class: 'panel' }, h('h3', { text: 'How to play' }), h('p', { text: m.how })),
     h('div', { class: 'panel' }, h('h3', { text: 'Difficulty' }), seg,
-      h('p', { class: 'small', text: 'Every case is freshly generated, so there is always another one.' })),
+      h('p', { class: 'small', text: 'Every puzzle is freshly generated, so there is always another one.' })),
     h('div', { class: 'stats' }, h('div', {}, h('b', { text: String(save.solved[m.id] || 0) }), ' solved'),
       h('div', {}, h('b', { text: String(save.streak[m.id] || 0) }), ' in a row'),
       h('div', {}, h('b', { text: save.best[m.id] ? fmt(save.best[m.id]) : '–' }), ' best time')),
-    h('button', { class: 'btn big', text: 'Open a new case', onclick: () => startPuzzle(m) }));
+    h('button', { class: 'btn big', text: 'Start a new puzzle', onclick: () => startPuzzle(m) }));
   const cs = casesFor(m.id);
   if (cs.length) {
     const rows = cs.map(c => h('div', { class: 'crow ' + c.status },
       h('button', { class: 'cmain', disabled: c.status === 'done', onclick: () => resumeCase(c) },
         h('span', { class: 'cstat', text: c.status === 'done' ? '✓' : '●' }),
-        h('span', { class: 'cinfo' }, h('b', { text: 'Case ' + c.n + ' · ' + DIFFS[c.diff] }),
+        h('span', { class: 'cinfo' }, h('b', { text: 'Puzzle ' + c.n + ' · ' + DIFFS[c.diff] }),
           h('small', { text: (c.status === 'done' ? 'Solved in ' + fmt(c.t) + (c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ' · no hints') : 'In progress · ' + fmt(c.t) + ' played · tap to continue') + ' · ' + ago(c.ts) })),
         c.status === 'done' ? null : h('span', { class: 'cgo', text: '›' })),
       h('button', { class: 'cdel', title: 'Remove', text: '×', onclick: () => { save.cases = save.cases.filter(x => x.id !== c.id); persist(); showMenu(m); } })));
-    main.append(h('div', { class: 'panel' }, h('h3', { text: 'Your cases' }), h('div', { class: 'clist' }, rows)));
+    main.append(h('div', { class: 'panel' }, h('h3', { text: 'Your puzzles' }), h('div', { class: 'clist' }, rows)));
   }
   setScreen(top, main);
 }
@@ -2452,7 +2452,7 @@ function startPuzzle(m, opts) {
   cur.puzzle = p;
   const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = 'Hint (' + cur.hints + ')'; rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
-  const newBtn = h('button', { class: 'btn alt', text: 'New case', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
+  const newBtn = h('button', { class: 'btn alt', text: 'New puzzle', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
   if (undoBtn) undoBtn.disabled = true;
   cur.undoBtn = undoBtn;
@@ -2564,10 +2564,10 @@ function win(extra) {
   const m = cur.m;
   const ov = h('div', { class: 'overlay', id: 'ov' },
     h('div', { class: 'modal' },
-      h('h2', { text: 'Case closed!' }),
+      h('h2', { text: 'Puzzle solved!' }),
       extra && extra.note ? h('p', { text: extra.note }) : null,
       h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') }),
-      h('button', { class: 'btn big', text: 'Next case', onclick: () => { ov.remove(); startPuzzle(m); } }),
+      h('button', { class: 'btn big', text: 'Next puzzle', onclick: () => { ov.remove(); startPuzzle(m); } }),
       h('button', { class: 'btn alt', text: 'Review the board', onclick: () => ov.remove() }),
       h('button', { class: 'btn alt', text: 'Back to puzzle list', onclick: () => { ov.remove(); showHome(); } })));
   document.body.append(ov);
