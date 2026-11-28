@@ -503,6 +503,13 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .lun{font:700 11px ui-monospace,Menlo,monospace;color:#8b7a5a}.luv{font:800 15px Georgia,serif;color:#1f3a73;min-height:20px}
 .luslot.given{background:#e8dec4}.luslot.bad{background:#f3c9c1}
 .luchip{cursor:pointer;font-size:15px;padding:5px 12px}.luchip.sel{background:#f6d77c}
+
+.figrid .xc.blk{background:#000}
+html.dark .figrid .xc.blk{background:#fff}
+.figrid .xc:not(.blk){background:#bdb8ab}
+.figrid .xc.given{background:#aaa597}
+.figrid .xc.sel{background:#f6d77c}.figrid .xc.bad{background:#f3c9c1}.figrid .xc.ok{background:#cfe9c9}
+.figrid .xc.cand{background:#dfe9ff!important}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2346,7 +2353,7 @@ MODULES.push({
       s.ix.forEach((ix, k) => { if (!given.has(ix)) val[ix] = selWord[k]; });
       sel = s.ix[0]; dir = s.d; selWord = null; return true;
     }
-    const grid = xwGrid(R, C), els = [];
+    const grid = xwGrid(R, C), els = []; grid.classList.add('figrid');
     for (let i = 0; i < R * C; i++) {
       const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { showBad = live(); if (selWord === '*ERASE*') { eraseAt(i); render(); return; } if (selWord && placeAt(i)) { render(); check(); return; } if (sel === i) dir = dir === 'h' ? 'v' : 'h'; sel = i; render(); } } }, h('span', { class: 'xl' }));
       els.push(e); grid.append(e);
@@ -3616,7 +3623,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '98 · Nov 28';
+const APP_VERSION = '99 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
