@@ -2807,7 +2807,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '39 · Nov 28';
+const APP_VERSION = '40 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2877,7 +2877,10 @@ function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now
 
 const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
+let homeY = 0;   // where the home page was scrolled to when it was left
+const onHome = () => !!document.querySelector('header.top.home');
 function showHome() {
+  if (onHome()) homeY = window.scrollY;
   delete document.documentElement.dataset.cat;
   document.documentElement.classList.remove('playing');
   if (cur && cur.puzzle && cur.puzzle.dispose) cur.puzzle.dispose();
@@ -2916,9 +2919,11 @@ function showHome() {
   const inkRow = h('div', { class: 'inkrow' }, h('span', { text: 'Letter color' }), INKS.map(c => h('button', { class: 'inksw' + ((save.ink || INKS[0]) === c ? ' on' : ''), style: 'background:' + c, title: c, onclick: () => { save.ink = c; persist(); applyInk(); showHome(); } })));
   const grid = h('div', {}, inkRow, secs, h('div', { class: 'verline', text: 'Version ' + APP_VERSION }));
   setScreen(top, h('main', {}, grid));
+  window.scrollTo(0, homeY);
 }
 
 function showMenu(m) {
+  if (onHome()) homeY = window.scrollY;
   setCat(m.id);
   document.documentElement.classList.remove('playing');
   cur = null; stopTimer();
@@ -2988,6 +2993,7 @@ function undo() {
 }
 function startPuzzle(m, opts) {
   opts = opts || {};
+  if (onHome()) homeY = window.scrollY;
   if (cur && cur.puzzle && cur.puzzle.dispose) cur.puzzle.dispose();
   stopTimer();
   const diff = opts.diff != null ? opts.diff : (save.diff[m.id] != null ? save.diff[m.id] : 1);
