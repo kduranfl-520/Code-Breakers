@@ -1004,7 +1004,7 @@ MODULES.push({
     gridEl.addEventListener('pointerup', end); gridEl.addEventListener('pointercancel', end);
     paint();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), hlRow, gridEl, list), keys: null,
+      node: h('div', {}, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), hlRow, gridEl, list), keys: null, noPad: true,
       hint() {
         const p = G.placed.find(x => !found.has(x.w)); if (!p) return false;
         const e = cellEls[p.cells[0]]; e.classList.add('pulse'); setTimeout(() => e.classList.remove('pulse'), 2500); return true;
@@ -2351,7 +2351,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '25 · Nov 28';
+const APP_VERSION = '26 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
