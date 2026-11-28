@@ -449,6 +449,13 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .wcgr .xc{border:1px solid #8b7a5a}
 #app.padmode .fitbox{overflow-y:auto}
 #app.padmode .fitbox>.pad:not(.side){flex:none!important;min-height:56px!important;height:56px!important}
+
+.aqtext{font:17px/2.3 Georgia,serif;color:#2a2118;text-align:left}
+.aqclue{font:700 14px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#8b3a1a;white-space:nowrap}
+.aqb{display:inline-flex;gap:2px;vertical-align:middle;margin:0 4px 2px 0;padding:1px 3px;border-bottom:2px solid #6a5a3c;min-width:46px;cursor:pointer;border-radius:3px}
+.aqb.sel{background:#f6d77c}.aqb.ok{background:#cfe9c9}.aqb.bad{background:#f3c9c1}
+.aqc{display:inline-block;width:17px;text-align:center;border-bottom:1px solid #8b7a5a;font:700 17px/1.4 ui-monospace,Menlo,monospace;color:#1f3a73;min-height:22px}
+.aqf{font:700 17px/1.4 ui-monospace,Menlo,monospace;color:#1f3a73;letter-spacing:2px;min-width:70px;display:inline-block}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1664,6 +1671,71 @@ MODULES.push({
       hint() { const i = val.findIndex((v, q) => v !== ans[q] && !given.has(q)); if (i < 0) return false; val[i] = ans[i]; sel = i; render(); check(); return true; },
       check() { showBad = true; render(); },
       solve() { ans.forEach((c, i) => val[i] = c); render(); check(); },
+    };
+  },
+});
+
+/* ===== Anagram Quote (fill the blanks with anagrams of the capitalised clues) ===== */
+const AQ_TEXT = [
+  'The [evidence] is a [curious] thing, Watson. It may [suggest] one [solution] to the casual [observer], but a careful [detective] will [notice] the small [details] that [change] everything about the [mystery] and the [stranger] who [created] it.',
+  'Hardly a [person] in the [village] had [noticed] the [stranger] who [arrived] on the [evening] train, carrying a [leather] [satchel] and a heavy [umbrella] through the [crowded] [station] without a single [question].',
+  'I have [followed] the [footprints] across the [garden], through the [orchard], and down to the [riverbank], where the [trail] [vanishes] beneath the [willows], and a [stealthy] [wanderer] has [carefully] [covered] every [mark].',
+  'It is a [capital] mistake to [theorize] before one has [gathered] all the [evidence]. Quietly, one begins to [twist] the facts to [support] the [theory], and the [honest] [detective] is soon [hopelessly] [mistaken] about the [culprit].',
+  'The [lantern] flickered as we [crept] along the [passage], and [somewhere] above us a [clock] [struck] midnight while the [wind] [rattled] every [window] in the [ancient] [mansion] and the [shadows] seemed to [whisper] of [forgotten] [secrets].',
+  'Mr. Holmes [studied] the [letter] for a long [minute], then [declared] that the [writer] was [clearly] a [woman], [unusually] careful, [recently] [returned] from abroad, and [deeply] [anxious] about a [private] [matter] of [considerable] [importance].',
+  'Should you [wish] to [discover] the [truth] about the [missing] [jewels], you must first [question] the [servants], [examine] the [locked] [drawer], [inspect] the [broken] [window], and [compare] every [statement] with the [calendar] and the [weather].',
+  'The [yellow] [fog] [settled] over the [city] like a [blanket], and the [gaslights] along the [street] [glowed] [faintly] through the [gloom] while a [solitary] [carriage] [rattled] past the [empty] [pavement] toward the [distant] [river].',
+];
+MODULES.push({
+  id: 'anagramquote', name: 'Anagram Quote', badge: 'ABC→',
+  desc: 'Fill each blank with an anagram of its clue',
+  how: 'Each blank in the passage is led by a clue in capital letters. Rearrange all of the clue\'s letters into one real word and type it in the blank. The word fits the sentence. Tap a blank to choose it, and finish them all to solve the passage.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const text = pick(AQ_TEXT, r);
+    const minLen = [5, 5, 6, 6, 7][diff], want = [4, 5, 6, 8, 10][diff], chunks = [1, 2, 2, 3, 3][diff];
+    const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
+    const words = parts.map(p => p[0] === '[' ? p.slice(1, -1).toUpperCase() : null);
+    const elig = words.map((w, i) => w && w.length >= minLen ? i : -1).filter(i => i >= 0);
+    const chosen = new Set(shuffle(elig, r).slice(0, Math.min(want, elig.length)));
+    const blanks = [];
+    const scramble = w => { let s; for (let t = 0; t < 40; t++) { s = shuffle(w.split(''), r).join(''); if (s !== w) break; } const out = []; let p = 0; for (let c = chunks; c >= 1; c--) { const left = s.length - p; const n = c === 1 ? left : Math.max(2, Math.min(left - 2 * (c - 1), 2 + Math.floor(r() * (left / c)))); out.push(s.slice(p, p + n)); p += n; } return out.join(' '); };
+    const sel0 = { i: 0 }; let showBad = live();
+    const para = h('div', { class: 'aqtext' });
+    parts.forEach((p, i) => {
+      if (words[i] == null) { para.append(document.createTextNode(p)); return; }
+      if (!chosen.has(i)) { para.append(document.createTextNode(p.slice(1, -1))); return; }
+      const b = { ans: words[i], val: '', clue: scramble(words[i]) };
+      b.el = h('span', { class: 'aqb', onclick: () => { sel0.i = blanks.indexOf(b); render(); } });
+      para.append(h('span', { class: 'aqclue', text: b.clue + ' ' }), b.el);
+      blanks.push(b);
+    });
+    const norm = s => s.split('').sort().join('');
+    const okWord = (b, v) => v === b.ans || (v.length === b.ans.length && norm(v) === norm(b.ans) && (WC_SETS[v.length] || new Set()).has(v));
+    function render() {
+      blanks.forEach((b, i) => {
+        const full = b.val.length >= b.ans.length;
+        const bad = showBad && full && !okWord(b, b.val);
+        b.el.className = 'aqb' + (i === sel0.i ? ' sel' : '') + (full && okWord(b, b.val) ? ' ok' : '') + (bad ? ' bad' : '');
+        b.el.textContent = '';
+        if (diff <= 1) { for (let k = 0; k < b.ans.length; k++) b.el.append(h('span', { class: 'aqc', text: b.val[k] || '' })); }
+        else b.el.append(h('span', { class: 'aqf', text: b.val || ' ' }));
+      });
+    }
+    function check() { if (blanks.every(b => b.val.length === b.ans.length && okWord(b, b.val))) { para.classList.add('solved'); ctx.win({ note: 'The words: ' + blanks.map(b => b.ans.toLowerCase()).join(', ') + '.' }); } }
+    render();
+    const nextOpen = () => { for (let q = 1; q <= blanks.length; q++) { const j = (sel0.i + q) % blanks.length; if (blanks[j].val.length < blanks[j].ans.length) { sel0.i = j; return; } } };
+    return {
+      node: h('div', {}, para), keys: ALPHA_KEYS, noPad: false,
+      onKey(k) {
+        showBad = live(); const b = blanks[sel0.i]; if (!b) return;
+        if (k === 'BACK') b.val = b.val.slice(0, -1);
+        else if (/^[A-Z]$/.test(k) && b.val.length < b.ans.length) { b.val += k; if (b.val.length === b.ans.length) nextOpen(); }
+        render(); check();
+      },
+      hint() { const b = blanks.find(x => !okWord(x, x.val)); if (!b) return false; let n = 0; while (n < b.val.length && b.val[n] === b.ans[n]) n++; b.val = b.ans.slice(0, n + 1); sel0.i = blanks.indexOf(b); render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { blanks.forEach(b => b.val = b.ans); render(); check(); },
     };
   },
 });
@@ -3083,6 +3155,7 @@ const PV = (() => {
     codeword: () => svg(grid(['1#2.3', '4.5#6', '7#3.8', '9.1#2']).replace(/fill="#efe6d0"/g, 'fill="#efe6d0"')),
     cryptologic: () => svg(card([[0, B], [1, R], [2, G], [3, A]].map(([i, c]) => `<rect x="${14 + (i % 2) * 38}" y="${14 + Math.floor(i / 2) * 38}" width="32" height="32" rx="6" fill="${c}"/>` + t(['A', 'B', 'C', 'D'][i], 30 + (i % 2) * 38, 38 + Math.floor(i / 2) * 38, 18, '#fff')).join(''))),
     loginumber: () => svg(grid(['1.2.', '.3.4', '2.1.', '.4.3'], { ink: B })),
+    anagramquote: () => svg(card(t('TAG SHIRT', 50, 34, 13, K, 700) + `<line x1="18" y1="46" x2="82" y2="46" stroke="${K}" stroke-width="2"/>` + t('STRAIGHT', 50, 70, 13, B, 800) + `<line x1="18" y1="76" x2="82" y2="76" stroke="${K}" stroke-width="1"/>`)),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
     cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
@@ -3099,7 +3172,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '81 · Nov 28';
+const APP_VERSION = '82 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3167,7 +3240,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3193,9 +3266,9 @@ function showHome() {
       h('span', { class: 'cframe' }, pv, sv ? h('span', { class: 'ribbon', text: '✓ ' + sv }) : null, pend ? h('span', { class: 'pend', text: pend + ' in progress' }) : null));
   };
   const CATS = [
-    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong'] },
+    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic'] },
-    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'anagramquote', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
   const seen = new Set(), secs = [];
@@ -3311,7 +3384,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'wacky', 'namesong'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'anagramquote', 'wacky', 'namesong'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
