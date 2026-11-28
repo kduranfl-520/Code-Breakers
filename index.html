@@ -416,16 +416,15 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .bxleft{contain:size;min-height:0}
 #app:not(.padmode) .kbd.compact .krow:not(.r4) .key{min-height:44px!important;font-size:19px!important}
 #app:not(.padmode) .kbd.compact .krow.r4 .key{min-height:40px}
-/* collapsed categories: slim header + small tiles so the whole home page fits one screen */
-.cat.isclosed{margin-bottom:6px}
-.cat.isclosed .cathead{padding:5px 10px!important;margin-bottom:4px!important}
-.cat.isclosed .cathead h3{font-size:17px!important}
-.cat.isclosed .cathead .ctxt span{display:none}
-.cat.isclosed .catip{padding:2px 4px!important;margin:0 0 2px!important;gap:6px}
-.cat.isclosed .ipmini{width:78px;padding:3px;gap:2px}
-.cat.isclosed .ipmn{height:20px;font-size:9.5px}
-.cat.isclosed .ipmf{height:34px}
-.cat.isclosed .ipmd{font-size:9px}
+/* collapsed categories: a touch tighter than open ones, tiles a bit smaller */
+.cat.isclosed{margin-bottom:10px}
+.cat.isclosed .cathead{padding:6px 12px!important;margin-bottom:6px!important}
+.cat.isclosed .cathead h3{font-size:19px!important}
+.cat.isclosed .catip{padding:2px 4px!important;margin:0 0 4px!important;gap:8px}
+.cat.isclosed .ipmini{width:90px;padding:4px;gap:3px}
+.cat.isclosed .ipmn{height:22px;font-size:10.5px}
+.cat.isclosed .ipmf{height:42px}
+.cat.isclosed .ipmd{font-size:9.5px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2978,7 +2977,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '68 · Nov 28';
+const APP_VERSION = '69 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
