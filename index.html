@@ -439,6 +439,14 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .wcgrid .xc:not(.blk){background:#bdb8ab}
 .wcgrid .xc.same{background:#d9cf9f}.wcgrid .xc.sel{background:#f6d77c}.wcgrid .xc.bad{background:#f3c9c1}.wcgrid .xc.ok{background:#cfe9c9}
 #app.padmode .pad.small{flex:1!important;height:auto!important;min-height:58px!important;max-height:none!important}
+
+.wcchart{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:0 auto 10px;max-width:440px;text-align:center}
+.wcch{background:#fffaf0;border:1px solid #cdbf9c;border-radius:5px;padding:2px 0;font:700 11px/1.15 ui-monospace,Menlo,monospace;color:#2a2118}.wcch b{display:block;font-size:14px;color:#8b5a1a}.wcch span{display:block;white-space:pre-wrap;word-spacing:6px;font-size:10px}
+.wcgr{display:grid;gap:3px;margin:0 auto}.wcc{position:relative}.wcv{position:absolute;left:3px;top:1px;font:700 11px ui-monospace,Menlo,monospace;color:#8b5a1a}
+.wcs{display:flex;align-items:center;justify-content:center;min-width:34px;font:800 clamp(14px,4.4vw,20px) ui-monospace,Menlo,monospace;color:#2a2118;border-radius:6px}.wcs.ok{background:#cfe9c9;color:#1b6b2f}.wcs.bad{background:#f3c9c1;color:var(--red)}
+.wcgr .xc{aspect-ratio:1;min-width:0}
+.wcch span{display:flex;flex-direction:column;word-spacing:0;white-space:normal;line-height:1.15;font-size:11px}
+.wcgr .xc{border:1px solid #8b7a5a}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1570,6 +1578,90 @@ MODULES.push({
       hint() { if (gridDone()) { const n = entry.length; if (n >= G.word.length) return false; entry.length = 0; entry.push(...G.word.slice(0, n + 1)); render(); check(); return true; } const i = sel >= 0 && !G.given[sel] && val[sel] !== G.sol[sel] ? sel : val.findIndex((v, j) => v !== G.sol[j]); if (i < 0) return false; val[i] = G.sol[i]; sel = i; render(); check(); return true; },
       check() { showBad = true; render(); },
       solve() { for (let i = 0; i < 36; i++) val[i] = G.sol[i]; entry.length = 0; entry.push(...G.word); render(); check(); },
+    };
+  },
+});
+
+/* ===== Word Count (letter values + words, like the book's Cross Count) ===== */
+const WC_W = {
+  3: 'ACE ACT ADD AGE AID AIM AIR ALE ANT APE ARC ARM ART ASH ASK ATE AWE AXE BAD BAG BAT BED BEE BET BIG BIT BOW BOX BOY BUD BUG BUS BUY CAB CAN CAP CAR CAT COW CRY CUB CUP CUT DAD DAY DEN DEW DID DIG DOG DOT DRY DUE EAR EAT EEL EGG END EYE FAN FAR FAT FED FEW FIG FIN FIT FIX FLY FOG FOR FOX FUN FUR GAP GAS GEM GET GOT GUM GUN GUT GYM HAD HAM HAT HAY HEN HER HID HIM HIP HIS HIT HOP HOT HOW HUG HUT ICE ILL INK INN ITS IVY JAM JAR JAW JET JOB JOG JOY KEY KID KIT LAB LAD LAP LAW LAY LEG LET LID LIE LIP LOG LOT LOW MAD MAN MAP MAT MAY MEN MET MIX MOB MOM MUD MUG NAP NET NEW NIB NOD NOT NOW NUT OAK OAR ODD OIL OLD ONE OUR OUT OWL OWN PAD PAN PAW PAY PEA PEG PEN PET PIE PIG PIN PIT POD POT PUP RAG RAM RAN RAT RAW RAY RED RIB RID RIM RIP ROB ROD ROW RUB RUG RUN SAD SAW SAY SEA SEE SET SEW SHE SIP SIR SIT SIX SKI SKY SLY SON SPY STY SUM SUN TAB TAG TAN TAP TAR TEA TEN THE TIE TIN TIP TOE TON TOP TOY TRY TUB TUG USE VAN VET WAR WAS WAX WAY WEB WED WET WHO WIG WIN WIT WON YAK YAM YES YET YOU ZIP ZOO',
+  4: 'ABLE ACID AGED ALSO AREA ARMY AWAY BABY BACK BALL BAND BANK BARN BASE BATH BEAM BEAN BEAR BEAT BEEF BELL BELT BEND BEST BIKE BILL BIRD BITE BLOW BLUE BOAT BODY BOIL BOLD BOMB BONE BOOK BOOT BORN BOSS BOWL BULB BURN BUSY CAFE CAGE CAKE CALL CALM CAMP CARD CARE CART CASE CASH CAST CAVE CELL CHEF CHIP CITY CLAM CLAP CLAY CLIP CLUB CLUE COAL COAT CODE COIN COLD COOK COOL CORD CORN COST COZY CRAB CREW CROP CUBE CURE CUTE DAMP DARE DARK DART DATA DATE DAWN DAYS DEAD DEAL DEAR DEEP DEER DESK DIAL DIET DIRT DISH DIVE DOCK DOLL DOOR DOVE DOWN DRAW DREW DRUM DUCK DUSK DUST DUTY EACH EARN EASE EAST EASY ECHO EDGE ELSE EVEN EVER EXIT FACE FACT FADE FAIR FALL FAME FARM FAST FATE FEAR FEED FEEL FEET FELL FELT FERN FILE FILM FIND FINE FIRE FIRM FISH FIST FIVE FLAG FLAT FLEA FLEW FLIP FLOW FOAM FOLD FOLK FOOD FOOT FORK FORM FORT FOUR FREE FROG FUEL FULL FUND GAIN GAME GATE GAVE GAZE GEAR GIFT GIRL GLAD GLOW GLUE GOAL GOAT GOLD GOLF GONE GOOD GRAB GRAY GREW GRID GRIN GRIP GROW GULF HAIR HALF HALL HAND HANG HARD HARM HATE HAWK HEAD HEAL HEAR HEAT HEEL HELD HELP HERB HERD HERO HIDE HIGH HIKE HILL HINT HIRE HOLD HOLE HOME HOOD HOOK HOPE HORN HOSE HOST HOUR HUGE HUNT HURT HYMN ICON IDEA INCH INTO IRON ISLE ITEM JAIL JAZZ JOKE JUMP JUNE JURY JUST KEEN KEEP KICK KIND KING KISS KITE KNEE KNEW KNIT KNOB KNOT LACE LACK LAKE LAMB LAMP LAND LANE LAST LATE LAWN LAZY LEAD LEAF LEAK LEAN LEAP LEFT LEND LENS LESS LIFE LIFT LIKE LIME LINE LINK LION LIST LIVE LOAD LOAF LOAN LOCK LOFT LONE LONG LOOK LOOP LORD LOSE LOST LOUD LOVE LUCK LUNG MADE MAID MAIL MAIN MAKE MALL MANY MARK MASK MATE MATH MAZE MEAL MEAN MEAT MEET MELT MENU MERE MESS MILD MILE MILK MILL MIND MINE MINT MISS MIST MOAT MODE MOLE MOON MORE MOSS MOST MOTH MOVE MUCH MULE MUST MYTH NAIL NAME NAVY NEAR NECK NEED NEST NEWS NEXT NICE NINE NODE NOON NOSE NOTE OATH OBEY ODOR OILY ONCE ONLY ONTO OPEN ORAL OVAL OVEN OVER PACE PACK PAGE PAID PAIL PAIN PAIR PALM PARK PART PASS PAST PATH PEAK PEAR PEEL PEER PERK PICK PIER PILE PINE PINK PIPE PLAN PLAY PLOT PLUG PLUS POEM POET POLE POLL POND PONY POOL POOR PORK PORT POSE POST POUR PRAY PULL PUMP PURE PUSH QUIT QUIZ RACE RACK RAFT RAGE RAID RAIL RAIN RAKE RAMP RANG RANK RARE RATE READ REAL REAR RELY RENT REST RICE RICH RIDE RING RIOT RISE RISK ROAD ROAR ROBE ROCK RODE ROLE ROLL ROOF ROOM ROOT ROPE ROSE RUDE RUIN RULE RUSH RUST SACK SAFE SAGE SAID SAIL SALE SALT SAME SAND SANG SAVE SEAL SEAT SEED SEEK SEEM SEEN SELF SELL SEND SENT SHED SHIP SHOE SHOP SHOT SHOW SHUT SICK SIDE SIGH SIGN SILK SING SINK SIZE SKIN SKIP SLAM SLED SLID SLIM SLIP SLOW SNAP SNOW SOAK SOAP SOCK SOFA SOFT SOIL SOLD SOLE SOME SONG SOON SORT SOUL SOUP SOUR SPAN SPIN SPOT STAR STAY STEM STEP STEW STIR STOP SUCH SUIT SURE SWAN SWAP SWIM TAIL TAKE TALE TALK TALL TAME TANK TAPE TASK TEAM TEAR TELL TENT TERM TEST TEXT THAN THEM THEN THEY THIN THIS TICK TIDE TIDY TIED TILE TIME TINY TIRE TOAD TOLD TOLL TOMB TONE TOOK TOOL TOWN TOYS TRAP TRAY TREE TRIM TRIP TRUE TUBE TUNA TUNE TURN TWIN TYPE UNIT UPON USED USER VAIN VARY VASE VAST VERY VEST VIEW VINE VOTE WADE WAGE WAIT WAKE WALK WALL WAND WANT WARM WARN WASH WAVE WEAK WEAR WEED WEEK WELL WENT WEPT WEST WHAT WHEN WHOM WIDE WIFE WILD WILL WIND WINE WING WIRE WISE WISH WITH WOKE WOLF WOOD WOOL WORD WORE WORK WORM WRAP YARD YARN YAWN YEAR YELL ZERO ZONE',
+  5: 'ABOUT ABOVE ACORN ACTOR ADMIT ADOPT ADULT AFTER AGAIN AGENT AGREE AHEAD ALARM ALBUM ALERT ALIKE ALIVE ALLOW ALONE ALONG ALTER AMONG ANGEL ANGER ANGLE ANGRY APART APPLE APRON ARENA ARGUE ARISE ARMOR AROMA ARROW ASIDE ASSET ATLAS AVOID AWAKE AWARD AWARE BACON BADGE BAKER BASIC BASIN BATCH BEACH BEARD BEAST BEGAN BEGIN BEING BELOW BENCH BERRY BIRTH BLACK BLADE BLAME BLANK BLAST BLAZE BLEND BLESS BLIND BLOCK BLOOD BLOOM BOARD BOAST BONUS BOOST BOOTH BRAIN BRAKE BRAND BRAVE BREAD BREAK BRICK BRIDE BRIEF BRING BROAD BROOK BROOM BROWN BRUSH BUILD BUNCH CABIN CABLE CAMEL CANAL CANDY CARGO CARRY CARVE CATCH CAUSE CEDAR CHAIN CHAIR CHALK CHARM CHART CHASE CHEAP CHECK CHEEK CHEER CHESS CHEST CHIEF CHILD CHILL CHIMP CHOIR CHORD CIVIC CLAIM CLASS CLEAN CLEAR CLERK CLICK CLIFF CLIMB CLOCK CLOSE CLOTH CLOUD CLOWN COACH COAST COCOA COMET CORAL COUCH COUNT COURT COVER CRAFT CRANE CRASH CRAZY CREAM CREEK CRISP CROSS CROWD CROWN CRUST CURVE CYCLE DAILY DAIRY DAISY DANCE DEATH DELAY DEPTH DIARY DIRTY DITCH DIZZY DODGE DOUGH DOUBT DRAFT DRAIN DRAMA DREAM DRESS DRIED DRIFT DRILL DRINK DRIVE EAGER EAGLE EARLY EARTH EIGHT ELBOW ELDER EMPTY ENEMY ENJOY ENTER ENTRY EQUAL ERROR EVENT EVERY EXACT EXTRA FAIRY FAITH FALSE FANCY FEAST FENCE FERRY FEVER FIELD FIFTH FIFTY FIGHT FINAL FLAME FLASH FLEET FLOAT FLOCK FLOOD FLOOR FLOUR FLUTE FOCUS FORCE FORTH FORTY FRAME FRESH FRONT FROST FRUIT FUNNY GHOST GIANT GIVEN GLASS GLOBE GLORY GLOVE GRACE GRADE GRAIN GRAND GRANT GRAPE GRASP GRASS GRAVE GREAT GREEN GREET GRILL GROUP GUARD GUESS GUEST GUIDE HABIT HAPPY HARSH HASTE HEART HEAVY HEDGE HONEY HONOR HORSE HOTEL HOUSE HUMAN HUMOR HURRY IDEAL IMAGE INDEX INNER IRONY IVORY JELLY JEWEL JOINT JOLLY JUDGE JUICE JUMBO KAYAK KNIFE KNOCK LABEL LARGE LASER LATER LAUGH LAYER LEARN LEASE LEAST LEAVE LEMON LEVEL LIGHT LIMIT LINEN LIVER LOCAL LODGE LOGIC LOOSE LUCKY LUNCH MAGIC MAJOR MAKER MANGO MAPLE MARCH MARRY MATCH MAYBE MAYOR MEDAL MELON MERCY MERIT METAL MIGHT MINOR MIXED MODEL MONEY MONTH MOOSE MORAL MOTOR MOUNT MOUSE MOUTH MOVIE MUSIC NAIVE NERVE NEVER NIGHT NOBLE NOISE NORTH NOTED NOVEL NURSE OCEAN OFFER OFTEN OLIVE ONION OPERA ORBIT ORDER OTHER OTTER OUTER OWNER PAINT PANDA PANEL PAPER PARTY PASTA PATCH PAUSE PEACE PEACH PEARL PEDAL PENNY PHASE PHONE PHOTO PIANO PIECE PILOT PITCH PIZZA PLACE PLAIN PLANE PLANT PLATE PLAZA POINT POLAR PORCH POUND POWER PRESS PRICE PRIDE PRIME PRINT PRIZE PROOF PROUD PUPIL PURSE QUEEN QUEST QUICK QUIET QUILT QUOTE RADIO RAISE RALLY RANCH RANGE RAPID RATIO REACH READY REALM REBEL RELAX RIDER RIDGE RIFLE RIGHT RIVER ROAST ROBIN ROBOT ROCKY ROUND ROUTE ROYAL RURAL SADLY SAINT SALAD SAUCE SCALE SCARF SCENE SCOUT SCRAP SENSE SERVE SEVEN SHADE SHAKE SHAPE SHARE SHARK SHARP SHEEP SHEET SHELF SHELL SHIFT SHINE SHIRT SHOCK SHORE SHORT SHOUT SIGHT SKILL SKIRT SLEEP SLICE SLIDE SLOPE SMALL SMART SMELL SMILE SMOKE SNAIL SNAKE SOLID SOLVE SORRY SOUND SOUTH SPACE SPARE SPARK SPEAK SPEED SPELL SPEND SPICE SPOON SPORT SQUAD STACK STAFF STAGE STAIR STAMP STAND START STATE STEAM STEEL STICK STILL STOCK STONE STOOL STORE STORM STORY STOVE STRAW STUDY STUFF STYLE SUGAR SUNNY SUPER SWAMP SWEET SWING SWORD TABLE TASTE TEACH TEETH THANK THEME THICK THING THINK THREE THROW THUMB TIGER TIGHT TIMER TIRED TITLE TOAST TODAY TOKEN TOOTH TOPIC TORCH TOTAL TOUCH TOUGH TOWEL TOWER TRACK TRADE TRAIL TRAIN TREAT TREND TRIAL TRIBE TRICK TRUCK TRULY TRUNK TRUST TRUTH TULIP TUTOR TWICE TWIST UNCLE UNDER UNION UNITE UNTIL UPPER UPSET URBAN USUAL VALID VALUE VIDEO VIRUS VISIT VITAL VOICE WAGON WASTE WATCH WATER WEARY WEAVE WHALE WHEAT WHEEL WHERE WHICH WHILE WHITE WHOLE WHOSE WIDOW WOMAN WORLD WORRY WORTH WOULD WOUND WRIST WRITE WRONG YACHT YOUNG YOUTH ZEBRA'
+};
+const WC_SETS = {}; for (const k in WC_W) { WC_W[k] = WC_W[k].split(' '); WC_SETS[k] = new Set(WC_W[k]); }
+const wcVal = c => ((c.charCodeAt(0) - 65) % 9) + 1;
+const wcSum = w => [...w].reduce((a, c) => a + wcVal(c), 0);
+MODULES.push({
+  id: 'wordcount', name: 'Word Count', badge: 'A=1',
+  desc: 'Words whose letter values add up',
+  how: 'Every letter has a value from 1 to 9: A is 1 up to I as 9, then J is 1 again, and so on (see the chart). Fill each row with a common English word so its letter values add up to the total on the right, and make every column add up to the total below. A small number in a square is the value of the letter that goes there. Totals turn green when a finished row or column is right.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const W = [3, 4, 4, 5, 5][diff], R = [3, 4, 5, 5, 6][diff];
+    const rows = shuffle(WC_W[W], r).slice(0, R), ans = rows.join('').split('');
+    const rowT = rows.map(wcSum), colT = Array.from({ length: W }, (_, c) => rows.reduce((a, w) => a + wcVal(w[c]), 0));
+    const N = W * R, order = shuffle([...Array(N).keys()], r);
+    const nLet = [3, 2, 2, 1, 0][diff], nVal = [3, 3, 3, 3, 2][diff];
+    const given = new Set(order.slice(0, nLet)), hintV = new Set(order.slice(nLet, nLet + nVal));
+    const val = ans.map((c, i) => given.has(i) ? c : '');
+    let sel = val.findIndex(v => !v), showBad = live();
+    const chart = h('div', { class: 'wcchart' }, [...Array(9).keys()].map(i => h('div', { class: 'wcch' }, h('b', { text: String(i + 1) }), h('span', {}, [String.fromCharCode(65 + i), String.fromCharCode(74 + i), i < 8 ? String.fromCharCode(83 + i) : ' '].map(c => h('i', { text: c, style: 'font-style:normal' }))))));
+    const grid = h('div', { class: 'wcgr', style: 'grid-template-columns:repeat(' + W + ',1fr) auto;max-width:' + Math.min(440, (W + 1) * 62) + 'px' });
+    const cells = [], rowS = [], colS = [];
+    for (let rr = 0; rr < R; rr++) {
+      for (let cc = 0; cc < W; cc++) {
+        const i = rr * W + cc;
+        const e = h('div', { class: 'xc wcc', onclick: () => { sel = i; render(); } }, hintV.has(i) ? h('span', { class: 'wcv', text: String(wcVal(ans[i])) }) : null, h('span', { class: 'xl' }));
+        cells.push(e); grid.append(e);
+      }
+      const s = h('div', { class: 'wcs', text: String(rowT[rr]) }); rowS.push(s); grid.append(s);
+    }
+    for (let cc = 0; cc < W; cc++) { const s = h('div', { class: 'wcs', text: String(colT[cc]) }); colS.push(s); grid.append(s); }
+    grid.append(h('div', {}));
+    const state = () => {
+      const bad = new Set(), rowOk = [], colOk = [];
+      for (let rr = 0; rr < R; rr++) {
+        const w = val.slice(rr * W, rr * W + W).join(''), full = w.length === W;
+        rowOk.push(full ? wcSum(w) === rowT[rr] : null);
+        if (full && !(WC_SETS[W].has(w) && wcSum(w) === rowT[rr])) for (let c = 0; c < W; c++) bad.add(rr * W + c);
+      }
+      for (let cc = 0; cc < W; cc++) {
+        let full = true, sum = 0; for (let rr = 0; rr < R; rr++) { const v = val[rr * W + cc]; if (!v) full = false; else sum += wcVal(v); }
+        colOk.push(full ? sum === colT[cc] : null);
+        if (full && sum !== colT[cc]) for (let rr = 0; rr < R; rr++) bad.add(rr * W + cc);
+      }
+      for (let i = 0; i < N; i++) if (hintV.has(i) && val[i] && wcVal(val[i]) !== wcVal(ans[i])) bad.add(i);
+      return { bad, rowOk, colOk };
+    };
+    function render() {
+      const st = state();
+      cells.forEach((e, i) => {
+        e.className = 'xc wcc' + (i === sel ? ' sel' : '') + (given.has(i) ? ' given' : '') + (showBad && st.bad.has(i) ? ' bad' : '');
+        e.lastChild.textContent = val[i] || '';
+      });
+      rowS.forEach((s, q) => { s.className = 'wcs' + (st.rowOk[q] === true ? ' ok' : st.rowOk[q] === false ? ' bad' : ''); });
+      colS.forEach((s, q) => { s.className = 'wcs' + (st.colOk[q] === true ? ' ok' : st.colOk[q] === false ? ' bad' : ''); });
+    }
+    function check() {
+      const st = state();
+      if (val.every(Boolean) && st.bad.size === 0) {
+        grid.classList.add('solved'); ctx.win({ note: 'The words: ' + [...Array(R).keys()].map(q => val.slice(q * W, q * W + W).join('')).join(', ') + '.' });
+      }
+    }
+    render();
+    const next = () => { for (let q = 1; q <= N; q++) { const j = (sel + q) % N; if (!given.has(j)) { sel = j; return; } } };
+    return {
+      node: h('div', {}, chart, grid), keys: ALPHA_KEYS, noPad: false,
+      onKey(k) {
+        showBad = live();
+        if (sel < 0 || given.has(sel)) { render(); return; }
+        if (k === 'BACK') val[sel] = '';
+        else if (/^[A-Z]$/.test(k)) { val[sel] = k; next(); }
+        render(); check();
+      },
+      hint() { const i = val.findIndex((v, q) => v !== ans[q] && !given.has(q)); if (i < 0) return false; val[i] = ans[i]; sel = i; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { ans.forEach((c, i) => val[i] = c); render(); check(); },
     };
   },
 });
@@ -2989,6 +3081,7 @@ const PV = (() => {
     codeword: () => svg(grid(['1#2.3', '4.5#6', '7#3.8', '9.1#2']).replace(/fill="#efe6d0"/g, 'fill="#efe6d0"')),
     cryptologic: () => svg(card([[0, B], [1, R], [2, G], [3, A]].map(([i, c]) => `<rect x="${14 + (i % 2) * 38}" y="${14 + Math.floor(i / 2) * 38}" width="32" height="32" rx="6" fill="${c}"/>` + t(['A', 'B', 'C', 'D'][i], 30 + (i % 2) * 38, 38 + Math.floor(i / 2) * 38, 18, '#fff')).join(''))),
     loginumber: () => svg(grid(['1.2.', '.3.4', '2.1.', '.4.3'], { ink: B })),
+    wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
     cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
     mastermind: () => svg(card([[B, R, G, A], [R, R, B, G], [G, A, B, R]].map((r, y) => r.map((c, x) => `<circle cx="${22 + x * 17}" cy="${26 + y * 24}" r="7" fill="${c}"/>`).join('') + `<circle cx="84" cy="${22 + y * 24}" r="3" fill="${K}"/><circle cx="84" cy="${32 + y * 24}" r="3" fill="#fff" stroke="${K}"/>`).join(''))),
@@ -3004,7 +3097,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '79 · Nov 28';
+const APP_VERSION = '80 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3072,7 +3165,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3100,7 +3193,7 @@ function showHome() {
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic'] },
-    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'cryptoku', 'mastermind'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
   const seen = new Set(), secs = [];
@@ -3216,7 +3309,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wacky', 'namesong'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'wacky', 'namesong'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
@@ -3368,16 +3461,18 @@ function fitSetup(paper, box, wrap, side) {
     raf = 0;
     if (!paper.isConnected) return;
     const scr = $app().classList.contains('scribbling');
-    const reserve = side ? 0 : scr ? 62 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
+    const reserve = side ? 0 : scr ? 62 : box.querySelector('.pad.small') ? 66 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
     let ch = box.clientHeight - reserve; if (ch < 60) { if (!scr) return; ch = 80; }
     const minSc = scr ? 0.5 : 0.45;
     const maxSc = scr ? 1 : Math.max(1, Math.min(2, box.clientWidth / 300));   // big screens: grow the puzzle to use the room
     let sc = 1;
-    { const cw = paper.querySelector('.cwside'); if (cw) { const ar = parseFloat(cw.firstChild.style.getPropertyValue('--ar')) || 1; cw.classList.toggle('below', (ch - 130) * ar > box.clientWidth - 152); } }
     const setW = s => { paper.style.width = (100 / s) + '%'; paper.style.setProperty('--fh', (ch / s) + 'px'); };
     paper.style.marginBottom = '0px'; paper.style.minHeight = '0px'; paper.style.transform = 'none';
     // the largest scale at which the whole puzzle still fits the room (narrower layout width = bigger text)
     const fits = s => { setW(s); return paper.offsetHeight * s <= ch + 0.5; };
+    { const cw = paper.querySelector('.cwside'); if (cw) {   // Codeword: put the key beside or below the grid, whichever leaves the bigger grid
+      const best = m => { cw.classList.toggle('below', m); let s = minSc; if (fits(maxSc)) s = maxSc; else if (fits(minSc)) { let lo = minSc, hi = maxSc; for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } s = lo; } setW(s); return cw.querySelector('.xw').offsetWidth * s; };
+      const wb = best(true), ws = best(false); cw.classList.toggle('below', wb >= ws); } }
     if (fits(maxSc)) sc = maxSc;
     else if (!fits(minSc)) sc = minSc;
     else { let lo = minSc, hi = maxSc; for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } sc = lo; }
