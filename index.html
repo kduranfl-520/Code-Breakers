@@ -456,6 +456,15 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .aqb.sel{background:#f6d77c}.aqb.ok{background:#cfe9c9}.aqb.bad{background:#f3c9c1}
 .aqc{display:inline-block;width:17px;text-align:center;border-bottom:1px solid #8b7a5a;font:700 17px/1.4 ui-monospace,Menlo,monospace;color:#1f3a73;min-height:22px}
 .aqf{font:700 17px/1.4 ui-monospace,Menlo,monospace;color:#1f3a73;letter-spacing:2px;min-width:70px;display:inline-block}
+
+.hwlist{display:flex;flex-direction:column;gap:4px;margin:8px auto;max-width:420px}
+.hwrow{display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:8px;border:2px solid transparent;cursor:pointer;justify-content:center}.hwrow.mk{background:#ebdfc2}
+.hwn{font:800 15px ui-monospace,Menlo,monospace;color:#8b3a1a;min-width:16px;text-align:center}
+.hwl{display:flex;gap:2px}.hwl i{font:700 17px/1.2 ui-monospace,Menlo,monospace;font-style:normal;color:#2a2118;width:19px;text-align:center}
+.hwrow.mk .hwl i.hit{background:#f6d77c;border-radius:3px;color:#8b3a1a}
+.hwans{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.hwbox{width:34px;height:42px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:6px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73;cursor:pointer}
+.hwbox.sel{background:#f6d77c}.hwbox.bad{background:#f3c9c1;color:var(--red)}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1736,6 +1745,66 @@ MODULES.push({
       hint() { const b = blanks.find(x => !okWord(x, x.val)); if (!b) return false; let n = 0; while (n < b.val.length && b.val[n] === b.ans[n]) n++; b.val = b.ans.slice(0, n + 1); sel0.i = blanks.indexOf(b); render(); check(); return true; },
       check() { showBad = true; render(); },
       solve() { blanks.forEach(b => b.val = b.ans); render(); check(); },
+    };
+  },
+});
+
+/* ===== Secret Letters (take the Nth letter of each place to spell a hidden capital) ===== */
+const HW_POOL = 'ABUJA ACCRA ALGIERS AMMAN ANKARA ASTANA ATHENS BAGHDAD BAKU BAMAKO BANGKOK BANJUL BEIRUT BELGRADE BERLIN BERN BISSAU BOGOTA BRASILIA BRUSSELS BUCHAREST BUDAPEST CAIRO CANBERRA CARACAS COLOMBO CONAKRY COPENHAGEN DAKAR DAMASCUS DHAKA DOHA DUBLIN DUSHANBE FREETOWN GABORONE HANOI HARARE HAVANA HELSINKI ISLAMABAD JAKARTA JUBA KABUL KAMPALA KHARTOUM KIGALI KINGSTON KYIV LAGOS LIMA LISBON LJUBLJANA LOME LONDON LUANDA LUSAKA MADRID MALABO MANAGUA MANILA MAPUTO MASERU MINSK MOGADISHU MONROVIA MONTEVIDEO MOSCOW MUSCAT NAIROBI NASSAU NIAMEY OSLO OTTAWA PARIS PRAGUE PRETORIA QUITO RABAT REYKJAVIK RIGA RIYADH ROME SANAA SANTIAGO SEOUL SKOPJE SOFIA STOCKHOLM SUVA TALLINN TASHKENT TBILISI TEHRAN THIMPHU TIRANA TOKYO TRIPOLI TUNIS VADUZ VALLETTA VIENNA VIENTIANE VILNIUS WARSAW WELLINGTON WINDHOEK YEREVAN ZAGREB BEIJING DELHI LUXEMBOURG ASUNCION PARAMARIBO NICOSIA PODGORICA SARAJEVO BRATISLAVA BUJUMBURA DJIBOUTI ASMARA ADDIS NOUAKCHOTT BANGUI LIBREVILLE YAOUNDE KINSHASA BRAZZAVILLE'.split(' ');
+const HW_RULES = [
+  { t: 'second letter', f: w => w[1] },
+  { t: 'third letter', f: w => w[2] },
+  { t: 'second-to-last letter', f: w => w[w.length - 2] },
+  { t: 'last letter', f: w => w[w.length - 1] },
+];
+MODULES.push({
+  id: 'hiddenword', name: 'Secret Letters', badge: '2nd',
+  desc: 'Pick one letter from each place to spell a hidden capital',
+  how: 'The list of places hides a secret capital city that is not in the list. Take the letter named in the rule from each place, top to bottom, and together they spell the hidden city. On Master every place shows its own letter number. Tap a place to mark its letter, then type the hidden city in the boxes.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const range = [[5, 6], [6, 7], [7, 8], [8, 9], [9, 11]][diff];
+    const rule = diff === 4 ? null : HW_RULES[[0, 1, 2, 3][Math.min(diff, 3)]];
+    let G = null;
+    for (let t = 0; t < 300 && !G; t++) {
+      const target = pick(HW_POOL.filter(w => w.length >= range[0] && w.length <= range[1]), r);
+      const used = new Set([target]), rows = [];
+      let ok = true;
+      for (const L of target) {
+        let n = rule ? 0 : 1 + Math.floor(r() * 3);
+        const letterAt = w => rule ? rule.f(w) : w[n - 1];
+        const cands = HW_POOL.filter(w => !used.has(w) && w.length >= 4 && letterAt(w) === L);
+        if (!cands.length) { ok = false; break; }
+        const w = pick(cands, r); used.add(w); rows.push({ w, pos: rule ? (rule === HW_RULES[0] ? 1 : rule === HW_RULES[1] ? 2 : rule === HW_RULES[2] ? w.length - 2 : w.length - 1) : n - 1, n });
+      }
+      if (ok) G = { target, rows };
+    }
+    if (!G) throw new Error('no secret-letters puzzle');
+    const val = Array(G.target.length).fill(''); let sel = 0, showBad = live();
+    const marked = new Set();
+    const rule0 = h('div', { class: 'theme', text: rule ? 'Take the ' + rule.t + ' of each place.' : 'Take the letter shown by each number: 1 is the first letter, 2 the second, 3 the third.' });
+    const rowEls = G.rows.map((x, i) => h('div', { class: 'hwrow', onclick: () => { marked.has(i) ? marked.delete(i) : marked.add(i); render(); } },
+      rule ? null : h('span', { class: 'hwn', text: String(x.n) }),
+      h('span', { class: 'hwl' }, [...x.w].map((c, k) => h('i', { text: c, class: k === x.pos ? 'hit' : '' })))));
+    const ans = h('div', { class: 'hwans' }, G.target.split('').map((_, i) => h('span', { class: 'hwbox', onclick: () => { sel = i; render(); } })));
+    function render() {
+      rowEls.forEach((e, i) => e.classList.toggle('mk', marked.has(i)));
+      [...ans.children].forEach((e, i) => { e.textContent = val[i]; e.className = 'hwbox' + (i === sel ? ' sel' : '') + (showBad && val[i] && val[i] !== G.target[i] ? ' bad' : ''); });
+    }
+    function check() { if (val.join('') === G.target) { ans.classList.add('solved'); ctx.win({ note: 'The hidden capital was ' + G.target.charAt(0) + G.target.slice(1).toLowerCase() + '.' }); } }
+    render();
+    return {
+      node: h('div', {}, rule0, h('div', { class: 'hwlist' }, rowEls), h('div', { class: 'mmhead', text: 'The hidden capital' }), ans),
+      keys: ALPHA_KEYS, noPad: false,
+      onKey(k) {
+        showBad = live();
+        if (k === 'BACK') { if (val[sel]) val[sel] = ''; else if (sel > 0) { sel--; val[sel] = ''; } }
+        else if (/^[A-Z]$/.test(k)) { val[sel] = k; if (sel < val.length - 1) sel++; }
+        render(); check();
+      },
+      hint() { const i = val.findIndex((v, q) => v !== G.target[q]); if (i < 0) return false; val[i] = G.target[i]; sel = Math.min(i + 1, val.length - 1); render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { G.target.split('').forEach((c, i) => val[i] = c); render(); check(); },
     };
   },
 });
@@ -3156,6 +3225,7 @@ const PV = (() => {
     cryptologic: () => svg(card([[0, B], [1, R], [2, G], [3, A]].map(([i, c]) => `<rect x="${14 + (i % 2) * 38}" y="${14 + Math.floor(i / 2) * 38}" width="32" height="32" rx="6" fill="${c}"/>` + t(['A', 'B', 'C', 'D'][i], 30 + (i % 2) * 38, 38 + Math.floor(i / 2) * 38, 18, '#fff')).join(''))),
     loginumber: () => svg(grid(['1.2.', '.3.4', '2.1.', '.4.3'], { ink: B })),
     anagramquote: () => svg(card(t('TAG SHIRT', 50, 34, 13, K, 700) + `<line x1="18" y1="46" x2="82" y2="46" stroke="${K}" stroke-width="2"/>` + t('STRAIGHT', 50, 70, 13, B, 800) + `<line x1="18" y1="76" x2="82" y2="76" stroke="${K}" stroke-width="1"/>`)),
+    hiddenword: () => svg(card(['ABUJA','BUDAPEST','ACCRA'].map((w,i)=>t(w,50,30+i*20,13,K,700)).join('') + t('B U C', 50, 92, 11, R, 800))),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
     cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
@@ -3172,7 +3242,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '82 · Nov 28';
+const APP_VERSION = '83 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3240,7 +3310,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote'],['crypto','plus','interception','spy','codeword','cryptologic'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3267,8 +3337,8 @@ function showHome() {
   };
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote'] },
-    { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic'] },
-    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'anagramquote', 'cryptoku', 'mastermind'] },
+    { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'anagramquote', 'hiddenword', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
   const seen = new Set(), secs = [];
@@ -3384,7 +3454,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'anagramquote', 'wacky', 'namesong'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'anagramquote', 'hiddenword', 'wacky', 'namesong'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
