@@ -447,6 +447,8 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .wcgr .xc{aspect-ratio:1;min-width:0}
 .wcch span{display:flex;flex-direction:column;word-spacing:0;white-space:normal;line-height:1.15;font-size:11px}
 .wcgr .xc{border:1px solid #8b7a5a}
+#app.padmode .fitbox{overflow-y:auto}
+#app.padmode .fitbox>.pad:not(.side){flex:none!important;min-height:56px!important;height:56px!important}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -3097,7 +3099,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '80 · Nov 28';
+const APP_VERSION = '81 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3281,8 +3283,8 @@ function setupScribble() {
     if (changed) refit();
   };
   const req = () => { if (!raf) raf = requestAnimationFrame(sync); };
-  const enter = () => { if (on) return; on = true; app.classList.add('padmode'); setTimeout(() => window.__cbFit && window.__cbFit(), 40); setTimeout(() => window.__cbFit && window.__cbFit(), 300); const t = app.querySelector('.padtog'); if (t) t.textContent = 'Done'; };
-  const leave = () => { if (!on) return; on = false; app.classList.remove('padmode'); setTimeout(() => window.__cbFit && window.__cbFit(), 40); setTimeout(() => window.__cbFit && window.__cbFit(), 300); const t = app.querySelector('.padtog'); if (t) t.textContent = '✎ Pad'; };
+  const enter = () => { if (on) return; on = true; app.classList.add('padmode'); setTimeout(() => { const p0 = app.querySelector('.fitbox .pad:not(.side)'); if (p0) p0.scrollIntoView({ block: 'nearest' }); }, 60); const t = app.querySelector('.padtog'); if (t) t.textContent = 'Done'; };
+  const leave = () => { if (!on) return; on = false; app.classList.remove('padmode'); setTimeout(() => { const f0 = app.querySelector('.fitbox'); if (f0) f0.scrollTop = 0; }, 60); const t = app.querySelector('.padtog'); if (t) t.textContent = '✎ Pad'; };
   app.querySelectorAll('.pad').forEach(pd => { pd.addEventListener('focus', enter); pd.addEventListener('blur', () => setTimeout(() => { if (!document.querySelector('.pad.focused')) leave(); }, 60)); });
   if (vv) { vv.addEventListener('resize', req); vv.addEventListener('scroll', req); }
   const pdown = ev => { if (on && !(ev.target.closest && (ev.target.closest('.kbd') || ev.target.closest('.pad')))) { const ae = document.querySelector('.pad.focused'); if (ae) ae.blur(); } };
