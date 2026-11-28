@@ -467,7 +467,7 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .hwbox.sel{background:#f6d77c}.hwbox.bad{background:#f3c9c1;color:var(--red)}
 .aqclue .dim{opacity:.22}
 
-.wlist{display:flex;flex-direction:column;align-items:center;gap:0;margin:4px auto}
+.wladlist{display:flex;flex-direction:column;align-items:center;gap:0;margin:4px auto}
 .wlrow{display:flex;gap:4px;padding:3px 6px;border-radius:8px;border:2px solid transparent;cursor:pointer}.wlrow.sel{background:#f6d77c}.wlrow.ok{background:#cfe9c9}.wlrow.bad{background:#f3c9c1}
 .wlc{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:6px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73}
 .wlrow.fix .wlc{background:#d8cfb8;color:#2a2118}.wlc.chg{border-color:#c28a1b;box-shadow:inset 0 -4px 0 #c28a1b}
@@ -1879,7 +1879,7 @@ MODULES.push({
     const word = i => val[i].join('');
     const full = i => val[i].every(Boolean);
     const valid = i => full(i) && SET.has(word(i)) && (!full(i - 1) || diff1(word(i), word(i - 1))) && (!full(i + 1) || diff1(word(i), word(i + 1)));
-    const list = h('div', { class: 'wlist' });
+    const list = h('div', { class: 'wladlist' });
     const rowEls = path.map((w, i) => {
       const e = h('div', { class: 'wlrow' + (i === 0 || i === n - 1 ? ' fix' : ''), onclick: () => { if (i > 0 && i < n - 1) { sel = i; render(); } } },
         [...Array(W).keys()].map(c => h('span', { class: 'wlc' + (diff === 0 && i > 0 && i < n - 1 && path[i][c] !== path[i - 1][c] ? ' chg' : '') })));
@@ -1953,6 +1953,27 @@ codeModule({
   head: ['Each word was typed on a phone keypad: the digit shows the key and how many times it repeats picks the letter. The first letter is filled in.', 'Each word was typed on a phone keypad. Use the keypad.', 'Each word was typed on a phone keypad, and the keypad is hidden. Decode them from memory.'],
   enc: c => PHONE[c],
   chart: () => h('div', { class: 'cchart kp' }, [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']].map(([d, l]) => h('div', { class: 'cch' }, h('b', { text: d }), h('span', { text: l || '\u00a0' })))),
+});
+
+/* ===== Number Fill-In (reuses Fill-In with digit strings) ===== */
+MODULES.push({
+  id: 'numfill', name: 'Number Fill-In', badge: '123',
+  desc: 'Fit the numbers into the grid',
+  how: 'Every number on the list fits into the grid exactly once, across or down, crossing the others where digits match. Tap a number in the list, then tap the spot in the grid where it belongs, or drag it onto the grid. To undo one, tap Erase and then tap it in the grid. Start with the longest numbers and the digits where numbers cross. Higher levels have more and longer numbers.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed + 777);
+    const lo = [3, 3, 3, 4, 4][diff], hi = [4, 5, 6, 7, 8][diff];
+    const pool = new Set();
+    while (pool.size < 70) {
+      const n = lo + Math.floor(r() * (hi - lo + 1));
+      let w = String(1 + Math.floor(r() * 9));
+      for (let i = 1; i < n; i++) w += Math.floor(r() * 10);
+      pool.add(w);
+    }
+    const saved = FI_THEMES.splice(0, FI_THEMES.length, { t: 'Numbers', w: [...pool] });
+    try { return MODULES.find(m => m.id === 'fillin').create(seed, level, ctx, diff); }
+    finally { FI_THEMES.splice(0, FI_THEMES.length, ...saved); }
+  },
 });
 
 /* ===== shared crossword-style layout generator ===== */
@@ -3380,6 +3401,7 @@ const PV = (() => {
     wordladder: () => svg(grid(['COLD', 'CORD', 'WORD', 'WARD', 'WARM'])),
     morse: () => svg(card(t('• – • •', 50, 42, 22, K, 800) + t('– – •', 50, 74, 22, B, 800))),
     phonepad: () => svg(card([['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL']].map(([d,l],i)=>t(d,28+(i%2)*44,34+Math.floor(i/2)*34,18,K,800)+t(l,28+(i%2)*44,46+Math.floor(i/2)*34,8,B,700)).join(''))),
+    numfill: () => svg(grid(['4821', '7.0.', '3915', '.6..'])),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
     cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
@@ -3396,7 +3418,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '96 · Nov 28';
+const APP_VERSION = '97 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3464,7 +3486,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3492,7 +3514,7 @@ function showHome() {
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
-    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
   const seen = new Set(), secs = [];
@@ -3608,7 +3630,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
