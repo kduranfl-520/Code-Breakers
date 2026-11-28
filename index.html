@@ -294,6 +294,7 @@ div.pad.empty:before{content:attr(data-ph);color:#9a8c6f;font-style:italic}
 div.pad.focused{outline:2px solid var(--brass)}
 div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;vertical-align:text-bottom;margin-left:1px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
+.key,.kbd .key{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2350,7 +2351,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '23 · Nov 28';
+const APP_VERSION = '24 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2619,7 +2620,6 @@ function startPuzzle(m, opts) {
         const key = typeof x === 'string' ? x : x.k, label = typeof x === 'string' ? x : x.l;
         const off = key === 'PAD' ? !hasPad || always : key === 'ENTER' || '+-='.includes(key) ? true : !allowed.has(key);
         const b = h('button', { class: 'key' + (x.c ? ' ' + x.c : '') + (off ? ' off' : '') + ('+-='.includes(key) || key === 'ENTER' ? ' padonly' : ''), 'data-k': key, text: label, onclick: () => tap(key) });
-        ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.preventDefault(), { passive: false }));
         rr.append(b);
       });
       kp.append(rr);
