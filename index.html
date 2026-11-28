@@ -238,6 +238,19 @@ html.playing,html.playing body{overscroll-behavior:none;touch-action:manipulatio
 .verline{text-align:center;font-size:12px;color:#7d8aa3;margin:18px 0 8px;letter-spacing:.06em}
 
 .free{white-space:pre}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card.tile{padding:0;min-height:0;gap:0;overflow:hidden;border:2px solid var(--acc,#3b4a66);border-radius:14px;background:var(--panel);box-shadow:0 3px 0 #0006}
+.card.tile .cname{display:block;text-align:center;font-weight:800;font-size:16px;padding:7px 28px 6px;background:linear-gradient(var(--acc2,#3a4f7a),var(--acc,#2c3d5f));color:#fff;letter-spacing:.3px;text-shadow:0 1px 0 #0006}
+.cframe{position:relative;display:block;padding:8px 8px 10px;background:#1a2030}
+.cpv{display:block;border-radius:8px;overflow:hidden;aspect-ratio:1/1;background:#efe6d0;box-shadow:inset 0 0 0 2px #0003}.cpv svg{display:block;width:100%;height:100%}
+.ribbon{position:absolute;left:0;top:10px;background:var(--brass);color:#1c222c;font:800 12px ui-monospace,Menlo,monospace;padding:3px 8px 3px 6px;border-radius:0 8px 8px 0;box-shadow:0 2px 0 #0005}
+.pend{position:absolute;left:8px;right:8px;bottom:10px;background:#000b;color:#ffe08a;font-size:11px;font-weight:700;text-align:center;padding:3px;border-radius:0 0 8px 8px}
+.cardwrap .favbtn{top:5px;right:6px;color:#fff}
+.cat.c1{--acc:#2f5fa8;--acc2:#4a80cf}.cat.c2{--acc:#6a3f9c;--acc2:#8a5cc2}.cat.c3{--acc:#2c7a48;--acc2:#45a169}.cat.c4{--acc:#b0661a;--acc2:#d9892f}
+.cat[class*=' c'] .cathead{border:0;background:linear-gradient(90deg,var(--acc),transparent);border-radius:10px;padding:7px 12px;margin-bottom:10px}
+.cat[class*=' c'] .cathead h3{color:#fff;font-variant:normal;font-size:20px}.cat[class*=' c'] .cathead span{color:#ffffffcc}
+.cardwrap .favbtn.on{color:#ffcb3d}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2244,11 +2257,57 @@ function applyThemeData(id) {
   if (window.setKillerNames) window.setKillerNames(uniq(F.flatMap(f => sp(f.names).filter(n => /^[A-Za-z]+$/.test(n) && n.length >= 3).map(cap))));
 }
 
+/* ===== Tiny preview pictures for the home screen tiles ===== */
+const PV = (() => {
+  const P = '#efe6d0', K = '#1c222c', A = '#c28a1b', B = '#3b6fb6', G = '#3f8f57', R = '#b3412f';
+  const svg = body => '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+  // rows: array of strings. '#' black, '.' blank, '~' highlight, anything else is a letter
+  function grid(rows, o) {
+    o = o || {}; const n = rows[0].length, m = rows.length, s = Math.min(92 / n, 92 / m), x0 = (100 - s * n) / 2, y0 = (100 - s * m) / 2;
+    let out = '';
+    rows.forEach((r, y) => [...r].forEach((c, x) => {
+      const X = x0 + x * s, Y = y0 + y * s;
+      if (c === '#') out += `<rect x="${X}" y="${Y}" width="${s}" height="${s}" fill="${K}"/>`;
+      else {
+        const hl = c === c.toLowerCase() && /[a-z]/.test(c);
+        out += `<rect x="${X}" y="${Y}" width="${s}" height="${s}" fill="${hl ? '#f6d77c' : P}" stroke="#8b7a5a" stroke-width=".6"/>`;
+        if (c !== '.') out += `<text x="${X + s / 2}" y="${Y + s * .72}" font-size="${s * .62}" font-weight="700" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" fill="${o.ink || B}">${c.toUpperCase()}</text>`;
+      }
+    }));
+    return out;
+  }
+  const t = (s, x, y, sz, fill, w) => `<text x="${x}" y="${y}" font-size="${sz}" font-weight="${w || 800}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" fill="${fill || K}">${s}</text>`;
+  const card = body => `<rect x="4" y="4" width="92" height="92" rx="8" fill="${P}"/>` + body;
+  const MAP = {
+    password: () => svg(card([0, 1, 2, 3, 4].map(i => `<rect x="${9 + i * 17}" y="38" width="14" height="22" rx="3" fill="#fffaf0" stroke="#6a5a3c" stroke-width="1.5"/>` + t(i === 1 ? 'A' : '?', 16 + i * 17, 55, 15, i === 1 ? G : A)).join('') + t('PASSWORD', 50, 28, 9, '#6a5a3c', 700) + [0, 1, 2].map(i => `<circle cx="${34 + i * 16}" cy="78" r="5" fill="${[G, A, R][i]}"/>`).join(''))),
+    wordsearch: () => svg(grid(['CODEBX', 'LKRSAT', 'UEYMNO', 'EYLPIA', 'spyOCH', 'HNTDER'])),
+    wordcolumns: () => svg(grid(['AGOOD', 'PUZZL', '#REWA', 'ONE##'])),
+    fillin: () => svg(grid(['SPY##', 'E#O##', 'CODE#', '#E#A#', '##KEY'])),
+    wacky: () => svg(card(t('MAN', 50, 38, 20, B) + `<line x1="20" y1="48" x2="80" y2="48" stroke="${K}" stroke-width="2"/>` + t('BOARD', 50, 72, 20, R))),
+    lastlines: () => svg(card(t('“', 22, 48, 44, A) + t('THE END', 54, 46, 12, K, 700) + `<line x1="22" y1="66" x2="78" y2="66" stroke="${K}" stroke-width="2.5" stroke-dasharray="4 3"/>` + t('”', 80, 82, 30, A))),
+    crypto: () => svg(card(['Q', 'X', 'L', 'M'].map((c, i) => t(c, 20 + i * 20, 42, 17, B) + `<line x1="${12 + i * 20}" y1="48" x2="${28 + i * 20}" y2="48" stroke="${K}" stroke-width="1.5"/>` + t(['C', '?', 'D', '?'][i], 20 + i * 20, 70, 17, i % 2 ? A : G)).join(''))),
+    plus: () => svg(card(t('A+3', 50, 46, 24, B) + t('=', 50, 64, 12, K) + t('D', 50, 86, 22, G))),
+    interception: () => svg(card(t('MXEET', 50, 42, 17, K) + t('→', 50, 62, 14, A) + t('MEET', 50, 84, 20, G) + `<path d="M12 18 q8 -10 16 0 t16 0 t16 0 t16 0" stroke="${R}" stroke-width="2" fill="none"/>`)),
+    spy: () => svg(card(t('PYS', 30, 46, 22, R) + t('→', 50, 46, 16, A) + t('SPY', 72, 46, 22, G) + t('W + W', 50, 80, 16, '#6a5a3c', 700))),
+    codeword: () => svg(grid(['1#2.3', '4.5#6', '7#3.8', '9.1#2']).replace(/fill="#efe6d0"/g, 'fill="#efe6d0"')),
+    cryptologic: () => svg(card([[0, B], [1, R], [2, G], [3, A]].map(([i, c]) => `<rect x="${14 + (i % 2) * 38}" y="${14 + Math.floor(i / 2) * 38}" width="32" height="32" rx="6" fill="${c}"/>` + t(['A', 'B', 'C', 'D'][i], 30 + (i % 2) * 38, 38 + Math.floor(i / 2) * 38, 18, '#fff')).join(''))),
+    loginumber: () => svg(grid(['1.2.', '.3.4', '2.1.', '.4.3'], { ink: B })),
+    crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
+    cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
+    mastermind: () => svg(card([[B, R, G, A], [R, R, B, G], [G, A, B, R]].map((r, y) => r.map((c, x) => `<circle cx="${22 + x * 17}" cy="${26 + y * 24}" r="7" fill="${c}"/>`).join('') + `<circle cx="84" cy="${22 + y * 24}" r="3" fill="${K}"/><circle cx="84" cy="${32 + y * 24}" r="3" fill="#fff" stroke="${K}"/>`).join(''))),
+    logic: () => svg(card([0, 1, 2].map(y => [0, 1, 2].map(x => `<rect x="${18 + x * 22}" y="${18 + y * 22}" width="22" height="22" fill="#fffaf0" stroke="#8b7a5a"/>` + t((x === y ? '●' : '✕'), 29 + x * 22, 35 + y * 22, 14, x === y ? G : R, 700)).join('')).join(''))),
+    killer: () => svg(card(grid(['5.3.', '.2.9', '8.1.', '.6.4']) + `<rect x="9" y="9" width="46" height="46" fill="none" stroke="${R}" stroke-width="2" stroke-dasharray="4 3"/>`)),
+    boxcode: () => svg(card([0, 1, 2, 3, 4, 5].map(i => `<rect x="${12 + (i % 3) * 26}" y="${16 + Math.floor(i / 3) * 40}" width="22" height="30" rx="4" fill="#fffaf0" stroke="#6a5a3c" stroke-width="1.5"/>` + t(String(i + 1) + (i === 3 ? '' : ''), 23 + (i % 3) * 26, 28 + Math.floor(i / 3) * 40, 9, '#6a5a3c', 700) + t(['S', '', 'Y', 'P', '', 'K'][i], 23 + (i % 3) * 26, 43 + Math.floor(i / 3) * 40, 15, B)).join(''))),
+    codedoku: () => svg(grid(['1.3.', '.4.1', '3.2.', '.1.4'], { ink: A })),
+  };
+  return id => (MAP[id] ? MAP[id]() : svg(card(t('?', 50, 64, 50, A))));
+})();
+
 /* ===== App shell ===== */
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '15 · Nov 27';
+const APP_VERSION = '16 · Nov 27';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2327,11 +2386,14 @@ function showHome() {
   if (!save.favs) save.favs = {};
   const cardFor = m => h('div', { class: 'cardwrap' }, cardBtn(m),
     h('button', { class: 'favbtn' + (save.favs[m.id] ? ' on' : ''), title: 'Favorite', text: save.favs[m.id] ? '★' : '☆', onclick: ev => { ev.stopPropagation(); if (save.favs[m.id]) delete save.favs[m.id]; else save.favs[m.id] = 1; persist(); const y = window.scrollY; showHome(); window.scrollTo(0, y); } }));
-  const cardBtn = m => h('button', { class: 'card', onclick: () => showMenu(m) },
-      h('span', { class: 'badge', text: m.badge }),
+  const cardBtn = m => {
+    const pend = casesFor(m.id).filter(c => c.status === 'pending').length, sv = save.solved[m.id] || 0;
+    const pv = h('span', { class: 'cpv' });
+    pv.innerHTML = PV(m.id);
+    return h('button', { class: 'card tile', onclick: () => showMenu(m) },
       h('span', { class: 'cname', text: m.name }),
-      h('span', { class: 'cdesc', text: m.desc }),
-      h('span', { class: 'cprog', text: (save.solved[m.id] || 0) + ' solved' + (casesFor(m.id).some(c => c.status === 'pending') ? ' · ' + casesFor(m.id).filter(c => c.status === 'pending').length + ' in progress' : '') }));
+      h('span', { class: 'cframe' }, pv, sv ? h('span', { class: 'ribbon', text: '✓ ' + sv }) : null, pend ? h('span', { class: 'pend', text: pend + ' in progress' }) : null));
+  };
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic'] },
@@ -2344,7 +2406,7 @@ function showHome() {
   CATS.forEach(c => {
     const ms = c.ids.map(id => MODULES.find(m => m.id === id)).filter(Boolean);
     ms.forEach(m => seen.add(m.id));
-    if (ms.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: c.n }), h('span', { text: c.d })), h('div', { class: 'cards' }, ms.map(cardFor))));
+    if (ms.length) secs.push(h('section', { class: 'cat c' + (CATS.indexOf(c) + 1) }, h('div', { class: 'cathead' }, h('h3', { text: c.n }), h('span', { text: c.d })), h('div', { class: 'cards' }, ms.map(cardFor))));
   });
   const rest = MODULES.filter(m => !seen.has(m.id));
   if (rest.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: 'More' })), h('div', { class: 'cards' }, rest.map(cardFor))));
