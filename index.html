@@ -295,6 +295,11 @@ div.pad.focused{outline:2px solid var(--brass)}
 div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;vertical-align:text-bottom;margin-left:1px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .key,.kbd .key{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+
+.fchip{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.chip.sel{outline:3px solid #2f6fe0;background:#dbe8ff}
+.xc.cand{background:#dfe9ff!important;box-shadow:inset 0 0 0 2px #7aa7ff}
+.ghostchip{position:fixed;z-index:99;transform:translate(-50%,-130%);background:#2f6fe0;color:#fff;font:700 15px ui-monospace,Menlo,monospace;padding:6px 12px;border-radius:10px;box-shadow:0 6px 16px #0007;pointer-events:none}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1486,7 +1491,7 @@ MODULES.push({
       els.forEach((e, i) => {
         if (!cells[i]) return;
         const n = numOf[cells[i]], a = asg[n];
-        e.className = 'xc' + (i === sel ? ' sel' : '') + (n === sn && i !== sel ? ' same' : '') + (given.has(n) ? ' given' : '') + (showBad && a && !given.has(n) ? (a === cells[i] ? ' ok' : ' bad') : '');
+        e.className = 'xc' + (i === sel ? ' sel' : '') + (cand.has(i) ? ' cand' : '') + (n === sn && i !== sel ? ' same' : '') + (given.has(n) ? ' given' : '') + (showBad && a && !given.has(n) ? (a === cells[i] ? ' ok' : ' bad') : '');
         e.lastChild.textContent = a || '';
       });
       tray.textContent = '';
@@ -1535,7 +1540,7 @@ const FI_THEMES = [
 MODULES.push({
   id: 'fillin', name: 'Fill-In', badge: 'ABC',
   desc: 'Fit the themed words into the grid',
-  how: 'Every word on the list fits into the grid exactly once, across or down, crossing the others where letters match. Tap a square and type to place letters. Use the length of each word and the letters where words cross to work out where each one goes. Each case has its own theme.',
+  how: 'Every word on the list fits into the grid exactly once, across or down, crossing the others where letters match. Tap a word in the list, then tap the spot in the grid where it belongs, or drag the word onto the grid. You can also tap a square and type. Use the length of each word and the letters where words cross to work out where each one goes. Each case has its own theme.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const theme = pick(FI_THEMES, r);
@@ -1551,9 +1556,21 @@ MODULES.push({
     const val = Array(R * C).fill(''), given = new Set();
     if (diff === 0) placed.forEach(p => { const i = p.r * C + p.c; val[i] = cells[i]; given.add(i); });
     let sel = cells.findIndex((c, i) => c && !given.has(i)), showBad = live(), dir = 'h';
+    const slots = [];
+    for (let rr = 0; rr < R; rr++) { let s = []; for (let cc = 0; cc <= C; cc++) { if (cc < C && cells[rr * C + cc]) s.push(rr * C + cc); else { if (s.length > 1) slots.push({ d: 'h', ix: s }); s = []; } } }
+    for (let cc = 0; cc < C; cc++) { let s = []; for (let rr = 0; rr <= R; rr++) { if (rr < R && cells[rr * C + cc]) s.push(rr * C + cc); else { if (s.length > 1) slots.push({ d: 'v', ix: s }); s = []; } } }
+    let selWord = null;
+    const candSlots = () => selWord ? slots.filter(s => s.ix.length === selWord.length) : [];
+    function placeAt(i) {
+      const cs = candSlots().filter(s => s.ix.includes(i)); if (!cs.length) return false;
+      const fit = s => s.ix.every((ix, k) => !val[ix] || val[ix] === selWord[k] || given.has(ix));
+      const s = cs.find(x => fit(x) && x.d === dir) || cs.find(fit) || cs.find(x => x.d === dir) || cs[0];
+      s.ix.forEach((ix, k) => { if (!given.has(ix)) val[ix] = selWord[k]; });
+      sel = s.ix[0]; dir = s.d; selWord = null; return true;
+    }
     const grid = xwGrid(R, C), els = [];
     for (let i = 0; i < R * C; i++) {
-      const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { if (sel === i) dir = dir === 'h' ? 'v' : 'h'; sel = i; render(); } } }, h('span', { class: 'xl' }));
+      const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { showBad = live(); if (selWord && placeAt(i)) { render(); check(); return; } if (sel === i) dir = dir === 'h' ? 'v' : 'h'; sel = i; render(); } } }, h('span', { class: 'xl' }));
       els.push(e); grid.append(e);
     }
     const list = h('div', { class: 'wlist' });
@@ -1565,13 +1582,29 @@ MODULES.push({
     }
     function render() {
       const rs = runs();
+      const cand = new Set(); candSlots().forEach(s => s.ix.forEach(x => cand.add(x)));
       els.forEach((e, i) => {
         if (!cells[i]) return;
-        e.className = 'xc' + (i === sel ? ' sel' : '') + (given.has(i) ? ' given' : '') + (showBad && val[i] && !given.has(i) ? (val[i] === cells[i] ? ' ok' : ' bad') : '');
+        e.className = 'xc' + (i === sel ? ' sel' : '') + (cand.has(i) ? ' cand' : '') + (given.has(i) ? ' given' : '') + (showBad && val[i] && !given.has(i) ? (val[i] === cells[i] ? ' ok' : ' bad') : '');
         e.firstChild.textContent = val[i];
       });
       list.textContent = '';
-      [...words].sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).forEach(w => list.append(h('span', { class: 'chip' + (rs.includes(w) ? ' done' : ''), text: w })));
+      [...words].sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).forEach(w => {
+        const ch = h('span', { class: 'chip fchip' + (rs.includes(w) ? ' done' : '') + (selWord === w ? ' sel' : ''), text: w, onclick: () => { if (ch._drag) { ch._drag = false; return; } selWord = selWord === w ? null : w; render(); } });
+        ch.addEventListener('pointerdown', ev => {
+          const sx = ev.clientX, sy = ev.clientY; let ghost = null;
+          const mv = e => { if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) { ghost = h('div', { class: 'ghostchip', text: w }); document.body.append(ghost); ch._drag = true; } if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; e.preventDefault(); } };
+          const up = e => {
+            document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+            if (!ghost) return; ghost.remove();
+            const t = document.elementFromPoint(e.clientX, e.clientY), ce = t && t.closest ? t.closest('.xc') : null, idx = ce ? els.indexOf(ce) : -1;
+            if (idx >= 0 && cells[idx]) { ch._drag = false; if (selWord !== w) ch.click(); els[idx].click(); }
+            else setTimeout(() => { ch._drag = false; }, 0);
+          };
+          document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+        });
+        list.append(ch);
+      });
     }
     function check() {
       const rs = runs();
@@ -1580,7 +1613,7 @@ MODULES.push({
     render();
     return {
       node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Theme: ' + theme.t }), list),
-      keys: ALPHA_KEYS,
+      keys: ALPHA_KEYS, noPad: true,
       onKey(k) {
         showBad = live();
         if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) { dir = k === 'UP' || k === 'DOWN' ? 'v' : 'h'; sel = xwMoveSel(sel, k, R, C, cells); }
@@ -2351,7 +2384,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '27 · Nov 28';
+const APP_VERSION = '28 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
