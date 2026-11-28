@@ -526,6 +526,24 @@ html.dark .figrid .xc.blk{background:#fff}
 .cfstick{padding-bottom:6px;border-bottom:2px solid #c9b88f;box-shadow:0 6px 8px -6px #0005}
 .cfstick .theme{margin-bottom:4px;font-size:13px}.cfstick .cfgrid{gap:5px}.cfnum{height:34px}.cfslot{min-height:34px}.cfbank{min-height:38px;margin-top:6px}
 .cfeq li.ok{background:#d9efd2;border-color:#5a9a4a}.cfeq li.bad{background:#f3c9c1;border-color:#c0392b;color:#8a1f12}
+.pyramid{display:flex;flex-direction:column;gap:5px;align-items:center;margin:10px auto}.pyrow{display:flex;gap:5px}
+.pyc{width:56px;height:44px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;font:800 20px ui-monospace,Menlo,monospace;color:#1f3a73;cursor:pointer}
+.pyc.given{background:#e8dec4;color:#2a2118;cursor:default}.pyc.sel{background:#f6d77c}.pyc.bad{background:#f3c9c1;color:var(--red)}
+.mggrid{display:grid;gap:5px;max-width:340px;margin:10px auto;align-items:center}.mgc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73;cursor:pointer}
+.mgc.given{background:#e8dec4;color:#2a2118;cursor:default}.mgc.sel{background:#f6d77c}.mgs{text-align:center;font:700 14px ui-monospace,Menlo,monospace;color:#8b7a5a;min-height:20px}.mgs.ok{color:#1b6b2f}.mgs.bad{color:var(--red)}.mgnote{text-align:center;font:italic 13px Georgia,serif;color:#8b7a5a}
+.sgrows{display:flex;flex-direction:column;gap:6px;max-width:460px;margin:8px auto}.sgrow{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;background:#fffaf0;border:2px solid #cdbf9c;border-radius:10px;font:800 20px ui-monospace,Menlo,monospace;color:#1f3a73}
+.sgrow.ok{background:#d9efd2;border-color:#5a9a4a}.sgrow.bad{background:#f3c9c1;border-color:#c0392b}.sgop{min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:#f6d77c;border:2px solid #8b7a5a;border-radius:8px;cursor:pointer;color:#8b3a1a}.sgop.empty{background:#efe6d0;color:#8b7a5a}.sgop.given{background:#e8dec4;color:#2a2118}.sgeq{margin-left:4px;color:#2a2118}
+.lsgrid{display:grid;gap:6px;max-width:340px;margin:12px auto}.lsc{aspect-ratio:1;border-radius:12px;background:#d9d1bd;border:2px solid #8b7a5a;cursor:pointer;transition:background .15s}.lsc.on{background:#f6c93b;box-shadow:0 0 14px #f6c93b99;border-color:#c28a1b}
+.lscount{text-align:center;font:700 14px ui-monospace,Menlo,monospace;color:#6a5a3c;margin-top:6px}.lscount.flash{color:#c0392b}
+.nggrid{display:grid;gap:2px;max-width:440px;margin:8px auto;align-items:stretch}.ngcc{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font:700 12px ui-monospace,Menlo,monospace;color:#2a2118;padding-bottom:2px;line-height:1.15}.ngrc{display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font:700 12px ui-monospace,Menlo,monospace;color:#2a2118;white-space:nowrap}
+.ngcc.ok,.ngrc.ok{color:#1b6b2f;opacity:.6}.ngc{aspect-ratio:1;background:#fffaf0;border:1px solid #8b7a5a;display:flex;align-items:center;justify-content:center;cursor:pointer;font:700 14px sans-serif;color:#8b7a5a}.ngc.f{background:#2a2118}.ngc.f.bad{background:#c0392b}.ngc.given.f{background:#1f3a73}
+.twgrid{display:grid;gap:3px;max-width:380px;margin:10px auto}.twe{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:800 18px Georgia,serif;color:#8b3a1a}.twc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73;cursor:pointer}.twc.given{background:#e8dec4;color:#2a2118;cursor:default}.twc.sel{background:#f6d77c}.twc.bad{background:#f3c9c1;color:var(--red)}
+.sgeq{white-space:nowrap}.sgrow{flex-wrap:nowrap;gap:6px;font-size:18px}
+
+.wladlist.twoc{display:flex;gap:10px;justify-content:center;align-items:flex-start;flex-direction:row}
+.wladlist.twoc .wlcol{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
+.wladlist.twoc .wlc{width:30px;height:34px;font-size:18px}
+.ws .wc{transition:none}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1216,7 +1234,7 @@ MODULES.push({
   how: 'Drag your finger from the first to the last letter of a word. Words run in straight lines. Harder puzzles run diagonally and backwards.',
   create(seed, level, ctx, diff) {
     const G = genWS(seed, diff), n = G.size;
-    const found = new Set(); const foundCells = {};
+    const found = new Set(); const foundCells = {}; const foundSets = {};
     const gridEl = h('div', { class: 'ws', style: '--n:' + n });
     const cellEls = G.grid.map((c, i) => { const e = h('div', { class: 'wc', text: c, 'data-i': i }); gridEl.append(e); return e; });
     const chips = {};
@@ -1235,13 +1253,23 @@ MODULES.push({
       for (let i = 0; i <= len; i++) out.push((r1 + sr * i) * n + c1 + sc * i);
       return out;
     }
+    function capR(i, set) {
+      const L = i % n > 0 && set.has(i - 1), R = i % n < n - 1 && set.has(i + 1), U = set.has(i - n), D = set.has(i + n);
+      const c = (a, b) => (!a && !b) ? '50%' : '0';
+      return c(L, U) + ' ' + c(R, U) + ' ' + c(R, D) + ' ' + c(L, D);
+    }
     function paint() {
-      cellEls.forEach((e, i) => { e.className = 'wc' + (foundCells[i] !== undefined ? (hl ? ' fc' : ' f' + (foundCells[i] % pal)) : '') + (cur.includes(i) ? ' sel' : ''); e.style.background = foundCells[i] !== undefined && hl ? hl : ''; });
+      const curSet = new Set(cur);
+      cellEls.forEach((e, i) => {
+        e.className = 'wc' + (foundCells[i] !== undefined ? (hl ? ' fc' : ' f' + (foundCells[i] % pal)) : '') + (curSet.has(i) ? ' sel' : '');
+        e.style.background = foundCells[i] !== undefined && hl ? hl : '';
+        e.style.borderRadius = curSet.has(i) ? capR(i, curSet) : foundCells[i] !== undefined && foundSets[foundCells[i]] ? capR(i, foundSets[foundCells[i]]) : '';
+      });
     }
     function cellAt(ev) { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el && el.dataset && el.dataset.i !== undefined ? +el.dataset.i : -1; }
     gridEl.addEventListener('pointerdown', ev => { const i = cellAt(ev); if (i < 0) return; start = i; cur = [i]; paint(); gridEl.setPointerCapture && gridEl.setPointerCapture(ev.pointerId); ev.preventDefault(); });
     gridEl.addEventListener('pointermove', ev => { if (start < 0) return; const i = cellAt(ev); if (i < 0) return; const l = line(start, i); if (l) { cur = l; paint(); } });
-    function markFound(m) { found.add(m.w); const k = found.size; m.cells.forEach(i => foundCells[i] = k); chips[m.w].classList.add('done'); }
+    function markFound(m) { found.add(m.w); const k = found.size; foundSets[k] = new Set(m.cells); m.cells.forEach(i => foundCells[i] = k); chips[m.w].classList.add('done'); }
     const end = () => {
       if (start < 0) return;
       const s = cur.map(i => G.grid[i]).join('');
@@ -1260,7 +1288,7 @@ MODULES.push({
       },
       noCheck: true,
       replay(a) { const m = G.placed.find(p => p.w === a.ws && !found.has(p.w)); if (m) { markFound(m); paint(); } },
-      solve() { G.placed.forEach(p => { found.add(p.w); p.cells.forEach(i => foundCells[i] = found.size); chips[p.w].classList.add('done'); }); paint(); ctx.win(); },
+      solve() { G.placed.forEach(p => { found.add(p.w); foundSets[found.size] = new Set(p.cells); p.cells.forEach(i => foundCells[i] = found.size); chips[p.w].classList.add('done'); }); paint(); ctx.win(); },
     };
   },
 });
@@ -1915,10 +1943,13 @@ MODULES.push({
     const full = i => val[i].every(Boolean);
     const valid = i => full(i) && SET.has(word(i)) && (!full(i - 1) || diff1(word(i), word(i - 1))) && (!full(i + 1) || diff1(word(i), word(i + 1)));
     const list = h('div', { class: 'wladlist' });
+    const two = diff >= 3, half = Math.ceil(n / 2), cols = two ? [h('div', { class: 'wlcol' }), h('div', { class: 'wlcol' })] : [list];
+    if (two) { list.classList.add('twoc'); cols.forEach(c => list.append(c)); }
     const rowEls = path.map((w, i) => {
       const e = h('div', { class: 'wlrow' + (i === 0 || i === n - 1 ? ' fix' : ''), onclick: () => { if (i > 0 && i < n - 1) { sel = i; render(); } } },
         [...Array(W).keys()].map(c => h('span', { class: 'wlc' + (diff === 0 && i > 0 && i < n - 1 && path[i][c] !== path[i - 1][c] ? ' chg' : '') })));
-      list.append(e); if (i < n - 1) list.append(h('div', { class: 'wlarr', text: '↓' }));
+      const col = cols[two && i >= half ? 1 : 0];
+      col.append(e); if (i < n - 1) col.append(h('div', { class: 'wlarr', text: two && i === half - 1 ? '→' : '↓' }));
       return e;
     });
     function render() {
@@ -2291,6 +2322,364 @@ function cfTextN(c, E, U) {
     case 'btw': return cfCap(E(c.x)) + ' was somewhere between ' + E(c.y) + ' and ' + E(c.z) + '.';
   }
 }
+
+/* ===== Number Pyramid, Magic Square, Missing Signs, Light Switch, Nonogram, Towers ===== */
+const ex$ = (n) => [...Array(n).keys()];
+
+/* ---- Number Pyramid ---- */
+MODULES.push({
+  id: 'pyramid', name: 'Number Pyramid', badge: '△',
+  desc: 'Every block is the sum of the two below it',
+  how: 'Each block in the pyramid equals the sum of the two blocks directly beneath it. Some blocks are filled in. Work out the empty ones. Tap a block and type its number. Start with any block where two of the three numbers in a block and its two supports are already known. Higher levels hide more blocks and use bigger numbers.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const B = [4, 4, 5, 5, 6][diff], mx = [9, 9, 12, 15, 20][diff];
+    const sol = []; sol[B - 1] = ex$(B).map(() => 1 + Math.floor(r() * mx));
+    for (let i = B - 2; i >= 0; i--) sol[i] = ex$(i + 1).map(c => sol[i + 1][c] + sol[i + 1][c + 1]);
+    const all = []; sol.forEach((row, i) => row.forEach((_, c) => all.push([i, c])));
+    const solvable = hid => {
+      const k = sol.map((row, i) => row.map((_, c) => !hid.has(i + ',' + c)));
+      for (let ch = true; ch;) { ch = false; for (let i = 0; i < B - 1; i++) for (let c = 0; c <= i; c++) { const t = [k[i][c], k[i + 1][c], k[i + 1][c + 1]], u = t.filter(x => !x).length; if (u === 1) { k[i][c] = k[i + 1][c] = k[i + 1][c + 1] = true; ch = true; } } }
+      return k.every(row => row.every(x => x));
+    };
+    const target = Math.round(all.length * [0.4, 0.5, 0.6, 0.68, 0.75][diff]), hid = new Set();
+    for (const [i, c] of shuffle(all, r)) { if (hid.size >= target) break; hid.add(i + ',' + c); if (!solvable(hid)) hid.delete(i + ',' + c); }
+    const val = sol.map((row, i) => row.map((v, c) => hid.has(i + ',' + c) ? '' : String(v))), given = new Set();
+    all.forEach(([i, c]) => { if (!hid.has(i + ',' + c)) given.add(i + ',' + c); });
+    let sel = null, showBad = live();
+    const els = sol.map((row, i) => h('div', { class: 'pyrow' }, row.map((_, c) => h('div', { class: 'pyc', onclick: () => { if (!given.has(i + ',' + c)) { sel = [i, c]; render(); } } })))), flat = [];
+    const first = all.find(([i, c]) => !given.has(i + ',' + c)); sel = first || null;
+    function render() {
+      sol.forEach((row, i) => row.forEach((v, c) => {
+        const e = els[i].children[c], k = i + ',' + c, g = given.has(k);
+        e.className = 'pyc' + (g ? ' given' : '') + (sel && sel[0] === i && sel[1] === c ? ' sel' : '') + (showBad && !g && val[i][c] !== '' && val[i][c] !== String(v) ? ' bad' : '');
+        e.textContent = val[i][c];
+      }));
+    }
+    function check() { if (sol.every((row, i) => row.every((v, c) => val[i][c] === String(v)))) ctx.win({ note: 'The top block is ' + sol[0][0] + '.' }); }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Each block is the sum of the two blocks beneath it.' }), h('div', { class: 'pyramid' }, els)),
+      keys: DIGIT_KEYS, noPad: true,
+      onKey(k) {
+        showBad = live(); if (!sel) return;
+        const [i, c] = sel;
+        if (k === 'BACK') val[i][c] = val[i][c].slice(0, -1);
+        else if (/^[0-9]$/.test(k) && val[i][c].length < 3) val[i][c] += k;
+        render(); check();
+      },
+      hint() {
+        let t = sel && !given.has(sel[0] + ',' + sel[1]) && val[sel[0]][sel[1]] !== String(sol[sel[0]][sel[1]]) ? sel : all.find(([i, c]) => val[i][c] !== String(sol[i][c]));
+        if (!t) return false; val[t[0]][t[1]] = String(sol[t[0]][t[1]]); given.add(t[0] + ',' + t[1]); render(); check(); return true;
+      },
+      check() { showBad = true; render(); },
+      solve() { all.forEach(([i, c]) => val[i][c] = String(sol[i][c])); render(); check(); },
+    };
+  },
+});
+
+/* ---- Magic Square ---- */
+const MG3 = [[2, 7, 6], [9, 5, 1], [4, 3, 8]], MG4 = [[16, 3, 2, 13], [5, 10, 11, 8], [9, 6, 7, 12], [4, 15, 14, 1]];
+function mgSym(M, k) {
+  let A = M.map(r => r.slice()), n = A.length;
+  for (let q = 0; q < (k & 3); q++) A = ex$(n).map(i => ex$(n).map(j => A[n - 1 - j][i]));
+  if (k & 4) A = A.map(r => r.slice().reverse());
+  return A;
+}
+MODULES.push({
+  id: 'magic', name: 'Magic Square', badge: '▦',
+  desc: 'Make every row, column and diagonal add up the same',
+  how: 'Fill the empty squares with numbers so that every row, every column and both long diagonals add up to the same total. The totals of each line are shown beside the grid as you fill it in. Tap a square and type a number. Easy and Medium tell you the magic total. Harder levels do not, so you have to work it out.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = diff >= 3 ? 4 : 3, base = n === 3 ? MG3 : MG4;
+    const a = diff === 0 ? 1 : pick([1, 2, 3], r), b = Math.floor(r() * [1, 6, 12, 10, 20][diff]) * (diff === 0 ? 0 : 1);
+    const sol = mgSym(base, Math.floor(r() * 8)).map(row => row.map(v => a * v + b));
+    const S = a * (n * (n * n + 1) / 2) + n * b;
+    const given = new Set(shuffle(ex$(n * n), r).slice(0, [5, 4, 3, 9, 7][diff]));
+    const val = ex$(n * n).map(i => given.has(i) ? String(sol[(i / n) | 0][i % n]) : '');
+    let sel = ex$(n * n).find(i => !given.has(i)), showBad = live();
+    const cells = ex$(n * n).map(i => h('div', { class: 'mgc', onclick: () => { if (!given.has(i)) { sel = i; render(); } } }));
+    const rs = ex$(n).map(() => h('div', { class: 'mgs' })), cs = ex$(n).map(() => h('div', { class: 'mgs' })), dg = [h('div', { class: 'mgs' }), h('div', { class: 'mgs' })];
+    const grid = h('div', { class: 'mggrid', style: 'grid-template-columns:repeat(' + (n + 1) + ',1fr)' });
+    ex$(n).forEach(i => { ex$(n).forEach(j => grid.append(cells[i * n + j])); grid.append(rs[i]); });
+    cs.forEach(e => grid.append(e)); grid.append(dg[0]);
+    const lines = () => [...ex$(n).map(i => ex$(n).map(j => i * n + j)), ...ex$(n).map(j => ex$(n).map(i => i * n + j)), ex$(n).map(i => i * n + i), ex$(n).map(i => i * n + n - 1 - i)];
+    const sumOf = L => L.every(i => val[i] !== '') ? L.reduce((s, i) => s + (+val[i]), 0) : null;
+    function render() {
+      cells.forEach((e, i) => { e.className = 'mgc' + (given.has(i) ? ' given' : '') + (i === sel ? ' sel' : ''); e.textContent = val[i]; });
+      const L = lines(), st = L.map(sumOf);
+      const upd = (el, v) => { el.textContent = v == null ? '' : v; el.className = 'mgs' + (v != null && showBad ? (v === S ? ' ok' : ' bad') : ''); };
+      ex$(n).forEach(i => { upd(rs[i], st[i]); upd(cs[i], st[n + i]); });
+      upd(dg[0], st[2 * n]); dg[1].textContent = ''; dg[1].className = 'mgs'; if (st[2 * n + 1] != null) { dg[1].textContent = st[2 * n + 1]; }
+    }
+    function check() {
+      const st = lines().map(sumOf);
+      if (st.every(v => v != null) && st.every(v => v === st[0])) ctx.win({ note: 'The magic total is ' + st[0] + '.' });
+    }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: diff <= 1 ? 'Every row, column and diagonal adds up to ' + S + '.' : 'Every row, column and diagonal adds up to the same total.' }), grid, h('div', { class: 'mgnote', text: 'The numbers beside and below the grid are your current line totals.' })),
+      keys: DIGIT_KEYS, noPad: true,
+      onKey(k) {
+        showBad = live(); if (sel == null) return;
+        if (k === 'BACK') val[sel] = val[sel].slice(0, -1); else if (/^[0-9]$/.test(k) && val[sel].length < 3) val[sel] += k;
+        render(); check();
+      },
+      hint() {
+        let t = sel != null && !given.has(sel) && val[sel] !== String(sol[(sel / n) | 0][sel % n]) ? sel : ex$(n * n).find(i => val[i] !== String(sol[(i / n) | 0][i % n]));
+        if (t == null) return false; val[t] = String(sol[(t / n) | 0][t % n]); given.add(t); render(); check(); return true;
+      },
+      check() { showBad = true; render(); },
+      solve() { ex$(n * n).forEach(i => val[i] = String(sol[(i / n) | 0][i % n])); render(); check(); },
+    };
+  },
+});
+
+/* ---- Missing Signs ---- */
+function sgEval(nums, ops) {
+  let t = [[nums[0], 1]], o = [];
+  const norm = ([p, q]) => { const g = (a, b) => b ? g(b, a % b) : Math.abs(a); const d = g(p, q) || 1; return [p / d, q / d]; };
+  let cur = [nums[0], 1]; const terms = [], sg = [];
+  for (let i = 0; i < ops.length; i++) {
+    const v = [nums[i + 1], 1];
+    if (ops[i] === '×') cur = norm([cur[0] * v[0], cur[1]]);
+    else if (ops[i] === '÷') { if (v[0] === 0) return null; cur = norm([cur[0], cur[1] * v[0]]); }
+    else { terms.push(cur); sg.push(ops[i]); cur = v; }
+  }
+  terms.push(cur);
+  let acc = terms[0];
+  for (let i = 0; i < sg.length; i++) { const t = terms[i + 1]; acc = norm(sg[i] === '+' ? [acc[0] * t[1] + t[0] * acc[1], acc[1] * t[1]] : [acc[0] * t[1] - t[0] * acc[1], acc[1] * t[1]]); }
+  return acc[1] === 1 ? acc[0] : null;
+}
+MODULES.push({
+  id: 'signs', name: 'Missing Signs', badge: '+−×÷',
+  desc: 'Choose the signs that make each sum true',
+  how: 'Each line is a sum with the signs missing. Tap a gap to cycle through the signs and make the line equal the number at the end. Multiplication and division are done before addition and subtraction. Right lines turn green when you check. Easy only uses plus and minus. Harder levels add times and divide, and have more numbers in each line.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const E = [4, 5, 6, 7, 8][diff], k = [3, 3, 4, 4, 5][diff];
+    const OPS = [['+', '−'], ['+', '−', '×'], ['+', '−', '×', '÷'], ['+', '−', '×', '÷'], ['+', '−', '×', '÷']][diff];
+    const hi = [9, 9, 12, 12, 15][diff], lo = diff >= 2 ? 2 : 1;
+    const eqs = [];
+    for (let g = 0; eqs.length < E && g < 2000; g++) {
+      const nums = ex$(k).map(() => lo + Math.floor(r() * (hi - lo + 1)));
+      const ops = ex$(k - 1).map(() => pick(OPS, r));
+      if (diff >= 1 && new Set(ops).size < 2) continue;
+      const v = sgEval(nums, ops);
+      if (v == null || v < 1 || v > 200) continue;
+      if (eqs.some(e => e.nums.join() === nums.join())) continue;
+      eqs.push({ nums, sol: ops, target: v });
+    }
+    const pickd = eqs.map(e => e.sol.map(() => -1)), given = new Set(); let showBad = live();
+    const slotEls = eqs.map((e, qi) => e.sol.map((_, oi) => h('span', { class: 'sgop', text: '?', onclick: () => { if (given.has(qi + ',' + oi)) return; pickd[qi][oi] = (pickd[qi][oi] + 2) % (OPS.length + 1) - 1; showBad = live() || showBad; render(); check(); } })));
+    const rows = eqs.map((e, qi) => h('div', { class: 'sgrow' }, e.nums.flatMap((n, i) => [h('span', { class: 'sgn', text: String(n) }), i < e.nums.length - 1 ? slotEls[qi][i] : h('span', { class: 'sgeq', text: '= ' + e.target })])));
+    const cur = qi => { const o = pickd[qi].map(v => v < 0 ? null : OPS[v]); return o.every(Boolean) ? sgEval(eqs[qi].nums, o) : undefined; };
+    function render() {
+      eqs.forEach((e, qi) => {
+        e.sol.forEach((_, oi) => { const el = slotEls[qi][oi], v = pickd[qi][oi]; el.textContent = v < 0 ? '?' : OPS[v]; el.className = 'sgop' + (v < 0 ? ' empty' : '') + (given.has(qi + ',' + oi) ? ' given' : ''); });
+        const c = cur(qi); rows[qi].className = 'sgrow' + (c !== undefined && showBad ? (c === e.target ? ' ok' : ' bad') : '');
+      });
+    }
+    function check() { if (eqs.every((e, qi) => cur(qi) === e.target)) ctx.win({ note: 'Every line adds up.' }); }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Tap the gaps to choose signs: ' + OPS.join(' ') + '. Times and divide come first.' }), h('div', { class: 'sgrows' }, rows)),
+      keys: null, noPad: true, onKey() {},
+      hint() {
+        for (let qi = 0; qi < eqs.length; qi++) { if (cur(qi) === eqs[qi].target) continue; for (let oi = 0; oi < eqs[qi].sol.length; oi++) { const w = OPS.indexOf(eqs[qi].sol[oi]); if (pickd[qi][oi] !== w) { pickd[qi][oi] = w; given.add(qi + ',' + oi); render(); check(); return true; } } }
+        return false;
+      },
+      check() { showBad = true; render(); },
+      solve() { eqs.forEach((e, qi) => e.sol.forEach((s, oi) => pickd[qi][oi] = OPS.indexOf(s))); render(); check(); },
+    };
+  },
+});
+
+/* ---- Light Switch (Lights Out) ---- */
+function loSolve(n, st) {
+  const N = n * n, A = [];
+  for (let i = 0; i < N; i++) { const row = Array(N + 1).fill(0), r0 = (i / n) | 0, c0 = i % n; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r0 + dr, cc = c0 + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) row[rr * n + cc] = 1; }); row[N] = st[i] ? 1 : 0; A.push(row); }
+  const piv = []; let rk = 0;
+  for (let c = 0; c < N && rk < N; c++) {
+    let p = -1; for (let i = rk; i < N; i++) if (A[i][c]) { p = i; break; }
+    if (p < 0) continue; [A[rk], A[p]] = [A[p], A[rk]];
+    for (let i = 0; i < N; i++) if (i !== rk && A[i][c]) for (let j = c; j <= N; j++) A[i][j] ^= A[rk][j];
+    piv.push(c); rk++;
+  }
+  for (let i = rk; i < N; i++) if (A[i][N]) return null;
+  const x = Array(N).fill(0); piv.forEach((c, i) => x[c] = A[i][N]); return x;
+}
+MODULES.push({
+  id: 'lights', name: 'Light Switch', badge: '◉',
+  desc: 'Switch every light off',
+  how: 'Tap a light to flip it and the lights directly above, below, left and right of it. Turn every light off to win. Plan your taps, because each one changes its neighbors. Higher levels have bigger grids and more lights on. Hint taps one light that is part of a solution.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [3, 4, 5, 5, 6][diff], N = n * n, presses = [3, 5, 8, 12, 16][diff];
+    const st = Array(N).fill(false);
+    const flip = i => { const r0 = (i / n) | 0, c0 = i % n; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r0 + dr, cc = c0 + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) st[rr * n + cc] = !st[rr * n + cc]; }); };
+    do { st.fill(false); shuffle(ex$(N), r).slice(0, presses).forEach(flip); } while (st.every(v => !v));
+    const cells = ex$(N).map(i => h('div', { class: 'lsc', onclick: () => { flip(i); render(); check(); } }));
+    const cnt = h('div', { class: 'lscount' });
+    function render() { cells.forEach((e, i) => e.className = 'lsc' + (st[i] ? ' on' : '')); cnt.textContent = 'Lights on: ' + st.filter(Boolean).length; }
+    function check() { if (st.every(v => !v)) ctx.win({ note: 'All lights are off.' }); }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Tap a light to flip it and its four neighbors. Turn them all off.' }), h('div', { class: 'lsgrid', style: 'grid-template-columns:repeat(' + n + ',1fr)' }, cells), cnt),
+      keys: null, noPad: true, onKey() {},
+      hint() { const x = loSolve(n, st); if (!x) return false; const i = x.findIndex(v => v); if (i < 0) return false; flip(i); render(); check(); return true; },
+      check() { cnt.classList.add('flash'); setTimeout(() => cnt.classList.remove('flash'), 600); },
+      solve() { const x = loSolve(n, st); if (x) x.forEach((v, i) => { if (v) flip(i); }); render(); check(); },
+    };
+  },
+});
+
+/* ---- Nonogram ---- */
+function ngClue(line) { const o = []; let c = 0; line.forEach(v => { if (v) c++; else if (c) { o.push(c); c = 0; } }); if (c) o.push(c); return o; }
+function ngLineSolve(known, clue) {
+  const n = known.length, out = Array(n).fill(null);
+  let any = false;
+  const rec = (i, ci, cur) => {
+    if (ci === clue.length) { for (let j = i; j < n; j++) if (known[j] === 1) return; const full = cur.concat(Array(n - i).fill(0)); full.forEach((v, j) => { out[j] = out[j] === null ? v : (out[j] === v ? v : -1); }); any = true; return; }
+    const len = clue[ci], rest = clue.slice(ci + 1).reduce((a, b) => a + b + 1, 0);
+    for (let s = i; s + len + (rest ? rest : 0) <= n; s++) {
+      let ok = true; for (let j = i; j < s; j++) if (known[j] === 1) { ok = false; break; }
+      if (!ok) break;
+      for (let j = s; j < s + len; j++) if (known[j] === 0) { ok = false; break; }
+      if (!ok) continue;
+      if (s + len < n && known[s + len] === 1) continue;
+      const nxt = cur.concat(Array(s - i).fill(0), Array(len).fill(1)); if (s + len < n) nxt.push(0);
+      rec(s + len + (s + len < n ? 1 : 0), ci + 1, nxt);
+    }
+  };
+  rec(0, 0, []); if (!any) return null; return out.map(v => v === -1 || v === null ? -1 : v);
+}
+function ngSolvable(g, n) {
+  const rows = g.map(ngClue), cols = ex$(n).map(c => ngClue(g.map(r => r[c])));
+  const kn = ex$(n).map(() => Array(n).fill(-1));
+  for (let ch = true; ch;) {
+    ch = false;
+    for (let i = 0; i < n; i++) {
+      const rr = ngLineSolve(kn[i], rows[i]); if (!rr) return false;
+      rr.forEach((v, j) => { if (v >= 0 && kn[i][j] < 0) { kn[i][j] = v; ch = true; } });
+      const col = kn.map(r => r[i]), cc = ngLineSolve(col, cols[i]); if (!cc) return false;
+      cc.forEach((v, j) => { if (v >= 0 && kn[j][i] < 0) { kn[j][i] = v; ch = true; } });
+    }
+  }
+  return kn.every(r => r.every(v => v >= 0));
+}
+MODULES.push({
+  id: 'nonogram', name: 'Nonogram', badge: '▨',
+  desc: 'Number clues reveal a hidden picture',
+  how: 'The numbers beside each row and above each column tell you the lengths of the runs of filled squares in that line, in order, with at least one empty square between runs. Tap a square to fill it. Tap again to mark it as empty with an X, and again to clear it. A clue turns green when its line matches. Fill the whole grid to reveal the picture.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [5, 5, 7, 8, 10][diff];
+    let g = null;
+    for (let t = 0; t < 400; t++) {
+      const cand = ex$(n).map(() => ex$(n).map(() => r() < 0.58 ? 1 : 0));
+      if (cand.some(row => !row.some(v => v)) || ex$(n).some(c => !cand.some(row => row[c]))) continue;
+      if (ngSolvable(cand, n)) { g = cand; break; }
+    }
+    if (!g) throw new Error('no nonogram');
+    const rows = g.map(ngClue), cols = ex$(n).map(c => ngClue(g.map(row => row[c])));
+    const st = ex$(n * n).map(() => 0), given = new Set(); let showBad = live();
+    const cells = ex$(n * n).map(i => h('div', { class: 'ngc', onclick: () => { if (given.has(i)) return; st[i] = (st[i] + 1) % 3; showBad = live() || showBad; render(); check(); } }));
+    const rc = rows.map(c => h('div', { class: 'ngrc', text: c.length ? c.join(' ') : '0' })), cc = cols.map(c => h('div', { class: 'ngcc' }, (c.length ? c : [0]).map(v => h('span', { text: String(v) }))));
+    const grid = h('div', { class: 'nggrid', style: 'grid-template-columns:auto repeat(' + n + ',1fr)' }, [h('div'), ...cc]);
+    ex$(n).forEach(i => { grid.append(rc[i]); ex$(n).forEach(j => grid.append(cells[i * n + j])); });
+    const rowOK = i => ngClue(ex$(n).map(j => st[i * n + j] === 1 ? 1 : 0)).join() === rows[i].join(), colOK = j => ngClue(ex$(n).map(i => st[i * n + j] === 1 ? 1 : 0)).join() === cols[j].join();
+    function render() {
+      cells.forEach((e, i) => { const v = st[i]; e.className = 'ngc' + (v === 1 ? ' f' : '') + (v === 2 ? ' x' : '') + (given.has(i) ? ' given' : '') + (showBad && v === 1 && !g[(i / n) | 0][i % n] ? ' bad' : ''); e.textContent = v === 2 ? '✕' : ''; });
+      rc.forEach((e, i) => e.className = 'ngrc' + (rowOK(i) ? ' ok' : '')); cc.forEach((e, j) => e.className = 'ngcc' + (colOK(j) ? ' ok' : ''));
+    }
+    function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: 'The picture is complete.' }); }
+    render();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Numbers give the runs of filled squares in each line.' }), grid),
+      keys: null, noPad: true, onKey() {},
+      hint() { const i = ex$(n * n).find(q => !given.has(q) && ((g[(q / n) | 0][q % n] ? 1 : 0) !== (st[q] === 1 ? 1 : 0))); if (i == null) return false; st[i] = g[(i / n) | 0][i % n] ? 1 : 2; given.add(i); render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { ex$(n * n).forEach(i => st[i] = g[(i / n) | 0][i % n] ? 1 : 2); render(); check(); },
+    };
+  },
+});
+
+/* ---- Towers ---- */
+function twVis(a) { let m = 0, c = 0; a.forEach(v => { if (v > m) { m = v; c++; } }); return c; }
+function twLatin(n, r) {
+  const g = ex$(n).map(() => Array(n).fill(0));
+  const rec = i => {
+    if (i === n * n) return true;
+    const rr = (i / n) | 0, cc = i % n;
+    for (const v of shuffle(ex$(n).map(x => x + 1), r)) {
+      if (g[rr].includes(v) || ex$(rr).some(q => g[q][cc] === v)) continue;
+      g[rr][cc] = v; if (rec(i + 1)) return true; g[rr][cc] = 0;
+    }
+    return false;
+  };
+  rec(0); return g;
+}
+function twCount(n, clues, givens, cap) {
+  const g = ex$(n).map(() => Array(n).fill(0)); let cnt = 0;
+  const rowOK = rr => { const a = g[rr]; if (clues.L[rr] && twVis(a) !== clues.L[rr]) return false; if (clues.R[rr] && twVis(a.slice().reverse()) !== clues.R[rr]) return false; return true; };
+  const colOK = cc => { const a = g.map(row => row[cc]); if (clues.T[cc] && twVis(a) !== clues.T[cc]) return false; if (clues.B[cc] && twVis(a.slice().reverse()) !== clues.B[cc]) return false; return true; };
+  const rec = i => {
+    if (cnt >= cap) return;
+    if (i === n * n) { cnt++; return; }
+    const rr = (i / n) | 0, cc = i % n;
+    const opts = givens[i] ? [givens[i]] : ex$(n).map(x => x + 1);
+    for (const v of opts) {
+      if (g[rr].includes(v) || ex$(rr).some(q => g[q][cc] === v)) continue;
+      g[rr][cc] = v;
+      if (clues.L[rr] && twVis(g[rr].slice(0, cc + 1)) > clues.L[rr]) { g[rr][cc] = 0; continue; }
+      if (clues.T[cc] && twVis(ex$(rr + 1).map(q => g[q][cc])) > clues.T[cc]) { g[rr][cc] = 0; continue; }
+      if ((cc < n - 1 || rowOK(rr)) && (rr < n - 1 || colOK(cc))) rec(i + 1);
+      g[rr][cc] = 0; if (cnt >= cap) return;
+    }
+  };
+  rec(0); return cnt;
+}
+MODULES.push({
+  id: 'towers', name: 'Towers', badge: '▥',
+  desc: 'Fill in building heights from the skyline clues',
+  how: 'Every square holds a tower, and its number is its height. Each row and column uses every height once. The numbers around the edge say how many towers you can see looking along that line from that side. A tall tower hides every shorter one behind it. Tap a square and type a number. Higher levels have bigger grids and fewer clues.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [4, 4, 5, 5, 5][diff], tc = [4 * n, 12, 4 * n, 15, 11][diff], ng = [4, 0, 3, 0, 0][diff];
+    const sol = twLatin(n, r), flat = sol.flat();
+    const all = { L: sol.map(row => twVis(row)), R: sol.map(row => twVis(row.slice().reverse())), T: ex$(n).map(c => twVis(sol.map(row => row[c]))), B: ex$(n).map(c => twVis(sol.map(row => row[c]).reverse())) };
+    const clues = { L: all.L.slice(), R: all.R.slice(), T: all.T.slice(), B: all.B.slice() };
+    const givens = Array(n * n).fill(0), given = new Set();
+    shuffle(ex$(n * n), r).slice(0, ng).forEach(i => { givens[i] = flat[i]; given.add(i); });
+    let guard = 0; while (twCount(n, clues, givens, 2) !== 1 && guard++ < 30) { const i = ex$(n * n).find(q => !givens[q]); if (i == null) break; givens[i] = flat[i]; given.add(i); }
+    let left = 4 * n;
+    for (const [s, i] of shuffle(['L', 'R', 'T', 'B'].flatMap(s => ex$(n).map(i => [s, i])), r)) {
+      if (left <= tc) break;
+      const keep = clues[s][i]; clues[s][i] = 0;
+      if (twCount(n, clues, givens, 2) === 1) left--; else clues[s][i] = keep;
+    }
+    const val = givens.map(v => v ? String(v) : ''); let sel = ex$(n * n).find(i => !given.has(i)), showBad = live();
+    const cells = ex$(n * n).map(i => h('div', { class: 'twc', onclick: () => { if (!given.has(i)) { sel = i; render(); } } }));
+    const W = n + 2, grid = h('div', { class: 'twgrid', style: 'grid-template-columns:repeat(' + W + ',1fr)' });
+    const edge = t => h('div', { class: 'twe', text: t ? String(t) : '' });
+    grid.append(edge(0)); clues.T.forEach(t => grid.append(edge(t))); grid.append(edge(0));
+    ex$(n).forEach(i => { grid.append(edge(clues.L[i])); ex$(n).forEach(j => grid.append(cells[i * n + j])); grid.append(edge(clues.R[i])); });
+    grid.append(edge(0)); clues.B.forEach(t => grid.append(edge(t))); grid.append(edge(0));
+    function render() { cells.forEach((e, i) => { e.className = 'twc' + (given.has(i) ? ' given' : '') + (i === sel ? ' sel' : '') + (showBad && val[i] && !given.has(i) && val[i] !== String(flat[i]) ? ' bad' : ''); e.textContent = val[i]; }); }
+    function check() { if (val.every((v, i) => v === String(flat[i]))) ctx.win({ note: 'The skyline is complete.' }); }
+    render();
+    const keys = { rows: [ex$(n).map(i => String(i + 1)), [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }]] };
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Edge numbers count the towers you can see. Taller towers hide shorter ones.' }), grid), keys, noPad: true,
+      onKey(k) { showBad = live(); if (sel == null || given.has(sel)) return; if (k === 'BACK') val[sel] = ''; else if (/^[1-9]$/.test(k) && +k <= n) val[sel] = k; render(); check(); },
+      hint() { const t = sel != null && !given.has(sel) && val[sel] !== String(flat[sel]) ? sel : ex$(n * n).find(i => val[i] !== String(flat[i])); if (t == null) return false; val[t] = String(flat[t]); given.add(t); render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { ex$(n * n).forEach(i => val[i] = String(flat[i])); render(); check(); },
+    };
+  },
+});
 
 /* ===== shared crossword-style layout generator ===== */
 function xwCanPlace(g, dm, N, w, r0, c0, dir) {
@@ -2783,7 +3172,7 @@ MODULES.push({
       else vis = h('div', { class: 'rb', style: 'white-space:pre' }, h('span', { text: it.text }));
       el.insertBefore(vis, el.firstChild);
     });
-    return Object.assign(wr, { keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
+    return Object.assign(wr, { node: n >= 4 ? h('div', { class: 'twocol' }, wr.node) : wr.node, keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
   },
 });
 
@@ -3719,6 +4108,12 @@ const PV = (() => {
     phonepad: () => svg(card([['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL']].map(([d,l],i)=>t(d,28+(i%2)*44,34+Math.floor(i/2)*34,18,K,800)+t(l,28+(i%2)*44,46+Math.floor(i/2)*34,8,B,700)).join(''))),
     liars: () => svg(card(t('✓', 28, 40, 24, G, 800) + t('✕', 72, 40, 24, R, 800) + t('“…”', 50, 82, 20, K, 700))),
     casefile: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${14+y*26}" width="20" height="22" rx="4" fill="#fffaf0" stroke="${[R,B,A][x]}" stroke-width="2" stroke-dasharray="3 2"/>`).join('')+t(String(y+1),14,31+y*26,12,K,800)).join(''))),
+    pyramid: () => svg(card([[0,1],[1,2],[2,3]].map(([row,cnt])=>[...Array(cnt)].map((_,c)=>`<rect x="${50-cnt*11+c*22+1}" y="${18+row*26}" width="20" height="22" rx="3" fill="#fffaf0" stroke="#6a5a3c" stroke-width="1.5"/>`).join('')).join('') + t('21', 50, 34, 11, B, 800))),
+    magic: () => svg(grid(['8.6', '.5.', '4.2'], { ink: B })),
+    signs: () => svg(card(t('6 + 3', 50, 40, 18, K, 800) + t('× 2 = 24', 50, 66, 14, B, 800) + t('?', 50, 90, 14, R, 800))),
+    lights: () => svg(card([0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${14+(i%3)*25}" y="${14+Math.floor(i/3)*25}" width="22" height="22" rx="5" fill="${[1,3,4,5,7].includes(i)?'#f6c93b':'#d9d1bd'}" stroke="#8b7a5a" stroke-width="1.5"/>`).join(''))),
+    nonogram: () => svg(card([[1,0,1],[1,1,1],[0,1,0]].map((rw,y)=>rw.map((v,x)=>`<rect x="${30+x*20}" y="${30+y*20}" width="19" height="19" fill="${v?'#2a2118':'#fffaf0'}" stroke="#8b7a5a"/>`).join('')).join('') + t('1 1', 20, 44, 9, K, 800) + t('3', 20, 64, 9, K, 800) + t('1', 20, 84, 9, K, 800))),
+    towers: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${24+y*22}" width="20" height="20" rx="3" fill="#fffaf0" stroke="#8b7a5a"/>`+t(String(((x+y)%3)+1),34+x*22,39+y*22,13,B,800)).join('')).join('') + t('2', 12, 40, 11, R, 800) + t('3', 50, 14, 11, R, 800))),
     numfill: () => svg(grid(['4821', '7.0.', '3915', '.6..'])),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
@@ -3736,7 +4131,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '103 · Nov 28';
+const APP_VERSION = '105 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3804,7 +4199,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill'],['logic','killer','boxcode','codedoku','liars','casefile']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill','pyramid','magic','signs'],['logic','killer','boxcode','codedoku','liars','casefile','lights','nonogram','towers']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3832,8 +4227,8 @@ function showHome() {
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
-    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill'] },
-    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill', 'pyramid', 'magic', 'signs'] },
+    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile', 'lights', 'nonogram', 'towers'] },
   ];
   const seen = new Set(), secs = [];
   const byName = (x, y) => x.name.localeCompare(y.name);
@@ -3948,7 +4343,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'lights', 'nonogram', 'towers'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
@@ -4102,7 +4497,7 @@ function fitSetup(paper, box, wrap, side) {
     const scr = $app().classList.contains('scribbling');
     const reserve = side ? 0 : scr ? 62 : box.querySelector('.pad.small') ? 66 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
     let ch = box.clientHeight - reserve; if (ch < 60) { if (!scr) return; ch = 80; }
-    const minSc = scr ? 0.5 : 0.45;
+    const minSc = scr ? 0.5 : 0.72;
     const maxSc = scr ? 1 : Math.max(1, Math.min(2, box.clientWidth / 300));   // big screens: grow the puzzle to use the room
     let sc = 1;
     const setW = s => { paper.style.width = (100 / s) + '%'; paper.style.setProperty('--fh', (ch / s) + 'px'); };
