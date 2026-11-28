@@ -2427,7 +2427,7 @@ function genBX(seed, diff) {
       chosen.push(pick(cands, r));
     }
     if (!ok) continue;
-    const wantW = [15, 13, 11, 9, 8][diff];
+    const wantW = [18, 15, 12, 10, 8][diff];
     while (chosen.length < wantW) { const c = pool.filter(w => !chosen.includes(w)); if (!c.length) break; chosen.push(pick(c, r)); }
     const U = [...new Set(chosen.join(''))];
     const Z = ALPHA.filter(l => !U.includes(l));
@@ -2444,13 +2444,18 @@ function genBX(seed, diff) {
 MODULES.push({
   id: 'boxcode', name: 'Box Code', badge: '1-26',
   desc: 'Place the alphabet into 26 numbered boxes',
-  how: 'Each of the 26 boxes holds a different letter of the alphabet. Each name lists the box numbers where its letters sit, in no particular order. The unused letters are already placed for you. Work out every box. When you are finished, the shaded boxes spell another name from the theme. Tip: compare two names that share all but one letter.',
+  how: 'Each of the 26 boxes holds a different letter of the alphabet. Each name lists the box numbers where its letters sit, in no particular order. On easier levels the unused letters are already placed for you. Work out every box. When you are finished, the shaded boxes spell another name from the theme. Tip: compare two names that share all but one letter.',
   create(seed, level, ctx, diff) {
     const G = genBX(seed, diff);
     const val = Array(26).fill(''); const given = new Set(G.given);
     G.given.forEach(i => val[i] = G.boxes[i]);
+    {   // harder levels place fewer of the unused letters for you
+      const zi = shuffle([...G.given], rngFrom(seed + 11)), keep = Math.round(zi.length * [1, 1, 0.66, 0.33, 0][diff]);
+      zi.slice(keep).forEach(i => { given.delete(i); val[i] = ''; });
+    }
+    const zShown = G.Z.filter((l, j) => given.has(26 - G.Z.length + j));
     const extra = [0, 0, 0]; // optional extra starter boxes
-    const startN = [3, 1, 0, 0, 0][diff];
+    const startN = [8, 5, 3, 0, 0][diff];
     shuffle([...Array(26).keys()].filter(i => i >= 5 && !given.has(i)), rngFrom(seed + 5)).slice(0, startN).forEach(i => { val[i] = G.boxes[i]; given.add(i); });
     let sel = val.findIndex((v, i) => !v), showBad = live();
     const boxEls = [], grid = h('div', { class: 'bxg' });
@@ -2481,7 +2486,7 @@ MODULES.push({
     }
     function check() { if (val.every((v, i) => v === G.boxes[i])) ctx.win({ note: 'The shaded boxes spell ' + G.H + '.' }); }
     render();
-    const unused = h('div', { class: 'bxun', text: 'Unused letters: ' + G.Z.join(', ') + ' (placed for you).' });
+    const unused = h('div', { class: 'bxun', text: zShown.length === G.Z.length ? 'Unused letters: ' + G.Z.join(', ') + ' (placed for you).' : zShown.length ? 'Some letters are unused. Placed for you: ' + zShown.join(', ') + '.' : 'Some letters are not in any name. Work them out too.' });
     const bxLeft = h('div', { class: 'bxleft' }, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), unused, h('div', { class: 'mmhead', text: 'Where the letters are' }), list);
     let lastW = -1;
     function fitText() {   // the clues grow until they fill the column from top to bottom, level with the grid
@@ -2499,7 +2504,7 @@ MODULES.push({
     [0, 120, 400, 900, 1800].forEach(t => setTimeout(fitText, t));
     return {
       node: h('div', { class: 'bxsplit' }, bxLeft, grid),
-      keys: { rows: ALPHA_KEYS.rows.map(r => r.filter(k => typeof k !== 'string' || !G.Z.includes(k))) },
+      keys: { rows: ALPHA_KEYS.rows.map(r => r.filter(k => typeof k !== 'string' || !zShown.includes(k))) },
       onKey(k) {
         showBad = live();
         if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(25, sel + 1);
@@ -3250,7 +3255,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '87 · Nov 28';
+const APP_VERSION = '88 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
