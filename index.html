@@ -2427,7 +2427,7 @@ function genBX(seed, diff) {
       chosen.push(pick(cands, r));
     }
     if (!ok) continue;
-    const wantW = [18, 15, 12, 10, 8][diff];
+    const wantW = [8, 10, 12, 15, 18][diff];
     while (chosen.length < wantW) { const c = pool.filter(w => !chosen.includes(w)); if (!c.length) break; chosen.push(pick(c, r)); }
     const U = [...new Set(chosen.join(''))];
     const Z = ALPHA.filter(l => !U.includes(l));
@@ -3255,7 +3255,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '88 · Nov 28';
+const APP_VERSION = '89 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
