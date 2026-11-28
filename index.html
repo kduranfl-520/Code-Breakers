@@ -345,6 +345,10 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 
 html.dark .kb.taok{--ta:#2f9a52}html.dark .kb.tabad{--ta:#c0392b}html.dark .kb.tdok{--td:#2f9a52}html.dark .kb.tdbad{--td:#c0392b}
 .kb.taok .ka,.kb.tabad .ka,.kb.tdok .kd,.kb.tdbad .kd{color:#fff!important}
+.cdc .nt{position:absolute;inset:1px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;font:700 11px/1 ui-monospace,Menlo,monospace;color:#4a3d22;pointer-events:none}
+.cdc .nt i{font-style:normal;display:flex;align-items:center;justify-content:center}
+.cd[style*="repeat(6"] .cdc .nt{font-size:19px}
+.xc .nt{font-size:11px;font-weight:700;color:#4a3d22}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -517,6 +521,12 @@ function WordRows(rows, ctx, opts) {
   function solve() { rows.forEach((r, i) => { g[i] = [...r.answer]; fpos[i] = g[i].length; }); after(null); }
   render();
   return { node, onKey, hint, check, solve };
+}
+
+function noteSlots(el, ns, order) {
+  el.textContent = '';
+  if (!ns.size) return;
+  order.forEach(x => el.append(h('i', { text: ns.has(x) ? x : '' })));
 }
 
 /* ===== Cryptogram ===== */
@@ -1155,7 +1165,7 @@ MODULES.push({
         e.className = 'cdc' + (c % 3 === 0 ? ' bl' : '') + (r % 3 === 0 ? ' bt' : '') + (r === 4 ? ' mid' : '') + (i === sel ? ' sel' : '') +
           (G.given[i] ? ' given' : '') + (bad.has(i) || (showBad && val[i] && val[i] !== G.sol[i]) ? ' bad' : (showBad && val[i] && !G.given[i] ? ' ok' : '')) + (sv && val[i] === sv && i !== sel ? ' same' : '');
         e.firstChild.textContent = val[i];
-        e.lastChild.textContent = val[i] ? '' : [...notes[i]].sort().join('');
+        noteSlots(e.lastChild, val[i] ? new Set() : notes[i], G.letters);
       });
       const cnt = {}; val.forEach(v => { if (v) cnt[v] = (cnt[v] || 0) + 1; });
       ctx.markKeys(new Set(G.letters.filter(l => (cnt[l] || 0) >= 9)));
@@ -1421,7 +1431,7 @@ MODULES.push({
         e.className = 'cdc' + (c % 3 === 0 ? ' bl' : '') + (r % 2 === 0 ? ' bt' : '') + (marks.has(i) ? ' mid' : '') + (i === sel ? ' sel' : '') + (G.given[i] ? ' given' : '') +
           (bad.has(i) || (showBad && val[i] && val[i] !== G.sol[i]) ? ' bad' : (showBad && val[i] && !G.given[i] ? ' ok' : '')) + (sv && val[i] === sv && i !== sel ? ' same' : '');
         e.firstChild.textContent = val[i] || '';
-        e.lastChild.textContent = val[i] ? '' : [...notes[i]].sort().join('');
+        noteSlots(e.lastChild, val[i] ? new Set() : notes[i], ['1','2','3','4','5','6']);
       });
       const cnt = {}; val.forEach(v => { if (v) cnt[v] = (cnt[v] || 0) + 1; });
       ctx.markKeys(new Set([1, 2, 3, 4, 5, 6].filter(d => (cnt[d] || 0) >= 6).map(String)));
@@ -2861,7 +2871,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '58 · Nov 28';
+const APP_VERSION = '59 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
