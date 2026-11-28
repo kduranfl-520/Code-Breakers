@@ -314,6 +314,7 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .twocol .wr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
 .twocol .wrow{min-width:0}
 .twocol .boxes{flex-wrap:nowrap}.twocol .bx{flex:1 1 0;min-width:0;width:auto;max-width:36px}
+.wclue.prose{word-break:normal;overflow-wrap:break-word}.twocol .wr{grid-auto-flow:row dense}.twocol .wrow.long{grid-column:1/-1}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -401,7 +402,7 @@ function WordRows(rows, ctx, opts) {
     const boxes = h('div', { class: 'boxes' });
     const e = h('div', { class: 'wrow' },
       r.label ? h('div', { class: 'wlabel', text: r.label }) : null,
-      r.clue ? h('div', { class: 'wclue', text: r.clue }) : null, boxes);
+      r.clue ? h('div', { class: 'wclue' + (r.prose ? ' prose' : ''), text: r.clue }) : null, boxes);
     node.append(e);
     return { e, boxes };
   });
@@ -419,7 +420,7 @@ function WordRows(rows, ctx, opts) {
     const st = status();
     rows.forEach((r, i) => {
       const { e, boxes } = els[i];
-      e.className = 'wrow' + (i === ai ? ' act' : '') + (st[i] === true ? ' ok' : '') + (showBad && st[i] === false ? ' bad' : '');
+      e.className = 'wrow' + (!r.free && r.len > 5 ? ' long' : '') + (i === ai ? ' act' : '') + (st[i] === true ? ' ok' : '') + (showBad && st[i] === false ? ' bad' : '');
       boxes.textContent = '';
       if (r.free) {
         const cp = Math.min(fpos[i], g[i].length); fpos[i] = cp;
@@ -652,7 +653,7 @@ MODULES.push({
     const rows = [{ label: 'Missing letter', len: 1, answer: set.l, optional: true, prefill: diff === 0 ? set.l : null }]
       .concat(words.map(w => ({ label: '', clue: pwScramble(w, set.l, r).split('').join(' '), len: w.length, answer: w })));
     const wr = WordRows(rows, ctx);
-    return Object.assign(wr, { keys: ALPHA_KEYS, sidePad: true });
+    return Object.assign(wr, { node: h('div', { class: 'plusfill' }, h('div', { class: 'twocol' }, wr.node), h('div', { class: 'padslot' })), keys: ALPHA_KEYS, sidePad: 'fill' });
   },
 });
 
@@ -712,7 +713,7 @@ MODULES.push({
         return out;
       },
     });
-    return Object.assign(wr, { keys: ALPHA_KEYS, sidePad: true });
+    return Object.assign(wr, { node: h('div', { class: 'plusfill' }, h('div', { class: 'twocol' }, wr.node), h('div', { class: 'padslot' })), keys: ALPHA_KEYS, sidePad: 'fill' });
   },
 });
 
@@ -1923,7 +1924,7 @@ MODULES.push({
       for (let k = 0; k < clean.length; k++) { noisy.push(clean[k]); if ((k + 1) % (gap - 1) === 0) { let x; do { x = ALPHA[Math.floor(r() * 26)]; } while (x === clean[k]); noisy.push(x); } }
       const grp = diff === 0 ? gap : 5;
       const parts = []; for (let k = 0; k < noisy.length; k += grp) parts.push(noisy.slice(k, k + grp).join(''));
-      return { label: 'Message ' + (i + 1), clue: parts.join(' '), len: m.length + 1, spaces: true, free: true, answer: m, ok: s => s.replace(/ /g, '') === clean };
+      return { label: 'Message ' + (i + 1), prose: true, clue: parts.join(' '), len: m.length + 1, spaces: true, free: true, answer: m, ok: s => s.replace(/ /g, '') === clean };
     });
     const wr = WordRows(rows, ctx);
     const rule = diff === 0 ? 'The last letter of every group of ' + gap + ' is static.' : 'Every ' + gap + 'th letter is static. Count straight through, ignoring the spaces between groups.';
@@ -2431,7 +2432,7 @@ MODULES.push({
       const acc = src ? src.acc : sngAccept(it);
       const label = src ? (src.kind === 'movie' ? 'Name the movie' : 'Name the artist or band') : 'Name the song  ·  ' + (it[1].startsWith('From ') ? it[1] : it[1] + (it[4] ? '  ·  in a movie' : ''));
       const clue = src ? '“' + it[0] + '”: ' + it[2] + info : it[2] + info;
-      return { label, clue, len: ans.length + 2, spaces: true, free: true, answer: SNG_NORM(ans), ok: x => acc.includes(SNG_NORM(x)) };
+      return { label, clue, prose: true, len: ans.length + 2, spaces: true, free: true, answer: SNG_NORM(ans), ok: x => acc.includes(SNG_NORM(x)) };
     });
     const wr = WordRows(rows, ctx);
     return Object.assign(wr, { noPad: true, keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
@@ -2818,7 +2819,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '47 · Nov 28';
+const APP_VERSION = '49 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3159,16 +3160,15 @@ function fitSetup(paper, box, wrap, side) {
     const reserve = side ? 0 : scr ? 62 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
     let ch = box.clientHeight - reserve; if (ch < 60) { if (!scr) return; ch = 80; }
     const minSc = scr ? 0.5 : 0.45;
-    const maxSc = scr || box.clientWidth < 440 ? 1 : Math.min(2, box.clientWidth / 300);   // big screens: grow the puzzle to use the room
+    const maxSc = scr ? 1 : Math.max(1, Math.min(2, box.clientWidth / 300));   // big screens: grow the puzzle to use the room
     let sc = 1;
-    paper.style.marginBottom = '0px'; paper.style.minHeight = '0px';
-    for (let i = 0; i < 8; i++) {
-      paper.style.transform = 'none'; paper.style.width = (100 / sc) + '%';
-      const hh = paper.offsetHeight;
-      const ns = Math.max(minSc, Math.min(maxSc, ch / hh));
-      if (Math.abs(ns - sc) < 0.01 || (sc < 1 && ns >= sc && hh * sc <= ch + 1)) break;
-      sc = ns;
-    }
+    paper.style.marginBottom = '0px'; paper.style.minHeight = '0px'; paper.style.transform = 'none';
+    // the largest scale at which the whole puzzle still fits the room (narrower layout width = bigger text)
+    const fits = s => { paper.style.width = (100 / s) + '%'; return paper.offsetHeight * s <= ch + 0.5; };
+    if (fits(maxSc)) sc = maxSc;
+    else if (!fits(minSc)) sc = minSc;
+    else { let lo = minSc, hi = maxSc; for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } sc = lo; }
+    paper.style.width = (100 / sc) + '%';
     { const h0 = paper.offsetHeight; if (h0 * sc > ch + 1 && sc > minSc) { sc = Math.max(minSc, ch / h0); } }
     const overW = () => { let r = paper.scrollWidth > paper.clientWidth + 1 ? paper.scrollWidth / paper.clientWidth : 1; paper.querySelectorAll('*').forEach(e => { if (e.clientWidth > 20 && e.scrollWidth > e.clientWidth + 1) r = Math.max(r, e.scrollWidth / e.clientWidth); }); return r; };
     if (sc > 1) for (let k = 0; k < 4; k++) {   // when growing the puzzle, fixed-width content (grids) must never be cut off on the right
