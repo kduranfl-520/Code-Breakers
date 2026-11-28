@@ -1,0 +1,2504 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12161d"><meta name="apple-mobile-web-app-title" content="Code Breakers"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<title>Code Breakers</title><style>:root{--bg:#12161d;--panel:#1c222c;--panel2:#252d3a;--ink:#2a2118;--paper:#f3ead7;--paper2:#e6dbc2;--brass:#d2a94f;--red:#c0453a;--green:#4f8a5b;--text:#ece6d8;--muted:#8e98a8;--hl:#f7d98a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:0 0 env(safe-area-inset-bottom)}
+
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid #2b3342}
+.top h2{margin:0;font-size:19px;flex:1;letter-spacing:.3px}
+.top.home{align-items:flex-end;justify-content:space-between;padding-top:calc(22px + env(safe-area-inset-top))}
+.brand h1{margin:0;font-size:30px;letter-spacing:1px;color:var(--brass);font-variant:small-caps}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px;font-style:italic}
+.tally{color:var(--muted);font-size:14px;border:1px solid #333c4c;border-radius:20px;padding:4px 10px}
+.back{background:none;border:none;color:var(--brass);font-size:20px;padding:6px 8px 6px 0;min-height:44px}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+main{padding:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--panel);border:1px solid #2f3848;border-radius:12px;padding:12px;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:5px;min-height:132px}
+.card:active{background:var(--panel2)}
+.badge{display:inline-block;align-self:flex-start;background:var(--paper);color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:13px;border-radius:5px;padding:3px 7px;letter-spacing:1px}
+.cname{font-size:16px;font-weight:700;color:var(--hl)}
+.cdesc{font-size:12.5px;color:var(--muted);line-height:1.3;flex:1}
+.cprog{font-size:12px;color:#7fa98a}
+.panel{background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:12px;border:1px solid #2b3342}
+.panel h3{margin:0 0 6px;font-size:14px;color:var(--brass);text-transform:uppercase;letter-spacing:1.2px}
+.panel p{margin:0;line-height:1.5;font-size:15.5px}.small{font-size:13px!important;color:var(--muted)}
+.seg{display:flex;gap:6px;margin-bottom:8px}.seg button{flex:1;min-height:44px;background:var(--panel2);color:var(--text);border:1px solid #3a4558;border-radius:8px;font-size:15px}
+.seg button.on{background:var(--brass);color:#241c0c;font-weight:700;border-color:var(--brass)}
+.stats{display:flex;justify-content:space-around;color:var(--muted);font-size:13px;margin:4px 0 14px;text-align:center}.stats b{display:block;color:var(--text);font-size:20px}
+.btn{min-height:46px;padding:0 16px;border-radius:10px;border:none;background:var(--brass);color:#241c0c;font-weight:700;font-size:16px}
+.btn.big{width:100%;min-height:54px;font-size:18px}
+.btn.alt{background:var(--panel2);color:var(--text);border:1px solid #3a4558;font-weight:600;flex:1}
+.btn:disabled{opacity:.7}.btn.right{background:var(--green);color:#fff}.btn.wrong{background:var(--red);color:#fff}
+.actions{display:flex;gap:8px;margin-top:12px}
+.paper{background:var(--paper);color:var(--ink);border-radius:12px;padding:14px 12px;box-shadow:0 2px 0 #00000055;overflow:hidden}
+.keypad{position:static;max-width:560px;width:100%;flex:none;margin:0 auto;background:#171c25;border-top:1px solid #2b3342;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:6}
+.krow{display:flex;justify-content:center;gap:5px;margin-bottom:6px}
+.key{flex:1;max-width:46px;min-height:46px;background:#2c3544;color:var(--text);border:none;border-radius:7px;font-size:18px;font-weight:600;font-family:ui-monospace,Menlo,monospace}
+.key:active{background:#3b4658}.key.wide{max-width:84px;font-size:17px}.key.wide2{max-width:120px;font-size:15px}.key.used{opacity:.4}.key.on{background:var(--brass);color:#241c0c}
+/* cryptogram */
+.cipher{display:flex;flex-wrap:wrap;gap:14px 16px;justify-content:center;padding:4px 0}
+.cw{display:flex;gap:3px;align-items:flex-end}
+.cc{width:24px;text-align:center;cursor:pointer;border-radius:4px;padding:2px 0}
+.ct{display:block;font:600 12px ui-monospace,Menlo,monospace;color:#7a6a4e}
+.cb{display:block;height:28px;line-height:28px;border-bottom:2px solid #5a4a30;font:700 21px ui-monospace,Menlo,monospace;color:var(--ink,#1f3a73)}
+.cc.sel{background:#f6d77c}.cc.given .cb{color:#222}.cc.bad .cb{color:var(--red);background:#f3c9c1}
+.cp{font:700 21px ui-monospace,Menlo,monospace;align-self:flex-end;height:30px;margin-left:-2px}
+.cipher.solved .cb{color:#2c6b3b}.attrib{text-align:center;font-style:italic;margin-top:12px;min-height:20px;color:#5a4a30}
+/* word rows */
+.wr{display:flex;flex-direction:column;gap:12px}
+.wrow{padding:6px 8px;border-radius:8px;border:2px solid transparent}.wrow.act{background:#ebdfc2}.wrow.ok{border-color:#6fa97c}.wrow.bad{border-color:var(--red)}
+.wlabel{font:700 13px ui-monospace,Menlo,monospace;color:#6a5a3c;margin-bottom:2px;word-break:break-all;letter-spacing:1px;text-transform:uppercase}
+.wclue{font:700 20px ui-monospace,Menlo,monospace;letter-spacing:2px;margin-bottom:6px;word-break:break-all}
+.boxes{display:flex;gap:4px;flex-wrap:wrap}.bx{width:32px;height:38px;border:2px solid #6a5a3c;border-radius:5px;background:#fffaf0;font:700 20px/34px ui-monospace,Menlo,monospace;text-align:center;color:var(--ink,#1f3a73)}
+.bx.cur{border-color:#c28a1b;box-shadow:0 0 0 2px #f6d77c}.bx.given{background:#e7ddc3;color:#222}
+.free{min-height:38px;min-width:140px;border:2px solid #6a5a3c;border-radius:5px;background:#fffaf0;font:700 20px/34px ui-monospace,Menlo,monospace;padding:0 8px;letter-spacing:2px;color:var(--ink,#1f3a73)}
+.caret{display:inline-block;width:2px;height:22px;background:#c28a1b;vertical-align:middle;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.strip{font:600 13px ui-monospace,Menlo,monospace;letter-spacing:1px;text-align:center;margin-top:4px;word-break:break-all}.striplab{font-size:12px;color:#6a5a3c;margin-top:14px;text-align:center;text-transform:uppercase;letter-spacing:1px}
+/* logic */
+.clues{margin:0 0 12px;padding-left:22px;line-height:1.45;font-size:15.5px}.clues li{margin-bottom:4px}
+.scrollx{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.lg{border-collapse:collapse;font-size:11px;margin:0 auto}
+table.lg th,table.lg td{padding:0}
+table.lg .grp{font-size:11px;text-align:center;border-bottom:2px solid #5a4a30;color:#5a4a30;text-transform:uppercase;letter-spacing:.5px;padding-bottom:2px}
+table.lg th.rot{height:62px;width:25px;vertical-align:bottom;font-weight:600}.rot span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;margin:0 auto 3px;font-size:11px}
+table.lg .rl{text-align:right;padding-right:5px;white-space:nowrap;font-weight:600;font-size:11px}
+table.lg .rgrp{width:16px}.rgrp span{display:block;writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#5a4a30;margin:auto}
+table.lg td.c{width:25px;height:25px;border:1px solid #8b7a5a;text-align:center;font:700 14px/23px ui-monospace,Menlo,monospace;cursor:pointer;background:#fffaf0}
+table.lg td.c.gl,table.lg th.gl{border-left:2px solid #4a3a20}
+table.lg tr.gt td.c{border-top:2px solid #4a3a20}
+td.c.x,td.c.ax{color:#9a8f78}td.c.d{color:var(--ink,#1f3a73);background:#dfe9ff}td.c.bad{background:#f3c9c1!important}td.c.ax{background:#f1ead9}
+td.void,th.void{border:none;background:none}
+/* word search */
+.theme{text-align:center;font-style:italic;margin-bottom:8px;color:#5a4a30}
+.ws{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:0;touch-action:none;user-select:none;-webkit-user-select:none;max-width:420px;margin:0 auto;border:2px solid #5a4a30;background:#fffaf0}
+.wc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font:700 clamp(12px,4.3vw,19px) ui-monospace,Menlo,monospace;color:#222}
+.wc.sel{background:#f6d77c}.wc.pulse{animation:pu .5s infinite alternate}@keyframes pu{to{background:#ff9d57}}
+.wc.f0{background:#cfe3ff}.wc.f1{background:#d6f0cf}.wc.f2{background:#ffd9d2}.wc.f3{background:#eed9ff}.wc.f4{background:#ffeab6}.wc.f5{background:#c9f0ec}
+.wlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}.chip{padding:3px 8px;border:1px solid #8b7a5a;border-radius:14px;font:600 13px ui-monospace,Menlo,monospace}.chip.done{text-decoration:line-through;opacity:.45}
+/* code-doku */
+.cd{display:grid;grid-template-columns:repeat(9,1fr);max-width:400px;margin:0 auto;border:3px solid #3b2f1a;background:#fffaf0}
+.cdc{aspect-ratio:1;border:1px solid #b9ab8a;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cdc.bl{border-left:2px solid #3b2f1a}.cdc.bt{border-top:2px solid #3b2f1a}
+.cdc .v{font:700 clamp(15px,5vw,22px) ui-monospace,Menlo,monospace;color:var(--ink,#1f3a73)}.cdc.given .v{color:#222}
+.cdc.mid{background:#e6dcc4}.cdc.same{background:#f3e6b5}.cdc.sel{background:#f6d77c}.cdc.bad .v{color:var(--red)}.cdc.bad{background:#f3c9c1}
+.cdc .nt{position:absolute;inset:1px;font:600 8px/1 ui-monospace,Menlo,monospace;color:#6b5d3e;word-break:break-all;text-align:center;letter-spacing:.5px;overflow:hidden}
+.hidden{text-align:center;font-weight:700;margin-top:10px;letter-spacing:2px;min-height:20px;color:#2c6b3b}
+/* mastermind / crypto-logic */
+.mmhead{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#6a5a3c;margin:14px 0 6px;font-weight:700}
+.mmr{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border-bottom:1px dashed #b9ab8a}
+.mmd{display:flex;gap:10px;font:700 26px ui-monospace,Menlo,monospace;letter-spacing:2px}.mmd span{width:26px;text-align:center}
+.mmf{font-size:24px;letter-spacing:4px}.mmf .none{font-size:13px;letter-spacing:0;color:#8b7a5a;font-style:italic}.mmf .wh{color:#555}
+.mmslots{display:flex;gap:8px;justify-content:center;margin:8px 0}.slot{width:50px;height:58px;border:3px solid #6a5a3c;border-radius:8px;background:#fffaf0;font:700 30px/52px ui-monospace,Menlo,monospace;text-align:center;color:var(--ink,#1f3a73)}
+.slot.cur{border-color:#c28a1b;box-shadow:0 0 0 3px #f6d77c}.slot.bad{background:#f3c9c1;border-color:var(--red)}
+.mmmsg{text-align:center;color:var(--red);min-height:20px;margin:6px 0;font-style:italic}
+.eqs{list-style:none;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px 14px}.eqs li{font:700 20px ui-monospace,Menlo,monospace;background:#fffaf0;border:1px solid #b9ab8a;border-radius:6px;padding:4px 10px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}.vchip{font:600 17px ui-monospace,Menlo,monospace;border:2px solid #8b7a5a;border-radius:8px;padding:6px 10px;background:#fffaf0;cursor:pointer}.vchip.sel{border-color:#c28a1b;box-shadow:0 0 0 2px #f6d77c}.vchip .vv{color:var(--ink,#1f3a73);font-weight:700}.vchip.bad{background:#f3c9c1}
+.clword{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}.cc2{width:34px;text-align:center}.cc2 .cb{font-size:24px}.clword.solved .cb{color:#2c6b3b}
+table.lnt{border-collapse:collapse;margin:6px auto}.lnt th{font:700 16px ui-monospace,Menlo,monospace;width:40px;height:34px}.lnt td.c{width:44px;height:44px;border:1.5px solid #6a5a3c;text-align:center;font:700 22px ui-monospace,Menlo,monospace;background:#fffaf0;cursor:pointer}
+.lnt td.d{color:var(--ink,#1f3a73);background:#dfe9ff}.lnt td.x,.lnt td.ax{color:#9a8f78}.lnt td.bad{background:#f3c9c1}
+/* observation */
+.scenebox{border-radius:8px;overflow:hidden;border:2px solid #3b2f1a}.scene{display:block;width:100%;height:auto}
+.obar{height:8px;background:#d7c9a6;border-radius:4px;margin:10px 0;overflow:hidden}.obar i{display:block;height:100%;width:100%;background:var(--brass)}
+.obs .btn{width:100%}.obq{font-size:18px;line-height:1.4;margin-bottom:12px;font-weight:700}.obopts{display:flex;flex-direction:column;gap:8px}
+.obopts .btn.alt{background:#fffaf0;color:var(--ink);border:2px solid #8b7a5a}.obopts .btn.alt.right{background:var(--green);color:#fff}.obopts .btn.alt.wrong{background:var(--red);color:#fff}
+.obres{font-size:20px;text-align:center;margin:10px 0;font-weight:700}
+.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal{background:var(--panel);border:2px solid var(--brass);border-radius:16px;padding:20px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.modal h2{margin:0;color:var(--brass);font-variant:small-caps;font-size:28px}.modal p{margin:0}
+.ckkey{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ckk{font:700 18px ui-monospace,Menlo,monospace;background:#fffaf0;border:1px solid #b9ab8a;border-radius:6px;padding:3px 9px}.ckk b{color:var(--ink,#1f3a73)}
+/* crossword family */
+.xw{display:grid;margin:0 auto;border:2px solid #3b2f1a;background:#3b2f1a;gap:1px}
+.xc{aspect-ratio:1;background:#fffaf0;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.xc.blk{background:#2a2118;cursor:default}
+.xl{font:700 clamp(15px,5.2vw,24px) ui-monospace,Menlo,monospace;color:var(--ink,#1f3a73)}.xc.given .xl{color:#222}
+.xn{position:absolute;top:1px;left:2px;font:600 9px ui-monospace,Menlo,monospace;color:#7a6a4e}
+.xc.sel{background:#f6d77c}.xc.same{background:#f3e6b5}.xc.bad{background:#f3c9c1}.xc.bad .xl{color:var(--red)}
+.xtray{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.xt{font:700 15px ui-monospace,Menlo,monospace;background:#fffaf0;border:1px solid #b9ab8a;border-radius:5px;padding:2px 6px;min-width:34px;text-align:center;color:var(--ink,#1f3a73)}.xt i{font-style:normal;font-size:10px;color:#7a6a4e;display:block}.xt.cur{border-color:#c28a1b;box-shadow:0 0 0 2px #f6d77c}
+.wcbank{display:grid;gap:1px;max-width:440px;margin:0 auto 8px}.wcc{display:flex;flex-direction:column;align-items:center;gap:1px}.wcc span{font:700 12px ui-monospace,Menlo,monospace;color:var(--ink,#1f3a73)}.wcc .dim{opacity:.25}
+.kb{background:linear-gradient(to top right,#2a2118 49%,#8b7a5a 49%,#8b7a5a 51%,#2a2118 51%)!important}.ka,.kd{position:absolute;font:700 12px ui-monospace,Menlo,monospace;color:#f3ead7}.ka{top:2px;right:4px}.kd{bottom:2px;left:4px}
+.rb{font:700 clamp(18px,6vw,26px) Georgia,serif;text-align:center;padding:10px 6px;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;margin-bottom:6px;letter-spacing:2px;color:#2a2118;word-break:break-word}
+.rb.stack div{line-height:1.1}.rb.lines span{display:block;border-top:3px solid #2a2118;border-bottom:3px solid #2a2118;padding:6px 0}
+.bxg{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;max-width:340px;margin:8px auto}
+.bxp{display:flex;align-items:center;gap:6px}.bxn{width:24px;text-align:right;font:700 17px ui-monospace,Menlo,monospace;color:#5a4a30}
+.bxc{flex:1;height:36px;border:2px solid #4a3a20;background:#fffaf0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bxl{font:700 22px ui-monospace,Menlo,monospace;color:var(--ink,#1f3a73)}.bxc.given .bxl{color:#222}.bxc.shade{background:#d6d0c2}.bxc.sel{background:#f6d77c;box-shadow:0 0 0 2px #c28a1b}.bxc.bad{background:#f3c9c1}
+.bxlist{display:flex;flex-direction:column;gap:5px;font:15px/1.35 ui-monospace,Menlo,monospace}.bxw.done{opacity:.45}.bxw b{letter-spacing:.5px}.bxun{text-align:center;font-size:14px;color:#5a4a30;margin:4px 0}
+
+.rulesbtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--brass);background:none;color:var(--brass);font:700 18px Georgia,serif}
+.modal.rules{text-align:left}.modal.rules h2{text-align:center;font-size:24px}.rtext{line-height:1.5;font-size:16px}
+
+#app.play{height:100vh;height:var(--appH,100dvh);display:flex;flex-direction:column;overflow:hidden}
+#app.play .top{position:static;flex:none;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:6px}
+#app.play main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 6px}
+.fitbox{flex:1;min-height:0;position:relative;overflow:hidden}
+.fitbox .paper{box-sizing:border-box}
+#app.play .actions{flex:none;margin-top:8px}
+#app.play .btn{min-height:42px}
+#app.play .key{min-height:44px}
+
+.wr{gap:6px}.wrow{padding:3px 6px}.wlabel{margin-bottom:0}.wclue{margin-bottom:3px}
+
+.bxg{grid-template-columns:repeat(2,auto)!important;gap:3px 8px!important;max-width:none!important;margin:0!important;flex:none}
+.bxn{width:20px!important;font-size:13px!important}.bxc{height:34px!important;flex:none;width:44px}.bxl{font-size:20px!important}
+.bxlist{display:flex!important;flex-direction:column;gap:4px!important;font-size:13px!important}
+
+.fitbox{display:flex!important;flex-direction:column;gap:6px}
+.pwrap{flex:none;overflow:hidden;position:relative}
+.pad{flex:1;min-height:48px;width:100%;resize:none;border:1px dashed #8b7a5a;border-radius:10px;background:#f3ead7 repeating-linear-gradient(transparent 0 23px,#d9cdb0 23px 24px);color:#2a2118;font:16px/24px Georgia,serif;padding:2px 10px;box-sizing:border-box}
+.pad::placeholder{color:#9a8c6f;font-style:italic}.pad:focus{outline:2px solid var(--brass)}
+
+.sidewrap{display:flex;gap:10px;align-items:stretch}.sidemain{flex:none}
+.pad.side{flex:1;min-width:70px;min-height:0;height:auto;resize:none;line-height:24px}
+.sidemain{max-width:58%;min-width:0}.sidemain .strip{word-spacing:0;letter-spacing:3px;line-height:1.5}
+.pad.side{min-width:100px}
+.sidemain{max-width:none!important}.sidemain .strip{width:0;min-width:100%}
+
+.ksec{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid #2a2118;font:italic 14px Georgia,serif;margin:6px 0 4px;padding-bottom:2px}.kcount{font:700 11px ui-monospace,Menlo,monospace;color:#6d6656;letter-spacing:1px}
+.kclues{list-style:none;margin:0;padding:0}.kclue{display:flex;gap:8px;padding:4px 2px;border-bottom:1px solid #eadfc4;font-size:13.5px;line-height:1.25;cursor:pointer}.kclue .kn{font:700 12px ui-monospace,Menlo,monospace;color:#8c2f2a;min-width:18px}.kclue.done{color:#a79e86;text-decoration:line-through;text-decoration-color:#8c2f2a}
+.knames{display:grid;grid-template-columns:repeat(4,1fr)}.knm{font:13px Georgia,serif;text-align:left;background:none;border:0;border-bottom:1px solid #eadfc4;padding:5px 2px;color:#1d2236;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.knm.out{color:#a79e86;text-decoration:line-through;text-decoration-color:#8c2f2a;text-decoration-thickness:2px}.knm.killer{background:#f6d9d3;color:#8c2f2a;font-weight:700;text-decoration:none}
+.kmsg{font-size:13px;text-align:center;min-height:18px;margin-top:6px;color:#2a2118}
+
+.pwrap.scrolls{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pad.fixed{flex:none;height:54px;min-height:54px}
+
+#app.scribbling .keypad,#app.scribbling .actions{display:none!important}
+#app.scribbling .pad{min-height:72px}
+#app.scribbling .top{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
+.actions .btn{white-space:nowrap;font-size:14px;padding:0 6px}
+
+.pwrap{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#app.scribbling .pad{min-height:56px}
+
+html.playing,html.playing body{overflow:hidden;height:100%}
+html.playing body{position:fixed;left:0;right:0;top:0}
+#app.scribbling .fitbox .pad:not(.side){order:-1;flex:none;height:76px;min-height:76px}
+#app.scribbling .top .timer{display:none}
+
+.themebtn{width:34px;height:34px;border-radius:50%;border:2px solid var(--brass);background:none;color:var(--brass);font:700 17px Georgia,serif;flex:none}
+.toprt{display:flex;align-items:center;gap:8px}
+html.dark .paper,html.dark .pad:not(.side){filter:invert(1) hue-rotate(180deg)}
+html.dark .paper svg{filter:invert(1) hue-rotate(180deg)}
+html.dark .paper{box-shadow:none}
+html.dark .xc.blk{background:#a0a0a0}
+html.dark .kb{background:linear-gradient(to top right,#a0a0a0 49%,#444 49%,#444 51%,#a0a0a0 51%)!important}
+html.dark .bxc.shade,html.dark .cdc.mid{background:#b0a890}
+
+.cat{margin-bottom:18px}.cathead{display:flex;flex-direction:column;margin:2px 2px 8px;border-bottom:1px solid #2f3848;padding-bottom:5px}
+.cathead h3{margin:0;font-size:19px;color:var(--brass);font-variant:small-caps;letter-spacing:.5px}.cathead span{font-size:13px;color:var(--muted);font-style:italic}
+
+.themehead{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim,#9aa7bd);margin:4px 2px 6px}.themes{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:4px}.tchip{flex:none;min-height:38px;padding:0 14px;background:var(--panel2);color:var(--text);border:1px solid #3a4558;border-radius:19px;font-size:14px}.tchip.on{background:var(--brass);color:#241c0c;font-weight:700;border-color:var(--brass)}
+
+.hlrow{display:flex;align-items:center;gap:6px;justify-content:center;margin:2px 0 6px;font-size:12px}.hlsw{width:28px;height:28px;border-radius:50%;border:2px solid #8b7a5a;padding:0;font-size:14px;line-height:1;background:#fffaf0}.hlsw.on{border-color:#222;box-shadow:0 0 0 2px #f6d77c}
+html.dark .wc.f0,html.dark .wc.f1,html.dark .wc.f2,html.dark .wc.f3,html.dark .wc.f4,html.dark .wc.f5,html.dark .wc.fc,html.dark .wc.sel{filter:invert(1) hue-rotate(180deg)}
+html.dark .wc.f0{background:#2f7bff}html.dark .wc.f1{background:#35d84a}html.dark .wc.f2{background:#ff5a5a}html.dark .wc.f3{background:#b56bff}html.dark .wc.f4{background:#ffc400}html.dark .wc.f5{background:#17d6c4}html.dark .wc.sel{background:#ffd84a}
+html.dark .hlsw.on{border-color:#222}
+html.dark .hlsw{filter:invert(1) hue-rotate(180deg)}html.dark .hlrow span{color:#222}
+
+.inkrow{display:flex;align-items:center;gap:8px;margin:0 2px 10px}.inkrow span{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim,#9aa7bd);margin-right:2px}.inksw{width:32px;height:32px;border-radius:50%;border:2px solid #3a4558;padding:0}.inksw.on{border-color:#fff;box-shadow:0 0 0 2px var(--brass)}
+
+.sidemain{flex:0 1 auto!important;min-width:0}
+.cardwrap{position:relative;display:flex}.cardwrap .card{flex:1;min-width:0}
+.favbtn{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;background:transparent;border:0;color:#7d8aa0;font-size:20px;line-height:1;padding:0}.favbtn.on{color:#ffcb3d}
+
+.xc.ok{background:#cfe9c9}.xc.ok .xl{color:#1b6b2f}.xc.bad{background:#f3c9c1}.xc.bad .xl{color:var(--red)}.xt.ok{background:#cfe9c9}.xt.bad{background:#f3c9c1;color:var(--red)}
+
+.clist{display:flex;flex-direction:column;gap:8px}.crow{display:flex;align-items:stretch;gap:6px}.cmain{flex:1;display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel2);color:var(--text);border:1px solid #3a4558;border-radius:10px;padding:10px 12px;min-height:54px}
+.cmain:disabled{opacity:1}.crow.pending .cmain{border-color:var(--brass)}.cstat{font-size:20px;width:22px;text-align:center}.crow.done .cstat{color:#6fd28a}.crow.pending .cstat{color:var(--brass)}
+.cinfo{display:flex;flex-direction:column;flex:1;min-width:0}.cinfo small{color:#9aa7bd;font-size:12px;margin-top:2px}.cgo{font-size:22px;color:var(--brass)}
+.cdel{width:40px;background:transparent;border:1px solid #3a4558;color:#9aa7bd;border-radius:10px;font-size:20px}
+.btn.big + .panel{margin-top:14px}
+
+.cdc.ok{background:#cfe9c9}.cdc.ok .v{color:#1b6b2f}.bxc.ok{background:#cfe9c9}.vchip.ok{background:#cfe9c9}.cc.ok .cb{color:#1b6b2f}.cc.ok{background:#e1f2dc}
+.wrow .bx.ok{background:#cfe9c9}.wrow .bx.bad{background:#f3c9c1;color:var(--red)}
+.free.ok{background:#e1f2dc}.free.bad{background:#f3c9c1;color:var(--red)}
+td.c.ok{background:#d6efd2!important}
+.knm.out.ok{text-decoration-color:#2c8a45;color:#5f9a70}.knm.out.bad{background:#f3c9c1;color:#8c2f2a;text-decoration-color:#8c2f2a}
+.slot.ok{background:#cfe9c9}.slot.bad{background:#f3c9c1;color:var(--red)}
+.livebtn{min-width:38px;height:38px;border-radius:19px;border:1.5px solid #5a4a30;background:transparent;color:#9aa7bd;font-size:13px;font-weight:700;padding:0 8px}.livebtn.on{background:var(--brass);color:#241c0c;border-color:var(--brass)}.dimnote{color:#9aa7bd;font-size:12px}
+.livebtn{width:auto;min-width:40px;height:34px;border:2px solid var(--brass)!important;color:var(--brass);flex:none;border-radius:17px}.livebtn.on{background:var(--brass);color:#241c0c}
+.ckword{display:flex;gap:6px;justify-content:center;margin-top:8px;min-height:0}.slot.sm{width:34px;height:42px;font-size:22px;line-height:36px;border-width:2px}.ckkey.pick .ckk{cursor:pointer;background:#f6e7b9;border-radius:6px}
+.clues li,.eqs li{cursor:pointer}.clues li.done,.eqs li.done{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#8c2f2a;opacity:.5}
+
+#app.scribbling .fitbox .pad:not(.side){height:56px;min-height:56px}
+
+.bxsplit{display:flex;gap:10px;align-items:flex-start}.bxleft{flex:1;min-width:0}.bxleft .theme,.bxleft .bxun,.bxleft .mmhead{text-align:left}.bxleft .bxun{font-size:12.5px}
+.xc .nt{position:absolute;inset:2px;font:600 9px/1.05 ui-monospace,Menlo,monospace;color:#6b5d3e;word-break:break-all;text-align:center;letter-spacing:1px;overflow:hidden;pointer-events:none}
+
+html.playing,html.playing body{overscroll-behavior:none;touch-action:manipulation}
+.pwrap,.pad{overscroll-behavior:contain}
+.timer{font-variant-numeric:tabular-nums;min-width:46px;text-align:right;display:inline-block}
+</style></head>
+<body><div id="app"></div><script>
+function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
+'use strict';
+const MODULES = [];
+const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+function rngFrom(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, r) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const hashStr = s => { let h = 7; for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h; };
+
+/* can strings a and b be interleaved (each in order) to make s? */
+function canMerge(s, a, b) {
+  if (a.length + b.length !== s.length) return false;
+  let dp = new Array(b.length + 1).fill(false);
+  dp[0] = true;
+  for (let i = 0; i <= a.length; i++) {
+    for (let j = 0; j <= b.length; j++) {
+      if (i === 0 && j === 0) continue;
+      const k = i + j - 1;
+      let ok = false;
+      if (i > 0 && dp[j] && a[i - 1] === s[k]) ok = true;
+      if (j > 0 && dp[j - 1] && b[j - 1] === s[k]) ok = true;
+      dp[j] = ok;
+    }
+  }
+  return dp[b.length];
+}
+
+/* ---------- DOM helper ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'style') e.style.cssText = v;
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return e;
+}
+
+/* ---------- keypads ---------- */
+const ALPHA_KEYS = { rows: [
+  'QWERTYUIOP'.split(''), 'ASDFGHJKL'.split(''),
+  'ZXCVBNM'.split('').concat([{ label: '⌫', key: 'BACK', cls: 'wide' }])] };
+const DIGIT_KEYS = { rows: [['1','2','3','4','5'], ['6','7','8','9','0'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }]] };
+
+/* ---------- reusable rows of typed words ---------- */
+function WordRows(rows, ctx, opts) {
+  opts = opts || {};
+  const g = rows.map(r => r.free ? [] : new Array(r.len).fill(''));
+  const given = rows.map(() => new Set());
+  rows.forEach((r, i) => { if (r.prefill) { [...r.prefill].forEach((c, j) => { if (c !== ' ') { g[i][j] = c; given[i].add(j); } }); } });
+  let ai = rows.findIndex(r => !r.prefill || r.prefill.includes(' ')), pos = 0, showBad = live();
+  if (ai < 0) ai = 0;
+  while (pos < rows[ai].len - 1 && given[ai].has(pos)) pos++;
+  const node = h('div', { class: 'wr' });
+  const els = rows.map((r, i) => {
+    const boxes = h('div', { class: 'boxes' });
+    const e = h('div', { class: 'wrow' },
+      r.label ? h('div', { class: 'wlabel', text: r.label }) : null,
+      r.clue ? h('div', { class: 'wclue', text: r.clue }) : null, boxes);
+    node.append(e);
+    return { e, boxes };
+  });
+  const str = i => g[i].join('');
+  function status() {
+    if (opts.validate) return opts.validate(rows.map((_, i) => str(i)));
+    return rows.map((r, i) => {
+      const s = str(i);
+      const full = r.free ? s.length > 0 : g[i].every(Boolean);
+      if (!full) return null;
+      return r.ok ? r.ok(s) : s === r.answer;
+    });
+  }
+  function render() {
+    const st = status();
+    rows.forEach((r, i) => {
+      const { e, boxes } = els[i];
+      e.className = 'wrow' + (i === ai ? ' act' : '') + (st[i] === true ? ' ok' : '') + (showBad && st[i] === false ? ' bad' : '');
+      boxes.textContent = '';
+      if (r.free) {
+        boxes.append(h('div', { class: 'free' + (showBad && r.answer && !r.ok && !opts.validate && str(i) ? (r.answer.startsWith(str(i)) ? ' ok' : ' bad') : ''), onclick: () => { ai = i; render(); } }, str(i) || ' ', i === ai ? h('span', { class: 'caret' }) : null));
+      } else {
+        g[i].forEach((c, j) => boxes.append(h('div', {
+          class: 'bx' + (given[i].has(j) ? ' given' : '') + (i === ai && j === pos ? ' cur' : '') + (showBad && r.answer && !r.ok && !opts.validate && c && !given[i].has(j) ? (c === r.answer[j] ? ' ok' : ' bad') : ''),
+          text: c, onclick: () => { ai = i; pos = j; render(); }
+        })));
+      }
+    });
+    return st;
+  }
+  function after(prev) {
+    const st = render();
+    if (st[ai] === true && prev !== true) {
+      const nx = rows.findIndex((r, i) => i !== ai && !r.optional && st[i] !== true && (i > ai || true));
+      const later = rows.findIndex((r, i) => i > ai && !r.optional && st[i] !== true);
+      const t = later >= 0 ? later : nx;
+      if (t >= 0) { ai = t; pos = rows[t].free ? 0 : Math.max(0, g[t].findIndex(c => !c)); render(); }
+    }
+    if (rows.every((r, i) => r.optional || st[i] === true)) ctx.win();
+  }
+  function onKey(k) {
+    const row = rows[ai]; const prev = status()[ai]; showBad = live();
+    if (k === 'BACK') {
+      if (row.free) g[ai].pop();
+      else { while (pos > 0 && given[ai].has(pos)) pos--; if (!g[ai][pos] && pos > 0) pos--; if (!given[ai].has(pos)) g[ai][pos] = ''; }
+    } else if (/^[A-Z]$/.test(k)) {
+      if (row.free) { if (g[ai].length < row.len) g[ai].push(k); }
+      else {
+        while (pos < row.len && given[ai].has(pos)) pos++;
+        if (pos < row.len) {
+          g[ai][pos] = k; pos++;
+          while (pos < row.len && given[ai].has(pos)) pos++;
+          if (pos >= row.len) pos = row.len - 1;
+        }
+      }
+    } else if (k === 'UP') { ai = (ai + rows.length - 1) % rows.length; pos = 0; }
+    else if (k === 'DOWN') { ai = (ai + 1) % rows.length; pos = 0; }
+    else if (k === 'LEFT') pos = Math.max(0, pos - 1);
+    else if (k === 'RIGHT') pos = Math.min((row.len || 1) - 1, pos + 1);
+    after(prev);
+  }
+  function hint() {
+    const st = status();
+    let t = (st[ai] !== true && !rows[ai].optional) ? ai : rows.findIndex((r, i) => !r.optional && st[i] !== true);
+    if (t < 0) return false;
+    ai = t; const row = rows[t];
+    if (row.free) g[t] = [...row.answer];
+    else { const j = g[t].findIndex((c, j) => c !== row.answer[j]); if (j >= 0) { g[t][j] = row.answer[j]; given[t].add(j); pos = j; } }
+    after(null); return true;
+  }
+  function check() { showBad = true; render(); }
+  function solve() { rows.forEach((r, i) => { if (r.free) g[i] = [...r.answer]; else g[i] = [...r.answer]; }); after(null); }
+  render();
+  return { node, onKey, hint, check, solve };
+}
+
+/* ===== Cryptogram ===== */
+const QUOTES = [
+  { t: 'You see, but you do not observe.', a: 'Sherlock Holmes, A Scandal in Bohemia' },
+  { t: 'It is a capital mistake to theorize before one has data.', a: 'Sherlock Holmes, A Scandal in Bohemia' },
+  { t: 'There is nothing more deceptive than an obvious fact.', a: 'Sherlock Holmes, The Boscombe Valley Mystery' },
+  { t: 'The world is full of obvious things which nobody by any chance ever observes.', a: 'Sherlock Holmes, The Hound of the Baskervilles' },
+  { t: 'I never guess. It is a shocking habit, destructive to the logical faculty.', a: 'Sherlock Holmes, The Sign of the Four' },
+  { t: 'When you have eliminated the impossible, whatever remains, however improbable, must be the truth.', a: 'Sherlock Holmes, The Sign of the Four' },
+  { t: 'My mind rebels at stagnation. Give me problems, give me work.', a: 'Sherlock Holmes, The Sign of the Four' },
+  { t: 'I am a brain, Watson. The rest of me is a mere appendix.', a: 'Sherlock Holmes, The Mazarin Stone' },
+  { t: 'Education never ends, Watson. It is a series of lessons with the greatest for the last.', a: 'Sherlock Holmes, The Red Circle' },
+  { t: 'Crime is common. Logic is rare.', a: 'Sherlock Holmes, The Copper Beeches' },
+  { t: 'Nothing clears up a case so much as stating it to another person.', a: 'Sherlock Holmes, Silver Blaze' },
+  { t: 'It has long been an axiom of mine that the little things are infinitely the most important.', a: 'Sherlock Holmes, A Case of Identity' },
+  { t: 'To a great mind, nothing is little.', a: 'Sherlock Holmes, A Study in Scarlet' },
+  { t: 'There is nothing like first-hand evidence.', a: 'Sherlock Holmes, A Study in Scarlet' },
+  { t: "Data! Data! Data! I can't make bricks without clay.", a: 'Sherlock Holmes, The Copper Beeches' },
+  { t: 'Mediocrity knows nothing higher than itself; but talent instantly recognizes genius.', a: 'Sherlock Holmes, The Valley of Fear' },
+  { t: 'The package arrives at midnight, so bring the red umbrella and tell nobody.', a: 'Field manual' },
+  { t: 'A good spy trusts the evidence, never the witness.', a: 'Field manual' },
+  { t: 'Every locked door has a key and every secret has a witness.', a: 'Case notes' },
+  { t: 'The quietest person in the room often knows the most.', a: 'Case notes' },
+  { t: 'Never trust a clock that someone else has wound.', a: 'Case notes' },
+  { t: 'A false trail is still a trail, so follow it carefully.', a: 'Case notes' },
+  { t: 'The butler had an alibi, but the umbrella told a different story.', a: 'Case notes' },
+  { t: 'Meet me by the fountain when the church bells strike nine.', a: 'Field manual' },
+  { t: 'Footprints in the garden lead nowhere unless you ask who swept them.', a: 'Case notes' },
+  { t: 'The best disguise is an ordinary raincoat and an unremarkable face.', a: 'Field manual' },
+  { t: 'Cross out the impossible suspects and the culprit steps forward.', a: 'Case notes' },
+  { t: 'A coded note is only a locked box waiting for patient hands.', a: 'Field manual' },
+  { t: 'Whoever left the window open wanted to be found out.', a: 'Case notes' },
+  { t: 'Trust the footnotes: small details give the biggest secrets away.', a: 'Case notes' },
+];
+
+MODULES.push({
+  id: 'crypto', name: 'Cryptogram', badge: 'A→Z',
+  desc: 'Break a substitution code',
+  how: 'Every letter in the message has been swapped for another. Tap a coded letter, then pick the letter you think it stands for. Every matching coded letter fills in at once. Short words (A, I, THE) and doubled letters are your best clues.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const sorted = QUOTES.slice().sort((a, b) => a.t.length - b.t.length);
+    const q = level ? sorted[(level - 1) % sorted.length] : diff === 3 ? pick(sorted.slice(-10), r) : pick(QUOTES, r);
+    const text = q.t.toUpperCase();
+    let perm; do { perm = shuffle(ALPHA, r); } while (perm.some((c, i) => c === ALPHA[i]));
+    const enc = {}, dec = {};
+    ALPHA.forEach((c, i) => { enc[c] = perm[i]; dec[perm[i]] = c; });
+    const letters = [], count = {};
+    for (const ch of text) if (enc[ch]) { const c = enc[ch]; if (!count[c]) { count[c] = 0; letters.push(c); } count[c]++; }
+    const map = {}, given = {};
+    const nGive = [4, 2, 0, 0][diff];
+    const byFreq = letters.slice().sort((a, b) => count[b] - count[a]);
+    shuffle(byFreq.slice(0, 6), r).slice(0, nGive).forEach(c => { map[c] = dec[c]; given[c] = true; });
+    let sel = letters.find(c => !map[c]) || null, bad = {}, chk = false;
+    const cells = [];
+    const board = h('div', { class: 'cipher' });
+    text.split(' ').forEach(w => {
+      const we = h('div', { class: 'cw' });
+      [...w].forEach(ch => {
+        if (enc[ch]) {
+          const c = enc[ch];
+          const bot = h('span', { class: 'cb' });
+          const cell = h('div', { class: 'cc', onclick: () => { sel = c; render(); } }, h('span', { class: 'ct', text: c }), bot);
+          cells.push({ c, bot, cell }); we.append(cell);
+        } else we.append(h('div', { class: 'cp', text: ch }));
+      });
+      board.append(we);
+    });
+    const note = h('div', { class: 'attrib', text: '' });
+    function render() {
+      cells.forEach(({ c, bot, cell }) => {
+        bot.textContent = map[c] || '';
+        cell.className = 'cc' + (c === sel ? ' sel' : '') + (given[c] ? ' given' : '') + ((live() || chk) && map[c] && !given[c] ? (map[c] === dec[c] ? ' ok' : ' bad') : '');
+      });
+      ctx.markKeys(new Set(Object.values(map)));
+    }
+    function checkWin() {
+      if (letters.every(c => map[c] === dec[c])) { note.textContent = '— ' + q.a; board.classList.add('solved'); ctx.win(); }
+    }
+    function advance() {
+      const i = letters.indexOf(sel);
+      for (let k = 1; k <= letters.length; k++) { const c = letters[(i + k) % letters.length]; if (!map[c]) { sel = c; return; } }
+    }
+    render();
+    return {
+      node: h('div', {}, board, note), keys: ALPHA_KEYS,
+      onKey(k) {
+        bad = {}; chk = false;
+        if (k === 'LEFT' || k === 'RIGHT') { const i = letters.indexOf(sel); sel = letters[(i + (k === 'RIGHT' ? 1 : letters.length - 1)) % letters.length]; render(); return; }
+        if (!sel || given[sel]) { render(); return; }
+        if (k === 'BACK') map[sel] = '';
+        else if (/^[A-Z]$/.test(k)) {
+          for (const c in map) if (map[c] === k && !given[c]) map[c] = '';
+          map[sel] = k; advance();
+        }
+        render(); checkWin();
+      },
+      hint() {
+        const c = byFreq.find(x => map[x] !== dec[x]); if (!c) return false;
+        for (const o in map) if (map[o] === dec[c] && o !== c && !given[o]) map[o] = '';
+        map[c] = dec[c]; given[c] = true; sel = c; render(); checkWin(); return true;
+      },
+      check() { chk = true; render(); },
+      solve() { letters.forEach(c => map[c] = dec[c]); render(); checkWin(); },
+    };
+  },
+});
+
+/* ===== Plus Code (Caesar shift) ===== */
+const PC_WORDS = ['AGENT', 'CLUES', 'ALIBI', 'SPIES', 'CODES', 'TRACE', 'WATCH', 'CRIME', 'PROOF', 'STING', 'TRAIL', 'MOLES',
+  'DECOY', 'SNEAK', 'PLOTS', 'GUARD', 'BADGE', 'LOCKS', 'TAILS', 'RAVEN', 'SAFES', 'SPOOK', 'FORGE', 'SHADE', 'VAULT', 'TOKEN', 'RADIO'];
+function shiftWord(w, k) { return [...w].map(c => ALPHA[(ALPHA.indexOf(c) + k + 26) % 26]).join(''); }
+MODULES.push({
+  id: 'plus', name: 'Plus Code', badge: '+3',
+  desc: 'Every letter slid along the alphabet by the same amount',
+  how: 'Every coded word uses the same secret shift: each letter was moved the same number of steps later in the alphabet (Z wraps around to A). To decode, move each letter back by that amount. The shift is never shown. On Easy and Medium a few letters are filled in to help you find it. On Hard nothing is filled in but the alphabet line helps you test guesses. On Expert there is no alphabet line either. The alphabet line below helps you count.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [4, 5, 6, 6][diff];
+    const k = diff === 0 ? 1 + Math.floor(r() * 3) : diff === 1 ? 3 + Math.floor(r() * 5) : diff === 2 ? 2 + Math.floor(r() * 11) : 5 + Math.floor(r() * 17);
+    const words = shuffle(PC_WORDS, r).slice(0, n);
+    const nGive = [2, 1, 0, 0][diff];
+    const rows = words.map((w, i) => {
+      const pos = shuffle([0, 1, 2, 3, 4], r).slice(0, nGive);
+      const pre = nGive ? [...w].map((c, j) => pos.includes(j) ? c : ' ').join('') : null;
+      return { label: (i + 1) + '.', clue: shiftWord(w, k).split('').join(' '), len: 5, answer: w, prefill: pre };
+    });
+    const wr = WordRows(rows, ctx);
+    const strip = h('div', { class: 'strip', text: ALPHA.join(' ') });
+    const head = ['The shift is secret, but every word uses the same one. Two letters per word are filled in. Compare them with the code.',
+      'The shift is secret, but every word uses the same one. One letter per word is filled in.',
+      'The shift is secret and no letters are filled in. Use the alphabet line to test guesses.',
+      'The shift is secret, no letters are filled in, and there is no alphabet line. Use the letter patterns.'][diff];
+    return Object.assign(wr, { node: h('div', {}, h('div', { class: 'theme', text: head }), wr.node, diff === 3 ? null : h('div', { class: 'striplab', text: 'Alphabet line' }), diff === 3 ? null : strip), keys: ALPHA_KEYS, sidePad: true });
+  },
+});
+
+/* ===== Crack the Password ===== */
+const PW_SETS = [
+  { l: 'S', w: ['SPIDER','CASTLE','PLASTIC','MONSTER','BASKET','PISTOL','ISLAND','SILVER','DESERT','SAILOR','SECRET'] },
+  { l: 'T', w: ['TRAVEL','GUITAR','MYSTERY','LANTERN','TUNNEL','WINTER','TROUBLE','TIGER','CARTON','HELMET','PLANET','FOREST','SAFETY'] },
+  { l: 'R', w: ['BRIDGE','CARPET','ARCHIVE','SHELTER','FRIEND','PARCEL','RIDDLE','DANGER','GARDEN'] },
+  { l: 'N', w: ['GARDEN','PLANET','WINDOW','CANDLE','MONKEY','SILENT','ANSWER','BUNDLE','SUNSET'] },
+  { l: 'K', w: ['BLANKET','POCKET','MARKET','JACKET','KNIFE','KETTLE','PACKAGE','HOCKEY','BASKET','SKETCH'] },
+  { l: 'L', w: ['FLOWER','PUZZLE','BALCONY','SIGNAL','CASTLE','CANDLE','PLANET','LOCKET','MUSCLE','VIOLIN'] },
+  { l: 'P', w: ['SPIRIT','COUPLE','PIRATE','PISTOL','PLANET','PARCEL','CARPET','PUZZLE','POCKET','TEMPLE'] },
+  { l: 'D', w: ['BANDIT','GUARDIAN','DOCTOR','DAGGER','BRIDGE','CANDLE','GARDEN','WINDOW','SPIDER','DESERT'] },
+  { l: 'E', w: ['DETAIL','MURDER','BEACON','HOSTAGE','FLOWER','PLANET','CASTLE','SPIDER','POCKET','GARDEN'] },
+];
+function pwScramble(w, l, r) {
+  const i = w.indexOf(l); const rest = w.slice(0, i) + w.slice(i + 1);
+  let s, tries = 0; do { s = shuffle([...rest], r).join(''); } while (s === rest && tries++ < 20);
+  return s;
+}
+MODULES.push({
+  id: 'password', name: 'Crack the Password', badge: '? ? ?',
+  desc: 'Find the missing letter, unscramble the words',
+  how: 'The criminal scrambled each password and then dropped the same letter from every word. Work out the missing letter, then add it back and unscramble each word.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const set = pick(PW_SETS, r);
+    const words = shuffle(set.w, r).slice(0, diff === 3 ? 5 : 4);
+    const rows = [{ label: 'Missing letter', len: 1, answer: set.l, optional: true, prefill: diff === 0 ? set.l : null }]
+      .concat(words.map(w => ({ label: '', clue: pwScramble(w, set.l, r).split('').join(' '), len: w.length, answer: w })));
+    const wr = WordRows(rows, ctx);
+    return Object.assign(wr, { keys: ALPHA_KEYS, sidePad: true });
+  },
+});
+
+/* ===== Spy Scramble (interleaved) ===== */
+const SS_CITIES = ['PARIS', 'ROME', 'CAIRO', 'LIMA', 'OSLO', 'MADRID', 'VIENNA', 'BERLIN', 'DUBLIN', 'LISBON', 'PRAGUE', 'TOKYO', 'DELHI', 'SEOUL', 'ATHENS', 'MOSCOW', 'LONDON', 'MIAMI'];
+const SS_TIMES = ['NOON', 'MIDNIGHT', 'SUNRISE', 'SUNSET', 'DAWN', 'DUSK', 'MORNING', 'EVENING', 'TEATIME'];
+function ssValid(s, city, time) { return SS_CITIES.includes(city) && SS_TIMES.includes(time) && canMerge(s, city, time); }
+function ssGen(r, diff) {
+  const cityPool = diff === 0 ? SS_CITIES.filter(c => c.length <= 5) : SS_CITIES;
+  for (let t = 0; t < 200; t++) {
+    const city = pick(cityPool, r), time = pick(SS_TIMES, r);
+    let a = 0, b = 0, s = '';
+    while (a < city.length || b < time.length) {
+      const takeA = b >= time.length || (a < city.length && r() < 0.5);
+      s += takeA ? city[a++] : time[b++];
+    }
+    let n = 0; for (const c of SS_CITIES) for (const tm of SS_TIMES) if (canMerge(s, c, tm)) n++;
+    if (n === 1) return { s, city, time };
+  }
+  return { s: 'PARNIOISOON'.slice(0, 0) + 'PNAORIOSN', city: 'PARIS', time: 'NOON' };
+}
+MODULES.push({
+  id: 'spy', name: 'Spy Scramble', badge: 'W+W',
+  desc: 'Two secrets woven into one string',
+  how: 'Each line hides a city (WHERE) and a time of day (WHEN). The letters of each stay in order, but they are mixed together with the other word. Pull the two words apart.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [3, 3, 3, 4][diff];
+    const used = new Set(); const items = [];
+    while (items.length < n) { const it = ssGen(r, diff); if (!used.has(it.s)) { used.add(it.s); items.push(it); } }
+    const rows = [];
+    items.forEach((it, i) => {
+      rows.push({ label: (i + 1) + '.  ' + it.s.split('').join(' '), free: true, len: 10, answer: it.city, clue: 'Where:' });
+      rows.push({ label: '', free: true, len: 10, answer: it.time, clue: 'When:' });
+    });
+    let wr = null;
+    const remain = (st, a, b, full) => {
+      if (full) return '';
+      const used = Array(st.length).fill(false);
+      [a, b].forEach(w => { let k = 0; for (let p = 0; p < st.length && k < (w || '').length; p++) if (!used[p] && st[p] === w[k]) { used[p] = true; k++; } });
+      return st.split('').filter((_, p) => !used[p]).join('');
+    };
+    wr = WordRows(rows, ctx, {
+      validate(g) {
+        const out = [];
+        items.forEach((it, i) => {
+          const a = g[2 * i], b = g[2 * i + 1];
+          const ok = a && b ? ssValid(it.s, a, b) : null;
+          const sub = w => { let k = 0; for (const ch of it.s) if (k < w.length && ch === w[k]) k++; return k === w.length; };
+          if (a && b) out.push(ok, ok);
+          else out.push(live() && a && !sub(a) ? false : null, live() && b && !sub(b) ? false : null);
+          if (wr && wr.node) {
+            const lab = wr.node.children[2 * i] && wr.node.children[2 * i].querySelector('.wlabel');
+            if (lab) { const rest = remain(it.s, a, b, ok === true); lab.textContent = (i + 1) + '.  ' + (rest ? rest.split('').join(' ') : '✓ all letters used'); }
+          }
+        });
+        return out;
+      },
+    });
+    return Object.assign(wr, { keys: ALPHA_KEYS, sidePad: true });
+  },
+});
+
+/* ===== Suspect List (logic grid) ===== */
+const LG_NAMES = ['Arthur', 'Cedric', 'Desmond', 'Gerald', 'Hugo', 'Julian', 'Maxwell', 'Rupert', 'Basil', 'Clive', 'Ernest', 'Frances'];
+const LG_PROF = ['architect', 'dentist', 'engineer', 'lawyer', 'pilot', 'baker', 'chemist', 'banker', 'florist', 'surgeon', 'tailor', 'jeweler'];
+const LG_TOWN = ['Harlow', 'Ashby', 'Kelso', 'Marlow', 'Dunmore', 'Redhill', 'Staines', 'Ludlow', 'Penrith', 'Wells'];
+
+function lgPerms(n) {
+  const out = [], a = [];
+  (function rec(used) {
+    if (a.length === n) { out.push(a.slice()); return; }
+    for (let i = 0; i < n; i++) if (!used[i]) { used[i] = 1; a.push(i); rec(used); a.pop(); used[i] = 0; }
+  })([]);
+  return out;
+}
+function lgSubj(cat, i) {
+  const v = cat.items[i];
+  return { name: v, prof: 'the ' + v, town: 'the suspect from ' + v, age: 'the ' + v + '-year-old' }[cat.k];
+}
+function lgPred(cat, i) {
+  const v = cat.items[i];
+  return { name: v, prof: 'the ' + v, town: 'from ' + v, age: v + ' years old' }[cat.k];
+}
+function genLogic(seed, diff) {
+  const r = rngFrom(seed);
+  const n = diff === 3 ? 6 : diff === 2 ? 5 : 4;
+  const names = shuffle(LG_NAMES, r).slice(0, n), prof = shuffle(LG_PROF, r).slice(0, n), town = shuffle(LG_TOWN, r).slice(0, n);
+  const ages = [23, 26, 29, 32, 35, 38].slice(0, n);
+  const N = { k: 'name', t: 'Suspects', items: names }, PR = { k: 'prof', t: 'Professions', items: prof },
+    TW = { k: 'town', t: 'Towns', items: town }, AG = { k: 'age', t: 'Ages', items: ages };
+  const cats = diff === 0 ? [N, PR, TW] : diff === 1 ? [N, AG, PR, TW] : [N, AG, PR];
+  const C = cats.length, P = lgPerms(n);
+  const idn = [...Array(n).keys()];
+  const sol = [idn];
+  for (let c = 1; c < C; c++) sol.push(shuffle(idn, r));
+  const ai = cats.findIndex(c => c.k === 'age');
+  const ent = (t, c, i) => c === 0 ? i : P[t[c - 1]][i];
+  const ageIn = (t, c, i) => { const e = ent(t, c, i); for (let j = 0; j < n; j++) if (ent(t, ai, j) === e) return ages[j]; };
+  let cands = [[]];
+  for (let c = 1; c < C; c++) { const nx = []; for (const t of cands) for (let p = 0; p < P.length; p++) nx.push(t.concat(p)); cands = nx; }
+  const all = cands;
+  function randClue() {
+    const kinds = ai >= 0 ? ['same', 'same', 'neg', 'neg', 'neg', 'cmp', 'diff'] : ['same', 'same', 'neg', 'neg', 'neg'];
+    const kd = pick(kinds, r);
+    if (kd === 'same' || kd === 'neg') {
+      const c1 = Math.floor(r() * C); let c2; do { c2 = Math.floor(r() * C); } while (c2 === c1);
+      const i1 = Math.floor(r() * n), e = sol[c1][i1]; let i2;
+      if (kd === 'same') i2 = sol[c2].indexOf(e); else do { i2 = Math.floor(r() * n); } while (sol[c2][i2] === e);
+      const same = kd === 'same';
+      return { fn: t => (ent(t, c1, i1) === ent(t, c2, i2)) === same,
+        text: cap(lgSubj(cats[c1], i1)) + ' is ' + (same ? '' : 'not ') + lgPred(cats[c2], i2) + '.' };
+    }
+    let x, y, cx, cy;
+    const nonAge = cats.map((c, i) => i).filter(i => i !== ai);
+    for (let g = 0; g < 50; g++) {
+      x = Math.floor(r() * n); y = Math.floor(r() * n);
+      if (x !== y && ages[sol[ai].indexOf(x)] > ages[sol[ai].indexOf(y)]) break;
+    }
+    cx = pick(nonAge, r); cy = pick(nonAge, r);
+    const ix = sol[cx].indexOf(x), iy = sol[cy].indexOf(y);
+    const sx = lgSubj(cats[cx], ix), sy = lgSubj(cats[cy], iy);
+    const d = ages[sol[ai].indexOf(x)] - ages[sol[ai].indexOf(y)];
+    if (kd === 'cmp') {
+      const olderFirst = r() < 0.5;
+      return { fn: t => ageIn(t, cx, ix) > ageIn(t, cy, iy),
+        text: olderFirst ? cap(sx) + ' is older than ' + sy + '.' : cap(sy) + ' is younger than ' + sx + '.' };
+    }
+    return { fn: t => ageIn(t, cx, ix) - ageIn(t, cy, iy) === d, text: cap(sx) + ' is exactly ' + d + ' years older than ' + sy + '.' };
+  }
+  function solTuple() { return sol.slice(1).map(perm => P.findIndex(p => p.every((v, i) => v === perm[i]))); }
+  const truth0 = solTuple();
+  let clues = [], cur = all.slice(), tries = 0;
+  while (cur.length > 1 && tries++ < 800) {
+    const c = randClue();
+    if (!c.fn(truth0)) continue;
+    const nx = cur.filter(c.fn);
+    if (nx.length < cur.length) { clues.push(c); cur = nx; }
+  }
+  const truth = solTuple();
+  // prune redundant clues
+  for (const c of shuffle(clues, r)) {
+    const rest = clues.filter(x => x !== c);
+    let ok = all;
+    for (const x of rest) ok = ok.filter(x.fn);
+    if (ok.length === 1) clues = rest;
+  }
+  let fin = all; for (const x of clues) fin = fin.filter(x.fn);
+  return { n, cats, C, sol, clues: shuffle(clues, r).map(c => c.text), solutions: fin.length, ok: fin.length === 1 && fin[0].every((v, i) => v === truth[i]) };
+}
+
+MODULES.push({
+  id: 'logic', name: 'The Suspect List', badge: '✕ ●',
+  desc: 'Logic grid: match suspects to clues',
+  how: 'Use the clues to match every suspect to their profession, town (and age). Tap a square once for ✕ (not a match), twice for ● (a match). A ● automatically crosses out the rest of its row and column. Tap a clue to cross it off once you have used it. Fill in every match to close the case.',
+  create(seed, level, ctx, diff) {
+    let G, s = seed;
+    for (let k = 0; k < 8; k++) { G = genLogic(s, diff); if (G.ok) break; s += 977; }
+    const { n, cats, C, sol } = G;
+    const marks = {}, key = (rc, ri, cc, ci) => rc + ',' + ri + ',' + cc + ',' + ci;
+    const truth = (rc, ri, cc, ci) => sol[rc][ri] === sol[cc][ci];
+    const table = h('table', { class: 'lg' });
+    const cellEls = [];
+    // header: group titles
+    const th1 = h('tr', {}, h('th', { colspan: 2, class: 'void' }));
+    for (let cc = 0; cc < C - 1; cc++) th1.append(h('th', { colspan: n, class: 'grp', text: cats[cc].t }));
+    const th2 = h('tr', {}, h('th', { colspan: 2, class: 'void' }));
+    for (let cc = 0; cc < C - 1; cc++) for (let ci = 0; ci < n; ci++)
+      th2.append(h('th', { class: 'rot' + (ci === 0 ? ' gl' : ''), }, h('span', { text: String(cats[cc].items[ci]) })));
+    table.append(th1, th2);
+    for (let rc = C - 1; rc >= 1; rc--) {
+      for (let ri = 0; ri < n; ri++) {
+        const tr = h('tr', { class: ri === 0 ? 'gt' : '' });
+        if (ri === 0) tr.append(h('th', { rowspan: n, class: 'rgrp' }, h('span', { text: cats[rc].t })));
+        tr.append(h('th', { class: 'rl', text: String(cats[rc].items[ri]) }));
+        for (let cc = 0; cc < C - 1; cc++) for (let ci = 0; ci < n; ci++) {
+          if (cc >= rc) { if (ri === 0 && cc === C - 2 && ci === 0) {} tr.append(h('td', { class: 'void' })); continue; }
+          const td = h('td', { class: 'c' + (ci === 0 ? ' gl' : ''), onclick: () => cycle(rc, ri, cc, ci) });
+          cellEls.push({ rc, ri, cc, ci, td }); tr.append(td);
+        }
+        table.append(tr);
+      }
+    }
+    let showBad = live();
+    function auto(rc, ri, cc, ci) {
+      for (let j = 0; j < n; j++) {
+        if (j !== ci && marks[key(rc, ri, cc, j)] === 2) return true;
+        if (j !== ri && marks[key(rc, j, cc, ci)] === 2) return true;
+      }
+      return false;
+    }
+    function render() {
+      cellEls.forEach(({ rc, ri, cc, ci, td }) => {
+        const m = marks[key(rc, ri, cc, ci)] || 0;
+        const a = !m && auto(rc, ri, cc, ci);
+        let bad = false;
+        if (showBad) bad = (m === 2 && !truth(rc, ri, cc, ci)) || (m === 1 && truth(rc, ri, cc, ci));
+        td.className = 'c' + (ci === 0 ? ' gl' : '') + (m === 1 ? ' x' : '') + (m === 2 ? ' d' : '') + (a ? ' ax' : '') + (bad ? ' bad' : (showBad && m ? ' ok' : ''));
+        td.textContent = m === 2 ? '●' : (m === 1 || a) ? '✕' : '';
+      });
+    }
+    function won() { return cellEls.every(({ rc, ri, cc, ci }) => ((marks[key(rc, ri, cc, ci)] === 2) === truth(rc, ri, cc, ci))); }
+    function cycle(rc, ri, cc, ci) {
+      showBad = live();
+      const k = key(rc, ri, cc, ci); marks[k] = ((marks[k] || 0) + 1) % 3;
+      render(); if (won()) ctx.win();
+    }
+    render();
+    const clueBox = h('ol', { class: 'clues' }, G.clues.map(t => h('li', { text: t, onclick: ev => ev.currentTarget.classList.toggle('done') })));
+    const intro = h('div', { class: 'lgintro', text: 'Five minutes to close the case. ' + cats.map(c => c.t.toLowerCase()).join(', ') + '.' });
+    return {
+      node: h('div', {}, clueBox, h('div', { class: 'scrollx' }, table)),
+      keys: null,
+      hint() {
+        const t = cellEls.find(({ rc, ri, cc, ci }) => truth(rc, ri, cc, ci) && marks[key(rc, ri, cc, ci)] !== 2);
+        if (!t) return false; marks[key(t.rc, t.ri, t.cc, t.ci)] = 2; render(); if (won()) ctx.win(); return true;
+      },
+      check() { showBad = true; render(); },
+      solve() { cellEls.forEach(({ rc, ri, cc, ci }) => marks[key(rc, ri, cc, ci)] = truth(rc, ri, cc, ci) ? 2 : 0); render(); if (won()) ctx.win(); },
+    };
+  },
+});
+
+/* ===== LogiNumber ===== */
+function genLN(seed, n) {
+  const r = rngFrom(seed);
+  const L = 'ABCDEF'.split('').slice(0, n);
+  const P = lgPerms(n).map(p => p.map(x => x + 1)); // values per letter
+  const val = shuffle([...Array(n).keys()].map(x => x + 1), r);
+  const V = i => val[i];
+  const cl = [];
+  const mk = () => {
+    const k = pick(['sum', 'sum', 'plus', 'cmp', 'cmp', 'par', 'not', 'dbl'], r);
+    const a = Math.floor(r() * n); let b, c;
+    do { b = Math.floor(r() * n); } while (b === a);
+    do { c = Math.floor(r() * n); } while (c === a || c === b);
+    if (k === 'sum') return V(a) + V(b) === V(c) ? { t: `${L[a]} + ${L[b]} = ${L[c]}`, f: v => v[a] + v[b] === v[c] } : null;
+    if (k === 'plus') { const d = V(c) - V(a); return d > 0 && d < 3 ? { t: `${L[a]} + ${d} = ${L[c]}`, f: v => v[a] + d === v[c] } : null; }
+    if (k === 'cmp') return V(a) > V(b) ? { t: `${L[a]} > ${L[b]}`, f: v => v[a] > v[b] } : { t: `${L[a]} < ${L[b]}`, f: v => v[a] < v[b] };
+    if (k === 'par') return V(a) % 2 ? { t: `${L[a]} is odd`, f: v => v[a] % 2 === 1 } : { t: `${L[a]} is even`, f: v => v[a] % 2 === 0 };
+    if (k === 'not') { const x = 1 + Math.floor(r() * n); return V(a) !== x ? { t: `${L[a]} ≠ ${x}`, f: v => v[a] !== x } : null; }
+    if (k === 'dbl') return V(a) === 2 * V(b) ? { t: `${L[a]} = ${L[b]} + ${L[b]}`, f: v => v[a] === 2 * v[b] } : null;
+  };
+  let cur = P, g = 0;
+  while (cur.length > 1 && g++ < 500) {
+    const c = mk(); if (!c) continue;
+    const nx = cur.filter(c.f); if (nx.length < cur.length) { cl.push(c); cur = nx; }
+  }
+  let clues = cl;
+  for (const c of shuffle(clues, r)) {
+    const rest = clues.filter(x => x !== c); let ok = P; for (const x of rest) ok = ok.filter(x.f);
+    if (ok.length === 1) clues = rest;
+  }
+  let fin = P; for (const x of clues) fin = fin.filter(x.f);
+  return { n, L, val, clues: shuffle(clues, r).map(c => c.t), unique: fin.length === 1 };
+}
+MODULES.push({
+  id: 'loginumber', name: 'LogiNumber', badge: 'A+B',
+  desc: 'Work out what each letter equals',
+  how: 'Each letter stands for a different number from 1 up to the number of letters. Use the clues to find every value, and mark a ● in the grid where a letter equals a number (✕ for impossible). Tap a clue to cross it off once you have used it.',
+  create(seed, level, ctx, diff) {
+    const n = [4, 5, 6, 7][diff]; let G, s = seed;
+    for (let k = 0; k < 10; k++) { G = genLN(s, n); if (G.unique) break; s += 31; }
+    const marks = {}, k_ = (i, j) => i + ',' + j;
+    const cells = [];
+    const table = h('table', { class: 'lnt' });
+    const hr = h('tr', {}, h('th'));
+    for (let j = 1; j <= n; j++) hr.append(h('th', { text: String(j) }));
+    table.append(hr);
+    G.L.forEach((l, i) => {
+      const tr = h('tr', {}, h('th', { text: l }));
+      for (let j = 1; j <= n; j++) { const td = h('td', { class: 'c', onclick: () => tap(i, j) }); cells.push({ i, j, td }); tr.append(td); }
+      table.append(tr);
+    });
+    let showBad = live();
+    const ax = (i, j) => { for (let a = 0; a < n; a++) { if (a !== i && marks[k_(a, j)] === 2) return true; } for (let b = 1; b <= n; b++) if (b !== j && marks[k_(i, b)] === 2) return true; return false; };
+    function render() {
+      cells.forEach(({ i, j, td }) => {
+        const m = marks[k_(i, j)] || 0, a = !m && ax(i, j);
+        const truth = G.val[i] === j;
+        const bad = showBad && ((m === 2 && !truth) || (m === 1 && truth));
+        td.className = 'c' + (m === 1 ? ' x' : '') + (m === 2 ? ' d' : '') + (a ? ' ax' : '') + (bad ? ' bad' : (showBad && m ? ' ok' : ''));
+        td.textContent = m === 2 ? '●' : (m === 1 || a) ? '✕' : '';
+      });
+    }
+    const won = () => cells.every(({ i, j }) => ((marks[k_(i, j)] === 2) === (G.val[i] === j)));
+    function tap(i, j) { showBad = live(); const k = k_(i, j); marks[k] = ((marks[k] || 0) + 1) % 3; render(); if (won()) ctx.win(); }
+    render();
+    return {
+      node: h('div', {}, h('ul', { class: 'eqs' }, G.clues.map(t => h('li', { text: t, onclick: ev => ev.currentTarget.classList.toggle('done') }))), table), keys: null,
+      hint() { const t = cells.find(({ i, j }) => G.val[i] === j && marks[k_(i, j)] !== 2); if (!t) return false; marks[k_(t.i, t.j)] = 2; render(); if (won()) ctx.win(); return true; },
+      check() { showBad = true; render(); },
+      solve() { cells.forEach(({ i, j }) => marks[k_(i, j)] = G.val[i] === j ? 2 : 0); render(); if (won()) ctx.win(); },
+    };
+  },
+});
+
+/* ===== Word Search ===== */
+const WS_THEMES = [
+  { n: 'Detective work', w: ['ALIBI', 'CLUE', 'SUSPECT', 'MOTIVE', 'WITNESS', 'EVIDENCE', 'DETECTIVE', 'MAGNIFIER', 'CULPRIT', 'VERDICT', 'MYSTERY', 'SLEUTH', 'WARRANT', 'CASE', 'TRAIL', 'CRIME', 'FINGERPRINT', 'INSPECTOR'] },
+  { n: 'Secret agents', w: ['AGENT', 'CIPHER', 'DECODE', 'ENIGMA', 'SECRET', 'COVERT', 'INTEL', 'MISSION', 'DOSSIER', 'ASSET', 'HANDLER', 'SAFEHOUSE', 'MOLE', 'CODENAME', 'ALIAS', 'DISGUISE', 'SIGNAL', 'DECOY'] },
+  { n: 'Baker Street', w: ['WATSON', 'BAKER', 'STREET', 'MORIARTY', 'LESTRADE', 'HUDSON', 'VIOLIN', 'DEERSTALKER', 'PIPE', 'MYCROFT', 'ADLER', 'SCARLET', 'BOHEMIA', 'IRENE', 'HOUND', 'LONDON', 'FOGGY', 'HANSOM'] },
+];
+const WS_DIRS = [[0, 1], [1, 0], [1, 1], [-1, 1], [0, -1], [-1, 0], [-1, -1], [1, -1]];
+function genWS(seed, diff) {
+  const r0 = rngFrom(seed);
+  const size = [10, 12, 13, 14][diff], count = [6, 8, 10, 12][diff];
+  const dirs = diff === 0 ? WS_DIRS.slice(0, 2) : diff === 1 ? WS_DIRS.slice(0, 4) : WS_DIRS;
+  const theme = pick(WS_THEMES, r0);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const r = rngFrom(seed + attempt * 131);
+    const words = shuffle(theme.w.filter(w => w.length <= size), r).slice(0, count).sort((a, b) => b.length - a.length);
+    const grid = new Array(size * size).fill(''), placed = [];
+    let ok = true;
+    for (const w of words) {
+      let done = false;
+      for (let t = 0; t < 400 && !done; t++) {
+        const [dr, dc] = pick(dirs, r);
+        const r0_ = Math.floor(r() * size), c0 = Math.floor(r() * size);
+        const er = r0_ + dr * (w.length - 1), ec = c0 + dc * (w.length - 1);
+        if (er < 0 || er >= size || ec < 0 || ec >= size) continue;
+        let fits = true;
+        for (let i = 0; i < w.length; i++) { const v = grid[(r0_ + dr * i) * size + c0 + dc * i]; if (v && v !== w[i]) { fits = false; break; } }
+        if (!fits) continue;
+        const cells = [];
+        for (let i = 0; i < w.length; i++) { const idx = (r0_ + dr * i) * size + c0 + dc * i; grid[idx] = w[i]; cells.push(idx); }
+        placed.push({ w, cells }); done = true;
+      }
+      if (!done) { ok = false; break; }
+    }
+    if (!ok) continue;
+    for (let i = 0; i < grid.length; i++) if (!grid[i]) grid[i] = pick(ALPHA, r);
+    return { size, grid, placed, theme: theme.n };
+  }
+  throw new Error('wordsearch failed');
+}
+MODULES.push({
+  id: 'wordsearch', name: 'Word Search', badge: 'ABC',
+  desc: 'Hunt for hidden themed words',
+  how: 'Drag your finger from the first to the last letter of a word. Words run in straight lines. Harder cases run diagonally and backwards.',
+  create(seed, level, ctx, diff) {
+    const G = genWS(seed, diff), n = G.size;
+    const found = new Set(); const foundCells = {};
+    const gridEl = h('div', { class: 'ws', style: '--n:' + n });
+    const cellEls = G.grid.map((c, i) => { const e = h('div', { class: 'wc', text: c, 'data-i': i }); gridEl.append(e); return e; });
+    const chips = {};
+    const list = h('div', { class: 'wlist' }, G.placed.slice().sort((a, b) => a.w.localeCompare(b.w)).map(p => (chips[p.w] = h('span', { class: 'chip', text: p.w }))));
+    let start = -1, cur = [];
+    const HL = [['', 'Rainbow'], ['#ffe14d', 'Yellow'], ['#ff8fc7', 'Pink'], ['#6ff08a', 'Green'], ['#5fe3ff', 'Cyan'], ['#ffa24d', 'Orange'], ['#c79bff', 'Purple']];
+    let hl = (window.CB && CB.save.wsColor) || '';
+    const swEls = HL.map(([c, nm]) => h('button', { class: 'hlsw' + (c === hl ? ' on' : ''), title: nm, style: c ? 'background:' + c : '', text: c ? '' : '🌈', onclick: () => { hl = c; try { CB.save.wsColor = c; CB.persist(); } catch (e) {} swEls.forEach((s, i) => s.classList.toggle('on', HL[i][0] === c)); paint(); } }));
+    const hlRow = h('div', { class: 'hlrow nolog' }, h('span', { text: 'Highlight' }), swEls);
+    const pal = 6, rowCol = i => [Math.floor(i / n), i % n];
+    function line(a, b) {
+      const [r1, c1] = rowCol(a), [r2, c2] = rowCol(b);
+      const dr = r2 - r1, dc = c2 - c1;
+      if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return null;
+      const len = Math.max(Math.abs(dr), Math.abs(dc)), sr = Math.sign(dr), sc = Math.sign(dc), out = [];
+      for (let i = 0; i <= len; i++) out.push((r1 + sr * i) * n + c1 + sc * i);
+      return out;
+    }
+    function paint() {
+      cellEls.forEach((e, i) => { e.className = 'wc' + (foundCells[i] !== undefined ? (hl ? ' fc' : ' f' + (foundCells[i] % pal)) : '') + (cur.includes(i) ? ' sel' : ''); e.style.background = foundCells[i] !== undefined && hl ? hl : ''; });
+    }
+    function cellAt(ev) { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el && el.dataset && el.dataset.i !== undefined ? +el.dataset.i : -1; }
+    gridEl.addEventListener('pointerdown', ev => { const i = cellAt(ev); if (i < 0) return; start = i; cur = [i]; paint(); gridEl.setPointerCapture && gridEl.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+    gridEl.addEventListener('pointermove', ev => { if (start < 0) return; const i = cellAt(ev); if (i < 0) return; const l = line(start, i); if (l) { cur = l; paint(); } });
+    function markFound(m) { found.add(m.w); const k = found.size; m.cells.forEach(i => foundCells[i] = k); chips[m.w].classList.add('done'); }
+    const end = () => {
+      if (start < 0) return;
+      const s = cur.map(i => G.grid[i]).join('');
+      const m = G.placed.find(p => !found.has(p.w) && (p.w === s || p.w === [...s].reverse().join('')));
+      if (m) { markFound(m); ctx.rec && ctx.rec({ ws: m.w }); }
+      start = -1; cur = []; paint();
+      if (found.size === G.placed.length) ctx.win();
+    };
+    gridEl.addEventListener('pointerup', end); gridEl.addEventListener('pointercancel', end);
+    paint();
+    return {
+      node: h('div', {}, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), hlRow, gridEl, list), keys: null,
+      hint() {
+        const p = G.placed.find(x => !found.has(x.w)); if (!p) return false;
+        const e = cellEls[p.cells[0]]; e.classList.add('pulse'); setTimeout(() => e.classList.remove('pulse'), 2500); return true;
+      },
+      noCheck: true,
+      replay(a) { const m = G.placed.find(p => p.w === a.ws && !found.has(p.w)); if (m) { markFound(m); paint(); } },
+      solve() { G.placed.forEach(p => { found.add(p.w); p.cells.forEach(i => foundCells[i] = found.size); chips[p.w].classList.add('done'); }); paint(); ctx.win(); },
+    };
+  },
+});
+
+/* ===== Code-doku ===== */
+const CD_WORDS = ['LOCKSMITH', 'DANGEROUS', 'SUBMARINE', 'NIGHTMARE', 'CHAMPIONS', 'FORMULATE', 'DUCKLINGS', 'HYDRAULIC'];
+function sudokuCount(g, limit) {
+  const rows = new Array(9).fill(0), cols = new Array(9).fill(0), box = new Array(9).fill(0);
+  for (let i = 0; i < 81; i++) if (g[i] >= 0) { const b = 1 << g[i], r = (i / 9) | 0, c = i % 9; rows[r] |= b; cols[c] |= b; box[((r / 3) | 0) * 3 + ((c / 3) | 0)] |= b; }
+  let count = 0;
+  (function solve() {
+    if (count >= limit) return;
+    let best = -1, bm = 0, bc = 10;
+    for (let i = 0; i < 81; i++) if (g[i] < 0) {
+      const r = (i / 9) | 0, c = i % 9, m = ~(rows[r] | cols[c] | box[((r / 3) | 0) * 3 + ((c / 3) | 0)]) & 511;
+      let k = 0, x = m; while (x) { k++; x &= x - 1; }
+      if (k < bc) { bc = k; best = i; bm = m; if (k <= 1) break; }
+    }
+    if (best < 0) { count++; return; }
+    if (bc === 0) return;
+    const r = (best / 9) | 0, c = best % 9, bi = ((r / 3) | 0) * 3 + ((c / 3) | 0);
+    for (let d = 0; d < 9; d++) if (bm & (1 << d)) {
+      g[best] = d; rows[r] |= 1 << d; cols[c] |= 1 << d; box[bi] |= 1 << d;
+      solve();
+      g[best] = -1; rows[r] &= ~(1 << d); cols[c] &= ~(1 << d); box[bi] &= ~(1 << d);
+      if (count >= limit) return;
+    }
+  })();
+  return count;
+}
+function genCD(seed, diff) {
+  const r = rngFrom(seed);
+  const word = pick(CD_WORDS, r);
+  const rp = shuffle([0, 1, 2], r), cp = shuffle([0, 1, 2], r);
+  const rowOrder = shuffle([0, 1, 2], r).flatMap(b => shuffle([0, 1, 2], r).map(x => b * 3 + x));
+  const colOrder = shuffle([0, 1, 2], r).flatMap(b => shuffle([0, 1, 2], r).map(x => b * 3 + x));
+  const dig = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8], r);
+  const num = new Array(81);
+  for (let rr = 0; rr < 9; rr++) for (let cc = 0; cc < 9; cc++) num[rr * 9 + cc] = dig[(3 * (rowOrder[rr] % 3) + ((rowOrder[rr] / 3) | 0) + colOrder[cc]) % 9];
+  // letters: row 4 spells the word
+  const L = []; for (let c = 0; c < 9; c++) L[num[4 * 9 + c]] = word[c];
+  const sol = num.map(d => L[d]);
+  const puz = num.slice();
+  const target = [40, 33, 28, 25][diff];
+  let clues = 81;
+  for (const i of shuffle([...Array(81).keys()], r)) {
+    if (clues <= target) break;
+    const keep = puz[i]; puz[i] = -1;
+    if (sudokuCount(puz.slice(), 2) !== 1) puz[i] = keep; else clues--;
+  }
+  return { word, sol, given: puz.map((d, i) => d >= 0 ? sol[i] : ''), letters: [...word].sort() };
+}
+MODULES.push({
+  id: 'codedoku', name: 'Code-doku', badge: '9×9',
+  desc: 'Sudoku with letters; a word hides in the shaded row',
+  how: 'Fill the grid so every row, column and 3×3 box holds each of the nine letters once. Tap a square, then a letter. Pencil mode jots small notes. When you finish, the shaded middle row spells a secret word.',
+  create(seed, level, ctx, diff) {
+    const G = genCD(seed, diff);
+    const val = G.given.slice(), notes = Array.from({ length: 81 }, () => new Set());
+    let sel = val.findIndex(v => !v), pencil = false, showBad = live();
+    const grid = h('div', { class: 'cd' });
+    const els = [];
+    for (let i = 0; i < 81; i++) {
+      const e = h('div', { class: 'cdc', onclick: () => { sel = i; render(); } }, h('span', { class: 'v' }), h('span', { class: 'nt' }));
+      els.push(e); grid.append(e);
+    }
+    const word = h('div', { class: 'hidden', text: '' });
+    function conflicts() {
+      const bad = new Set();
+      for (let i = 0; i < 81; i++) if (val[i]) for (let j = i + 1; j < 81; j++) if (val[j] === val[i]) {
+        const same = ((i / 9) | 0) === ((j / 9) | 0) || i % 9 === j % 9 || (((i / 27) | 0) === ((j / 27) | 0) && (((i % 9) / 3) | 0) === (((j % 9) / 3) | 0));
+        if (same) { bad.add(i); bad.add(j); }
+      }
+      return bad;
+    }
+    function render() {
+      const bad = conflicts();
+      const sv = sel >= 0 ? val[sel] : '';
+      els.forEach((e, i) => {
+        const r = (i / 9) | 0, c = i % 9;
+        e.className = 'cdc' + (c % 3 === 0 ? ' bl' : '') + (r % 3 === 0 ? ' bt' : '') + (r === 4 ? ' mid' : '') + (i === sel ? ' sel' : '') +
+          (G.given[i] ? ' given' : '') + (bad.has(i) || (showBad && val[i] && val[i] !== G.sol[i]) ? ' bad' : (showBad && val[i] && !G.given[i] ? ' ok' : '')) + (sv && val[i] === sv && i !== sel ? ' same' : '');
+        e.firstChild.textContent = val[i];
+        e.lastChild.textContent = val[i] ? '' : [...notes[i]].sort().join('');
+      });
+      const cnt = {}; val.forEach(v => { if (v) cnt[v] = (cnt[v] || 0) + 1; });
+      ctx.markKeys(new Set(G.letters.filter(l => (cnt[l] || 0) >= 9)));
+    }
+    function check() {
+      if (val.every((v, i) => v === G.sol[i])) { word.textContent = 'Hidden word: ' + G.word; grid.classList.add('solved'); ctx.win({ note: 'The shaded row spells ' + G.word + '.' }); }
+    }
+    const keys = { rows: [G.letters.slice(0, 5), G.letters.slice(5).concat([{ label: '⌫', key: 'BACK', cls: 'wide' }]), [{ label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] };
+    render();
+    return {
+      node: h('div', {}, grid, word), keys, noPad: true,
+      onKey(k) {
+        showBad = live();
+        if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (sel < 0 || G.given[sel]) return;
+        if (k === 'BACK') { val[sel] = ''; notes[sel].clear(); }
+        else if (G.letters.includes(k)) {
+          if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } }
+          else { val[sel] = k; notes[sel].clear(); }
+        } else if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(80, sel + 1);
+        else if (k === 'UP') sel = Math.max(0, sel - 9); else if (k === 'DOWN') sel = Math.min(80, sel + 9);
+        render(); check();
+      },
+      hint() {
+        let i = sel >= 0 && !G.given[sel] && val[sel] !== G.sol[sel] ? sel : val.findIndex((v, j) => v !== G.sol[j]);
+        if (i < 0) return false; val[i] = G.sol[i]; sel = i; render(); check(); return true;
+      },
+      check() { showBad = true; render(); },
+      solve() { for (let i = 0; i < 81; i++) val[i] = G.sol[i]; render(); check(); },
+    };
+  },
+});
+
+/* ===== Mastermind ===== */
+function mmFeedback(s, g) { let b = 0, w = 0; for (let i = 0; i < s.length; i++) { if (s[i] === g[i]) b++; else if (s.includes(g[i])) w++; } return [b, w]; }
+function mmAll(L) {
+  const out = [];
+  (function rec(a) { if (a.length === L) { if (a[0] !== 0) out.push(a.slice()); return; } for (let d = 0; d <= 9; d++) if (!a.includes(d)) { a.push(d); rec(a); a.pop(); } })([]);
+  return out;
+}
+function genMM(seed, L) {
+  const all = mmAll(L);
+  for (let at = 0; at < 40; at++) {
+    const r = rngFrom(seed + at * 17);
+    const secret = pick(all, r);
+    let cands = all, rows = [], g = 0;
+    while (cands.length > 1 && g++ < 300) {
+      const guess = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], r).slice(0, L);
+      const fb = mmFeedback(secret, guess);
+      const nc = cands.filter(c => { const f = mmFeedback(c, guess); return f[0] === fb[0] && f[1] === fb[1]; });
+      if (nc.length < cands.length) { rows.push({ g: guess, fb }); cands = nc; }
+    }
+    // prune
+    for (const row of shuffle(rows, r)) {
+      const rest = rows.filter(x => x !== row); let ok = all;
+      for (const x of rest) ok = ok.filter(c => { const f = mmFeedback(c, x.g); return f[0] === x.fb[0] && f[1] === x.fb[1]; });
+      if (ok.length === 1) rows = rest;
+    }
+    if (rows.length <= 7 && rows.length >= 3) return { secret, rows };
+  }
+  return null;
+}
+MODULES.push({
+  id: 'mastermind', name: 'Mastermind', badge: '● ○',
+  desc: 'Deduce the secret number from dot clues',
+  how: 'Find the secret number. A black dot ● means one digit in that row is right and in the right place. A white dot ○ means a digit is in the code but in a different place. No dots means none of those digits are used. Digits never repeat and the code never starts with 0.',
+  create(seed, level, ctx, diff) {
+    const L = diff === 3 ? 5 : diff === 2 ? 4 : 3, G = genMM(seed, L);
+    const guess = [];
+    const rowsEl = h('div', { class: 'mm' }, G.rows.map(row => h('div', { class: 'mmr' },
+      h('div', { class: 'mmd' }, row.g.map(d => h('span', { text: String(d) }))),
+      h('div', { class: 'mmf' }, row.fb[0] + row.fb[1] === 0 ? h('span', { class: 'none', text: 'no dots' }) :
+        [...Array(row.fb[0]).fill('●'), ...Array(row.fb[1]).fill('○')].map(c => h('span', { class: c === '●' ? 'bk' : 'wh', text: c }))))));
+    const slots = h('div', { class: 'mmslots' });
+    const msg = h('div', { class: 'mmmsg' });
+    function render(bad) {
+      slots.textContent = '';
+      for (let i = 0; i < L; i++) slots.append(h('div', { class: 'slot' + (i === guess.length ? ' cur' : '') + (live() && guess[i] != null ? (guess[i] === G.secret[i] ? ' ok' : ' bad') : ''), text: guess[i] != null ? String(guess[i]) : '' }));
+    }
+    render();
+    const secretStr = G.secret.join('');
+    return {
+      node: h('div', {}, h('div', { class: 'mmhead', text: 'Clues' }), rowsEl, h('div', { class: 'mmhead', text: 'The code is ' + L + ' digits' }), slots, msg),
+      keys: DIGIT_KEYS,
+      onKey(k) {
+        msg.textContent = '';
+        if (k === 'BACK') { guess.pop(); render(); return; }
+        if (!/^\d$/.test(k) || guess.length >= L) return;
+        guess.push(+k); render();
+        if (guess.length === L) {
+          if (guess.join('') === secretStr) ctx.win();
+          else { render(true); msg.textContent = 'Not quite. Check the clues again.'; setTimeout(() => { guess.length = 0; render(); }, 700); }
+        }
+      },
+      noCheck: true,
+      hint() { const i = guess.length; if (i >= L) return false; guess.length = 0; for (let j = 0; j <= i; j++) guess.push(G.secret[j]); render(); if (guess.length === L) ctx.win(); return true; },
+      solve() { guess.length = 0; G.secret.forEach(d => guess.push(d)); render(); ctx.win(); },
+    };
+  },
+});
+
+/* ===== Crypto-Logic ===== */
+const CL_WORDS = {
+  0: ['AGENT', 'ALIBI', 'SECRET', 'WARRANT', 'MISSION', 'ALIAS', 'CLUES'],
+  1: ['CIPHER', 'SUSPECT', 'MYSTERY', 'ENIGMA', 'SLEUTH', 'DOSSIER', 'WITNESS'],
+  2: ['CULPRIT', 'VERDICT', 'DETECTIVE', 'DISGUISE', 'CODEBREAKER', 'SURVEILLANCE'],
+  3: ['INTERROGATE', 'ESPIONAGE', 'ACCOMPLICE', 'INFORMANT', 'UNDERCOVER', 'CODEBREAKER'],
+};
+function genCL(seed, diff) {
+  const r = rngFrom(seed);
+  let word, letters;
+  for (let t = 0; t < 50; t++) {
+    word = pick(CL_WORDS[diff], r); letters = [...new Set(word)];
+    if (letters.length <= 8) break;
+  }
+  const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], r).slice(0, letters.length);
+  const v = {}; letters.forEach((l, i) => v[l] = nums[i]);
+  const order = shuffle(letters, r), known = [order[0]];
+  const clues = [{ t: `${order[0]} = ${v[order[0]]}` }];
+  for (const Z of order.slice(1)) {
+    const strong = [], weak = [];
+    for (const X of known) {
+      if (2 * v[X] === v[Z]) strong.push(`${Z} = 2${X}`);
+      if (2 * v[Z] === v[X] && diff > 0) strong.push(`2${Z} = ${X}`);
+      for (const Y of known) if (X < Y) {
+        if (v[X] + v[Y] === v[Z]) strong.push(`${X} + ${Y} = ${Z}`);
+      }
+      for (const Y of known) if (X !== Y && v[X] - v[Y] === v[Z]) strong.push(`${X} − ${Y} = ${Z}`);
+      const d = v[Z] - v[X];
+      if (d > 0 && d <= 4) weak.push(`${Z} = ${X} + ${d}`);
+      if (d < 0 && -d <= 4) weak.push(`${Z} = ${X} − ${-d}`);
+      weak.push(`${X} + ${Z} = ${v[X] + v[Z]}`);
+    }
+    const useStrong = strong.length && (r() < 0.75 || diff >= 2);
+    clues.push({ t: pick(useStrong ? strong : weak, r) });
+    known.push(Z);
+  }
+  return { word, letters, v, clues: shuffle(clues, r).map(c => c.t), digits: [...word].map(c => v[c]).join('') };
+}
+MODULES.push({
+  id: 'cryptologic', name: 'Crypto-Logic', badge: '5=E',
+  desc: 'Do the sums to decode a hidden word',
+  how: 'Every letter in the clues stands for a number from 1 to 9. Work out each letter\'s value, then type the numbers in. The row of digits turns into a secret word once the values are right.',
+  create(seed, level, ctx, diff) {
+    const G = genCL(seed, diff);
+    const val = {}; let sel = G.letters[0], showBad = live();
+    const chips = {};
+    const chipRow = h('div', { class: 'chips2' }, G.letters.slice().sort().map(l => {
+      const e = h('div', { class: 'vchip', onclick: () => { sel = l; render(); } }, h('b', { text: l }), ' = ', h('span', { class: 'vv' }));
+      chips[l] = e; return e;
+    }));
+    const word = h('div', { class: 'clword' });
+    function render() {
+      Object.entries(chips).forEach(([l, e]) => {
+        e.className = 'vchip' + (l === sel ? ' sel' : '') + (showBad && val[l] ? (val[l] === G.v[l] ? ' ok' : ' bad') : '');
+        e.lastChild.textContent = val[l] || '_';
+      });
+      word.textContent = '';
+      [...G.digits].forEach((d, i) => {
+        const l = G.letters.find(x => String(val[x]) === d);
+        word.append(h('div', { class: 'cc2' }, h('span', { class: 'ct', text: d }), h('span', { class: 'cb', text: l || '' })));
+      });
+    }
+    function check() { if (G.letters.every(l => val[l] === G.v[l])) { word.classList.add('solved'); ctx.win({ note: 'The word was ' + G.word + '.' }); } }
+    render();
+    return {
+      node: h('div', {}, h('ul', { class: 'eqs' }, G.clues.map(t => h('li', { text: t }))), chipRow, h('div', { class: 'mmhead', text: 'Decode this' }), word),
+      keys: DIGIT_KEYS,
+      onKey(k) {
+        showBad = live();
+        if (k === 'BACK') val[sel] = null;
+        else if (/^[1-9]$/.test(k)) {
+          val[sel] = +k;
+          const i = G.letters.slice().sort(); const j = i.indexOf(sel);
+          for (let q = 1; q <= i.length; q++) { const l = i[(j + q) % i.length]; if (!val[l]) { sel = l; break; } }
+        }
+        render(); check();
+      },
+      hint() { const l = G.letters.find(x => val[x] !== G.v[x]); if (!l) return false; val[l] = G.v[l]; sel = l; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { G.letters.forEach(l => val[l] = G.v[l]); render(); check(); },
+    };
+  },
+});
+
+
+/* ===== Cryptoku ===== */
+const CK_WORDS = ['SPIDER','PLANET','FINGER','BRIDGE','CASTLE','DANGER','MUSKET','POCKET','WINTER','CIPHER','ORCHID','GARDEN','HUNTER','JACKET','SILVER','PISTOL','TICKET','SAFARI','DOCKET','BANDIT'];
+function ckBoxOf(i) { const r = (i / 6) | 0, c = i % 6; return ((r / 2) | 0) * 2 + ((c / 3) | 0); }
+function ckOk(g, i, d) {
+  const r = (i / 6) | 0, c = i % 6;
+  for (let j = 0; j < 36; j++) if (g[j] === d && j !== i) { if (((j / 6) | 0) === r || j % 6 === c || ckBoxOf(j) === ckBoxOf(i)) return false; }
+  return true;
+}
+function ckCount(g, limit) {
+  let n = 0;
+  (function rec() {
+    if (n >= limit) return;
+    let best = -1, opts = null;
+    for (let i = 0; i < 36; i++) if (!g[i]) {
+      const o = []; for (let d = 1; d <= 6; d++) if (ckOk(g, i, d)) o.push(d);
+      if (!o.length) return;
+      if (!opts || o.length < opts.length) { best = i; opts = o; if (o.length === 1) break; }
+    }
+    if (best < 0) { n++; return; }
+    for (const d of opts) { g[best] = d; rec(); g[best] = 0; if (n >= limit) return; }
+  })();
+  return n;
+}
+function genCK(seed, diff) {
+  const r = rngFrom(seed);
+  const g = Array(36).fill(0);
+  (function fill(i) {
+    if (i === 36) return true;
+    for (const d of shuffle([1, 2, 3, 4, 5, 6], r)) if (ckOk(g, i, d)) { g[i] = d; if (fill(i + 1)) return true; g[i] = 0; }
+    return false;
+  })(0);
+  const sol = g.slice();
+  const word = pick(CK_WORDS, r);
+  const letters = shuffle(word.split(''), r); // digit d -> letters[d-1]
+  const key = letters.slice();
+  const marks = [];
+  for (let row = 0; row < 6; row++) {
+    const d = key.indexOf(word[row]) + 1;
+    let col = -1; for (let c = 0; c < 6; c++) if (sol[row * 6 + c] === d) col = c;
+    marks.push(row * 6 + col);
+  }
+  const target = [22, 17, 14, 12][diff];
+  const given = sol.slice();
+  let cnt = 36;
+  for (const i of shuffle([...Array(36).keys()], r)) {
+    if (cnt <= target) break;
+    const keep = given[i]; given[i] = 0;
+    if (ckCount(given.slice(), 2) !== 1) given[i] = keep; else cnt--;
+  }
+  return { sol, given, word, key, marks };
+}
+MODULES.push({
+  id: 'cryptoku', name: 'Cryptoku', badge: '6×6',
+  desc: 'Number sudoku; the shaded squares decode to a word',
+  how: 'Fill the grid with 1 to 6 so every row, column and 2×3 box holds each number once. When it is complete, read the shaded squares from top to bottom and swap each number for its letter using the key. Then tap the key letters in order to spell the secret word. The puzzle is finished when the word is right.',
+  create(seed, level, ctx, diff) {
+    const G = genCK(seed, diff);
+    const val = G.given.slice();
+    let sel = val.findIndex(v => !v), showBad = live();
+    const grid = h('div', { class: 'cd', style: 'grid-template-columns:repeat(6,1fr);max-width:330px' });
+    const els = [];
+    const notes = Array.from({ length: 36 }, () => new Set()); let pencil = false;
+    for (let i = 0; i < 36; i++) { const e = h('div', { class: 'cdc', onclick: () => { sel = i; render(); } }, h('span', { class: 'v' }), h('span', { class: 'nt' })); els.push(e); grid.append(e); }
+    const entry = [];
+    const gridDone = () => val.every((v, i) => v === G.sol[i]);
+    const addLetter = l => { if (gridDone() && entry.length < G.word.length) { entry.push(l); showBad = live(); render(); check(); } };
+    const keyEl = h('div', { class: 'ckkey' }, G.key.map((l, i) => h('span', { class: 'ckk', onclick: () => addLetter(l), html: '<b>' + (i + 1) + '</b>=' + l })));
+    const out = h('div', { class: 'hidden' });
+    const wslots = h('div', { class: 'ckword' });
+    const marks = new Set(G.marks);
+    function render() {
+      const bad = new Set();
+      for (let i = 0; i < 36; i++) if (val[i] && !ckOk(val, i, val[i])) bad.add(i);
+      const sv = sel >= 0 ? val[sel] : 0;
+      els.forEach((e, i) => {
+        const r = (i / 6) | 0, c = i % 6;
+        e.className = 'cdc' + (c % 3 === 0 ? ' bl' : '') + (r % 2 === 0 ? ' bt' : '') + (marks.has(i) ? ' mid' : '') + (i === sel ? ' sel' : '') + (G.given[i] ? ' given' : '') +
+          (bad.has(i) || (showBad && val[i] && val[i] !== G.sol[i]) ? ' bad' : (showBad && val[i] && !G.given[i] ? ' ok' : '')) + (sv && val[i] === sv && i !== sel ? ' same' : '');
+        e.firstChild.textContent = val[i] || '';
+        e.lastChild.textContent = val[i] ? '' : [...notes[i]].sort().join('');
+      });
+      const cnt = {}; val.forEach(v => { if (v) cnt[v] = (cnt[v] || 0) + 1; });
+      ctx.markKeys(new Set([1, 2, 3, 4, 5, 6].filter(d => (cnt[d] || 0) >= 6).map(String)));
+      const gd = gridDone();
+      keyEl.classList.toggle('pick', gd);
+      wslots.textContent = '';
+      if (gd) for (let j = 0; j < G.word.length; j++) wslots.append(h('div', { class: 'slot sm' + (entry[j] ? (showBad ? (entry[j] === G.word[j] ? ' ok' : ' bad') : '') : (j === entry.length ? ' cur' : '')), text: entry[j] || '' }));
+      if (gd && entry.join('') !== G.word) out.textContent = 'Grid solved! Read the shaded squares top to bottom. Tap the key letter for each number to spell the secret word.';
+    }
+    function check() {
+      if (gridDone() && entry.join('') === G.word) { out.textContent = 'Secret word: ' + G.word; ctx.win({ note: 'The shaded squares spell ' + G.word + '.' }); }
+    }
+    render();
+    return {
+      noPad: true,
+      node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Key' }), keyEl, wslots, out),
+      keys: { rows: [['1', '2', '3', '4', '5', '6'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] },
+      onKey(k) {
+        showBad = live();
+        if (gridDone()) {
+          if (k === 'BACK') entry.pop(); else if (/^[A-Z]$/.test(k) && G.key.includes(k) && entry.length < G.word.length) entry.push(k);
+          render(); check(); return;
+        }
+        if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(35, sel + 1);
+        else if (k === 'UP') sel = Math.max(0, sel - 6); else if (k === 'DOWN') sel = Math.min(35, sel + 6);
+        else if (sel >= 0 && !G.given[sel]) { if (k === 'BACK') { val[sel] = 0; notes[sel].clear(); } else if (/^[1-6]$/.test(k)) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = +k; notes[sel].clear(); } } }
+        render(); check();
+      },
+      hint() { if (gridDone()) { const n = entry.length; if (n >= G.word.length) return false; entry.length = 0; entry.push(...G.word.slice(0, n + 1)); render(); check(); return true; } const i = sel >= 0 && !G.given[sel] && val[sel] !== G.sol[sel] ? sel : val.findIndex((v, j) => v !== G.sol[j]); if (i < 0) return false; val[i] = G.sol[i]; sel = i; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { for (let i = 0; i < 36; i++) val[i] = G.sol[i]; entry.length = 0; entry.push(...G.word); render(); check(); },
+    };
+  },
+});
+
+/* ===== shared crossword-style layout generator ===== */
+function xwCanPlace(g, dm, N, w, r0, c0, dir) {
+  const dr = dir ? 1 : 0, dc = dir ? 0 : 1, L = w.length;
+  const er = r0 + dr * (L - 1), ec = c0 + dc * (L - 1);
+  if (r0 < 0 || c0 < 0 || er >= N || ec >= N) return -1;
+  const at = (r, c) => (r < 0 || c < 0 || r >= N || c >= N) ? '' : g[r * N + c];
+  if (at(r0 - dr, c0 - dc) || at(er + dr, ec + dc)) return -1;
+  let cross = 0;
+  for (let k = 0; k < L; k++) {
+    const r = r0 + dr * k, c = c0 + dc * k, i = r * N + c;
+    if (g[i]) {
+      if (g[i] !== w[k] || (dm[i] & (dir ? 2 : 1))) return -1;
+      cross++;
+    } else if (at(r + dc, c + dr) || at(r - dc, c - dr)) return -1;
+  }
+  return cross;
+}
+function xwGen(words, N, r, target) {
+  const g = Array(N * N).fill(''), dm = Array(N * N).fill(0), placed = [];
+  const put = (w, r0, c0, dir) => {
+    for (let k = 0; k < w.length; k++) { const i = (r0 + (dir ? k : 0)) * N + c0 + (dir ? 0 : k); g[i] = w[k]; dm[i] |= dir ? 2 : 1; }
+    placed.push({ w, r: r0, c: c0, dir });
+  };
+  const ws = words.slice().sort((a, b) => b.length - a.length);
+  const first = ws.shift();
+  put(first, (N / 2) | 0, Math.max(0, ((N - first.length) / 2) | 0), 0);
+  for (let pass = 0; pass < 4 && placed.length < target; pass++) {
+    for (const w of shuffle(ws.filter(x => !placed.some(p => p.w === x)), r)) {
+      if (placed.length >= target) break;
+      const cands = [];
+      for (let dir = 0; dir < 2; dir++) for (let r0 = 0; r0 < N; r0++) for (let c0 = 0; c0 < N; c0++) if (xwCanPlace(g, dm, N, w, r0, c0, dir) >= 1) cands.push([r0, c0, dir]);
+      if (cands.length) { const c = pick(cands, r); put(w, c[0], c[1], c[2]); }
+    }
+  }
+  // trim
+  let r1 = N, r2 = -1, c1 = N, c2 = -1;
+  for (let i = 0; i < N * N; i++) if (g[i]) { const rr = (i / N) | 0, cc = i % N; r1 = Math.min(r1, rr); r2 = Math.max(r2, rr); c1 = Math.min(c1, cc); c2 = Math.max(c2, cc); }
+  const R = r2 - r1 + 1, C = c2 - c1 + 1, cells = [];
+  for (let rr = r1; rr <= r2; rr++) for (let cc = c1; cc <= c2; cc++) cells.push(g[rr * N + cc]);
+  return { R, C, cells, placed: placed.map(p => ({ w: p.w, r: p.r - r1, c: p.c - c1, dir: p.dir })) };
+}
+function xwGrid(R, C) {
+  const maxw = Math.min(C * 38, 440);
+  const grid = h('div', { class: 'xw', style: 'grid-template-columns:repeat(' + C + ',1fr);max-width:' + maxw + 'px' });
+  return grid;
+}
+function xwMoveSel(sel, k, R, C, cells) {
+  const dr = k === 'UP' ? -1 : k === 'DOWN' ? 1 : 0, dc = k === 'LEFT' ? -1 : k === 'RIGHT' ? 1 : 0;
+  let r = ((sel / C) | 0) + dr, c = (sel % C) + dc;
+  while (r >= 0 && c >= 0 && r < R && c < C) { if (cells[r * C + c]) return r * C + c; r += dr; c += dc; }
+  return sel;
+}
+
+/* ===== Codeword ===== */
+const CW_WORDS = ['ALIBI','CLUE','MOTIVE','SUSPECT','WITNESS','MYSTERY','DETECTIVE','CIPHER','SECRET','AGENT','SPY','CODE','KEY','LOCK','SAFE','VAULT','CLOAK','DAGGER','POISON','LETTER','CANDLE','SHADOW','MIDNIGHT','HIDDEN','TRAIL','THIEF','PRISON','MASK','GUARD','BRIDGE','TUNNEL','MAP','ROUTE','SIGNAL','PUZZLE','RIDDLE','TICKET','PASSPORT','BORDER','TRAIN','LONDON','PARIS','HARBOR','LAMP','FOG','STREET','WINDOW','DOOR','FLOOR','GLOVE','COAT','HAT','PIPE','VIOLIN','PARLOR','MANOR','GARDEN','CELLAR','ATTIC','SECRETS','MESSAGE','ENVELOPE','STAMP','CRIME','SCENE','PROOF','TRUTH','LIES','VERDICT','CASE','FILE','DOSSIER','TARGET','MISSION','ESCAPE','CHASE','DANGER','BADGE','RADIO','PLAN','TRAP','CLOCK','TIME','NIGHT','STORM','RAIN','FOOTPRINT','WITNESSES','QUIET','JEWEL','ZEBRA','QUARTZ','JOKER','FOX','BOX','EXIT','VIEW','WAX','HEX','JADE','QUIZ'];
+MODULES.push({
+  id: 'codeword', name: 'Codeword', badge: '1-26',
+  desc: 'Crossword where each number is a letter',
+  how: 'Every number from 1 to 26 stands for one letter, and the same number is always the same letter. Fill the crossword grid, using the revealed letters to start. Tap a square and type a letter, and every square with that number fills in. Right letters turn green and wrong ones turn red as you type.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    let G = null;
+    for (let t = 0; t < 30; t++) {
+      const cand = xwGen(shuffle(CW_WORDS, r).slice(0, 40), 10, r, [10, 12, 14][diff]);
+      if (!G || cand.placed.length > G.placed.length) G = cand;
+      if (G.placed.length >= [10, 12, 14][diff]) break;
+    }
+    const used = [...new Set(G.cells.filter(Boolean))];
+    const nums = shuffle([...Array(26).keys()].map(i => i + 1), r);
+    const numOf = {}; used.forEach((l, i) => numOf[l] = nums[i]);
+    const letOf = {}; used.forEach(l => letOf[numOf[l]] = l);
+    const usedNums = used.map(l => numOf[l]).sort((a, b) => a - b);
+    const asg = {}, given = new Set();
+    shuffle(usedNums, r).slice(0, [7, 4, 2, 0][diff]).forEach(n => { asg[n] = letOf[n]; given.add(n); });
+    const { R, C, cells } = G;
+    let sel = cells.findIndex((c, i) => c && !given.has(numOf[c])), showBad = live();
+    const grid = xwGrid(R, C), els = [];
+    for (let i = 0; i < R * C; i++) {
+      const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { sel = i; render(); } } },
+        cells[i] ? h('span', { class: 'xn', text: String(numOf[cells[i]]) }) : null, h('span', { class: 'xl' }));
+      els.push(e); grid.append(e);
+    }
+    const tray = h('div', { class: 'xtray' });
+    function render() {
+      const sn = sel >= 0 ? numOf[cells[sel]] : -1;
+      els.forEach((e, i) => {
+        if (!cells[i]) return;
+        const n = numOf[cells[i]], a = asg[n];
+        e.className = 'xc' + (i === sel ? ' sel' : '') + (n === sn && i !== sel ? ' same' : '') + (given.has(n) ? ' given' : '') + (showBad && a && !given.has(n) ? (a === cells[i] ? ' ok' : ' bad') : '');
+        e.lastChild.textContent = a || '';
+      });
+      tray.textContent = '';
+      usedNums.forEach(n => tray.append(h('span', { class: 'xt' + (n === sn ? ' cur' : '') + (showBad && asg[n] && !given.has(n) ? (asg[n] === letOf[n] ? ' ok' : ' bad') : ''), html: '<i>' + n + '</i>' + (asg[n] || '·') })));
+      ctx.markKeys(new Set(Object.values(asg)));
+    }
+    function check() { if (usedNums.every(n => asg[n] === letOf[n])) ctx.win({ note: 'Every letter cracked.' }); }
+    render();
+    return {
+      node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Code key' }), tray),
+      keys: ALPHA_KEYS,
+      onKey(k) {
+        showBad = live();
+        if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) sel = xwMoveSel(sel, k, R, C, cells);
+        else if (sel >= 0) {
+          const n = numOf[cells[sel]];
+          if (!given.has(n)) {
+            if (k === 'BACK') delete asg[n];
+            else if (/^[A-Z]$/.test(k)) { for (const m in asg) if (asg[m] === k && !given.has(+m)) delete asg[m]; if (!Object.values(asg).includes(k) || asg[n] === k) asg[n] = k; }
+          }
+        }
+        render(); check();
+      },
+      hint() {
+        let n = sel >= 0 && asg[numOf[cells[sel]]] !== letOf[numOf[cells[sel]]] ? numOf[cells[sel]] : usedNums.find(m => asg[m] !== letOf[m]);
+        if (n == null) return false;
+        for (const m in asg) if (asg[m] === letOf[n]) delete asg[m];
+        asg[n] = letOf[n]; given.add(n); render(); check(); return true;
+      },
+      check() { showBad = true; render(); },
+      solve() { usedNums.forEach(n => asg[n] = letOf[n]); render(); check(); },
+    };
+  },
+});
+
+/* ===== Fill-In (themed) ===== */
+const FI_THEMES = [
+  { t: 'Famous Detectives', w: ['HOLMES','WATSON','POIROT','MARPLE','MORSE','COLUMBO','MAIGRET','LESTRADE','ADLER','MORIARTY','HUDSON','LUPIN','WIMSEY','SPADE','MARLOWE','DREW','HASTINGS','JAPP','FLETCHER','KOJAK','CLOUSEAU','TENNISON','HARDY','LEWIS'] },
+  { t: 'Spy Gadgets and Tradecraft', w: ['CIPHER','DEADDROP','MICROFILM','BUG','WIRETAP','DISGUISE','CLOAK','DAGGER','SAFEHOUSE','CODEBOOK','SIGNAL','RADIO','PASSWORD','DECODER','CAMERA','LOCKPICK','POISON','INVISIBLE','AGENT','HANDLER','MOLE','COVER','ALIAS','DOSSIER'] },
+  { t: 'European Capitals', w: ['PARIS','ROME','MADRID','LISBON','DUBLIN','OSLO','BERLIN','VIENNA','PRAGUE','ATHENS','WARSAW','BRUSSELS','BUDAPEST','HELSINKI','STOCKHOLM','LONDON','AMSTERDAM','BERN','RIGA','SOFIA','VILNIUS','TALLINN','COPENHAGEN','ZAGREB'] },
+  { t: 'At the Crime Scene', w: ['CLUE','FOOTPRINT','FINGERPRINT','ALIBI','MOTIVE','WITNESS','SUSPECT','EVIDENCE','WEAPON','VICTIM','VERDICT','CULPRIT','LOOTED','LOCKED','BROKEN','WINDOW','TRAIL','SAMPLE','TAPE','BADGE','CUFFS','LAB','CASE','SCENE'] },
+  { t: 'Famous French Women', w: ['COLETTE','PIAF','CURIE','SAND','CHANEL','BARDOT','DENEUVE','BINOCHE','COTILLARD','ANTOINETTE','EDITH','COCO','SIMONE','BRIGITTE','CATHERINE','JEANNE','ADELE','JULIETTE','MARGUERITE','AMELIE','BERNHARDT','ARDANT','BEAUVOIR','VEIL','LENGLEN','CAMILLE','CLAUDEL','LOUISE'] },
+  { t: 'Mystery Settings', w: ['MANOR','LIBRARY','CELLAR','ATTIC','GARDEN','STUDY','BALLROOM','SALOON','KITCHEN','HALLWAY','TOWER','DUNGEON','HARBOR','TRAIN','HOTEL','THEATRE','MUSEUM','ISLAND','LIGHTHOUSE','CHURCH','CASTLE','BRIDGE','STATION','PARLOR'] },
+  { t: 'Famous Spies and Codebreakers', w: ['TURING','BOND','SMILEY','BOURNE','HARI','PHILBY','SORGE','ENIGMA','BLETCHLEY','MARPLE','HALE','ANDRE','FLEMING','CHURCHILL','MORSE','RIVEST','SHAMIR','FRIEDMAN','YARDLEY','HAYDEN'] },
+];
+MODULES.push({
+  id: 'fillin', name: 'Fill-In', badge: 'ABC',
+  desc: 'Fit the themed words into the grid',
+  how: 'Every word on the list fits into the grid exactly once, across or down, crossing the others where letters match. Tap a square and type to place letters. Use the length of each word and the letters where words cross to work out where each one goes. Each case has its own theme.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const theme = pick(FI_THEMES, r);
+    let G = null;
+    const want = [7, 9, 11, 13][diff];
+    for (let t = 0; t < 30; t++) {
+      const cand = xwGen(shuffle(theme.w, r).slice(0, 18), 11, r, want);
+      if (!G || cand.placed.length > G.placed.length) G = cand;
+      if (G.placed.length >= want) break;
+    }
+    const { R, C, cells, placed } = G;
+    const words = placed.map(p => p.w);
+    const val = Array(R * C).fill(''), given = new Set();
+    if (diff === 0) placed.forEach(p => { const i = p.r * C + p.c; val[i] = cells[i]; given.add(i); });
+    let sel = cells.findIndex((c, i) => c && !given.has(i)), showBad = live(), dir = 'h';
+    const grid = xwGrid(R, C), els = [];
+    for (let i = 0; i < R * C; i++) {
+      const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { if (sel === i) dir = dir === 'h' ? 'v' : 'h'; sel = i; render(); } } }, h('span', { class: 'xl' }));
+      els.push(e); grid.append(e);
+    }
+    const list = h('div', { class: 'wlist' });
+    function runs() {
+      const out = [];
+      for (let rr = 0; rr < R; rr++) { let s = ''; for (let cc = 0; cc <= C; cc++) { const ch = cc < C ? (cells[rr * C + cc] ? (val[rr * C + cc] || '_') : '|') : '|'; if (ch === '|') { if (s.length > 1) out.push(s); s = ''; } else s += ch; } }
+      for (let cc = 0; cc < C; cc++) { let s = ''; for (let rr = 0; rr <= R; rr++) { const ch = rr < R ? (cells[rr * C + cc] ? (val[rr * C + cc] || '_') : '|') : '|'; if (ch === '|') { if (s.length > 1) out.push(s); s = ''; } else s += ch; } }
+      return out;
+    }
+    function render() {
+      const rs = runs();
+      els.forEach((e, i) => {
+        if (!cells[i]) return;
+        e.className = 'xc' + (i === sel ? ' sel' : '') + (given.has(i) ? ' given' : '') + (showBad && val[i] && !given.has(i) ? (val[i] === cells[i] ? ' ok' : ' bad') : '');
+        e.firstChild.textContent = val[i];
+      });
+      list.textContent = '';
+      [...words].sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).forEach(w => list.append(h('span', { class: 'chip' + (rs.includes(w) ? ' done' : ''), text: w })));
+    }
+    function check() {
+      const rs = runs();
+      if (val.every((v, i) => !cells[i] || v) && rs.every(x => words.includes(x)) && words.every(w => rs.includes(w))) ctx.win({ note: 'All ' + words.length + ' words placed.' });
+    }
+    render();
+    return {
+      node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Theme: ' + theme.t }), list),
+      keys: ALPHA_KEYS,
+      onKey(k) {
+        showBad = live();
+        if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) { dir = k === 'UP' || k === 'DOWN' ? 'v' : 'h'; sel = xwMoveSel(sel, k, R, C, cells); }
+        else if (sel >= 0) {
+          const nb = (i, d, sgn) => { const r = (i / C) | 0, c = i % C, rr = r + (d === 'v' ? sgn : 0), cc = c + (d === 'h' ? sgn : 0); return rr >= 0 && cc >= 0 && rr < R && cc < C && cells[rr * C + cc] ? rr * C + cc : -1; };
+          const step = sgn => { let d = dir; if (nb(sel, d, sgn) < 0 && nb(sel, d === 'h' ? 'v' : 'h', sgn) >= 0 && nb(sel, d, -sgn) < 0) d = d === 'h' ? 'v' : 'h'; dir = d; let i = nb(sel, d, sgn); while (i >= 0 && given.has(i)) i = nb(i, d, sgn); if (i >= 0) sel = i; };
+          if (k === 'BACK') { if (!given.has(sel)) { if (val[sel]) val[sel] = ''; else { step(-1); if (!given.has(sel)) val[sel] = ''; } } else step(-1); }
+          else if (/^[A-Z]$/.test(k) && !given.has(sel)) { val[sel] = k; step(1); }
+        }
+        render(); check();
+      },
+      hint() { const i = sel >= 0 && !given.has(sel) && val[sel] !== cells[sel] ? sel : cells.findIndex((c, j) => c && val[j] !== c); if (i < 0) return false; val[i] = cells[i]; given.add(i); sel = i; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { cells.forEach((c, i) => { if (c) val[i] = c; }); render(); check(); },
+    };
+  },
+});
+
+/* ===== Word Columns ===== */
+MODULES.push({
+  id: 'wordcolumns', name: 'Word Columns', badge: '|||',
+  desc: 'Drop the letters into place to rebuild a quote',
+  how: 'A quote has been written in rows, then its letters were shuffled within their own columns. Each column lists its letters at the top. Fill the grid so the rows read as a quote, with black squares marking the gaps between words.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const W = 12;
+    const q = pick(QUOTES.filter(x => x.t.split(' ').every(w => w.replace(/[^A-Za-z]/g, '').length <= W) && x.t.replace(/[^A-Za-z]/g, '').length <= (diff === 3 ? 64 : 52)), r);
+    const words = q.t.split(' ').map(w => w.replace(/[^A-Za-z]/g, '').toUpperCase()).filter(Boolean);
+    const rows = []; let line = '';
+    for (const w of words) { if (line && (line + w).length + 1 > W) { rows.push(line); line = ''; } line += (line ? ' ' : '') + w; if (false) break; }
+    if (line) rows.push(line);
+    const R = rows.length;
+    const sol = []; rows.forEach(l => { for (let c = 0; c < W; c++) sol.push(l[c] && l[c] !== ' ' ? l[c] : ''); });
+    const val = Array(R * W).fill(''), given = new Set();
+    const letterCells = sol.map((c, i) => c ? i : -1).filter(i => i >= 0);
+    shuffle(letterCells, r).slice(0, [Math.round(letterCells.length * 0.3), Math.round(letterCells.length * 0.12), 0, 0][diff]).forEach(i => { val[i] = sol[i]; given.add(i); });
+    const bank = []; for (let c = 0; c < W; c++) { const b = []; for (let rr = 0; rr < R; rr++) { const i = rr * W + c; if (sol[i]) b.push(sol[i]); } bank.push(b.sort()); }
+    let sel = sol.findIndex((c, i) => c && !given.has(i)), showBad = live();
+    const bankEl = h('div', { class: 'wcbank', style: 'grid-template-columns:repeat(' + W + ',1fr)' });
+    const grid = h('div', { class: 'xw', style: 'grid-template-columns:repeat(' + W + ',1fr);max-width:440px' });
+    const els = [];
+    for (let i = 0; i < R * W; i++) { const e = h('div', { class: 'xc' + (sol[i] ? '' : ' blk'), onclick: () => { if (sol[i]) { sel = i; render(); } } }, h('span', { class: 'xl' })); els.push(e); grid.append(e); }
+    const attr = h('div', { class: 'attrib' });
+    function colUse(c) { const m = {}; for (let rr = 0; rr < R; rr++) { const v = val[rr * W + c]; if (v) m[v] = (m[v] || 0) + 1; } return m; }
+    function render() {
+      const over = new Set();
+      for (let c = 0; c < W; c++) { const use = colUse(c), have = {}; bank[c].forEach(l => have[l] = (have[l] || 0) + 1); for (let rr = 0; rr < R; rr++) { const i = rr * W + c; if (val[i] && use[val[i]] > (have[val[i]] || 0)) over.add(i); } }
+      els.forEach((e, i) => { if (!sol[i]) return; e.className = 'xc' + (i === sel ? ' sel' : '') + (given.has(i) ? ' given' : '') + (over.has(i) || (showBad && val[i] && val[i] !== sol[i]) ? ' bad' : (showBad && val[i] && !given.has(i) ? ' ok' : '')); e.firstChild.textContent = val[i]; });
+      bankEl.textContent = '';
+      for (let c = 0; c < W; c++) { const use = colUse(c), left = Object.assign({}, use); const col = h('div', { class: 'wcc' }); bank[c].forEach(l => { const d = left[l] > 0; if (d) left[l]--; col.append(h('span', { class: d ? 'dim' : '', text: l })); }); bankEl.append(col); }
+    }
+    function check() { if (sol.every((c, i) => !c || val[i] === c)) { attr.textContent = '— ' + q.a; ctx.win({ note: '— ' + q.a }); } }
+    render();
+    return {
+      node: h('div', {}, bankEl, grid, attr),
+      keys: ALPHA_KEYS,
+      onKey(k) {
+        showBad = live();
+        if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) sel = xwMoveSel(sel, k, R, W, sol);
+        else if (sel >= 0 && !given.has(sel)) { if (k === 'BACK') val[sel] = ''; else if (/^[A-Z]$/.test(k)) { val[sel] = k; let n = sel + 1; while (n < R * W && (!sol[n] || given.has(n))) n++; if (n < R * W && ((n / W) | 0) === ((sel / W) | 0)) sel = n; } }
+        render(); check();
+      },
+      hint() { const i = sel >= 0 && !given.has(sel) && val[sel] !== sol[sel] ? sel : sol.findIndex((c, j) => c && val[j] !== c); if (i < 0) return false; val[i] = sol[i]; given.add(i); sel = i; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { sol.forEach((c, i) => { if (c) val[i] = c; }); render(); check(); },
+    };
+  },
+});
+
+/* ===== Cross Count (Kakuro-style) ===== */
+function genKK(seed, diff) {
+  const N = diff === 0 ? 5 : 6;
+  for (let att = 0; att < 400; att++) {
+    const r = rngFrom(seed + att * 31);
+    const white = Array(N * N).fill(false);
+    for (let rr = 1; rr < N; rr++) for (let cc = 1; cc < N; cc++) white[rr * N + cc] = r() > 0.24;
+    let ch = true;
+    while (ch) {
+      ch = false;
+      for (let i = 0; i < N * N; i++) if (white[i]) {
+        const rr = (i / N) | 0, cc = i % N;
+        const hh = (cc > 0 && white[i - 1]) || (cc < N - 1 && white[i + 1]);
+        const vv = (rr > 0 && white[i - N]) || (rr < N - 1 && white[i + N]);
+        if (!hh || !vv) { white[i] = false; ch = true; }
+      }
+    }
+    const wc = white.filter(Boolean).length;
+    if (wc < (diff === 0 ? 9 : diff === 3 ? 19 : 14)) continue;
+    // runs
+    const runs = [], hr = Array(N * N).fill(-1), vr = Array(N * N).fill(-1);
+    for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
+      const i = rr * N + cc;
+      if (white[i] && !(cc > 0 && white[i - 1])) { const cs = []; let c2 = cc; while (c2 < N && white[rr * N + c2]) { cs.push(rr * N + c2); c2++; } const k = runs.length; runs.push({ cells: cs, dir: 'h', start: i - 1 }); cs.forEach(x => hr[x] = k); }
+      if (white[i] && !(rr > 0 && white[i - N])) { const cs = []; let r2 = rr; while (r2 < N && white[r2 * N + cc]) { cs.push(r2 * N + cc); r2++; } const k = runs.length; runs.push({ cells: cs, dir: 'v', start: i - N }); cs.forEach(x => vr[x] = k); }
+    }
+    if (runs.some(x => x.cells.length > 5)) continue;
+    const order = []; for (let i = 0; i < N * N; i++) if (white[i]) order.push(i);
+    const sol = Array(N * N).fill(0);
+    const fits = (g, i, d) => { for (const k of [hr[i], vr[i]]) for (const x of runs[k].cells) if (x !== i && g[x] === d) return false; return true; };
+    let ok = false;
+    let stp = 0; (function fill(p) { if (p === order.length) { ok = true; return; } if (++stp > 20000) return; for (const d of shuffle([1,2,3,4,5,6,7,8,9], r)) { if (fits(sol, order[p], d)) { sol[order[p]] = d; fill(p + 1); if (ok) return; sol[order[p]] = 0; } } })(0);
+    if (!ok) continue;
+    runs.forEach(x => x.sum = x.cells.reduce((a, c) => a + sol[c], 0));
+    const count = (given) => {
+      const g = given.slice(); let n = 0, nodes = 0;
+      (function rec(p) {
+        if (n > 1) return;
+        if (++nodes > 60000) { n = 2; return; }
+        if (p === order.length) { n++; return; }
+        const i = order[p];
+        if (g[i]) { rec(p + 1); return; }
+        for (let d = 1; d <= 9; d++) {
+          if (!fits(g, i, d)) continue;
+          g[i] = d;
+          let bad = false;
+          for (const k of [hr[i], vr[i]]) { const run = runs[k]; let s = 0, full = true; for (const x of run.cells) { if (g[x]) s += g[x]; else full = false; } if (s > run.sum || (full && s !== run.sum)) { bad = true; break; } }
+          if (!bad) rec(p + 1);
+          g[i] = 0;
+        }
+      })(0);
+      return n;
+    };
+    const given = Array(N * N).fill(0);
+    let tries = 0;
+    while (count(given) !== 1 && tries++ < 8) { const free = order.filter(i => !given[i]); const i = pick(free, r); given[i] = sol[i]; }
+    if (count(given) !== 1) continue;
+    return { N, white, runs, hr, vr, sol, given, order };
+  }
+  return null;
+}
+MODULES.push({
+  id: 'crosscount', name: 'Cross Count', badge: '+=',
+  desc: 'Fill the grid with digits that add up',
+  how: 'Fill every white square with a digit from 1 to 9. The number at the top of a clue square is the total for the run of squares across to its right. The number at the bottom is the total for the run down below it. A digit can only be used once within each run.',
+  create(seed, level, ctx, diff) {
+    const G = genKK(seed, diff), N = G.N;
+    const val = G.given.slice();
+    let sel = G.order.find(i => !G.given[i]), showBad = live();
+    const grid = h('div', { class: 'xw kk', style: 'grid-template-columns:repeat(' + N + ',1fr);max-width:' + Math.min(N * 56, 380) + 'px' });
+    const els = [];
+    const notes = Array.from({ length: N * N }, () => new Set()); let pencil = false;
+    for (let i = 0; i < N * N; i++) {
+      let e;
+      if (G.white[i]) e = h('div', { class: 'xc', onclick: () => { sel = i; render(); } }, h('span', { class: 'xl' }), h('span', { class: 'nt' }));
+      else {
+        const rr = (i / N) | 0, cc = i % N;
+        const across = G.runs.find(x => x.dir === 'h' && x.start === i), down = G.runs.find(x => x.dir === 'v' && x.start === i);
+        e = h('div', { class: 'xc blk' + (across || down ? ' kb' : '') }, h('span', { class: 'ka', text: across ? String(across.sum) : '' }), h('span', { class: 'kd', text: down ? String(down.sum) : '' }));
+      }
+      els.push(e); grid.append(e);
+    }
+    function bad() {
+      const b = new Set();
+      G.runs.forEach(run => {
+        const seen = {}; let s = 0, full = true;
+        run.cells.forEach(c => { if (val[c]) { s += val[c]; if (seen[val[c]]) { b.add(c); b.add(seen[val[c]]); } else seen[val[c]] = c; } else full = false; });
+        if (s > run.sum || (full && s !== run.sum)) run.cells.forEach(c => b.add(c));
+      });
+      return b;
+    }
+    function render() {
+      const bd = bad();
+      G.order.forEach(i => { els[i].className = 'xc' + (i === sel ? ' sel' : '') + (G.given[i] ? ' given' : '') + (bd.has(i) || (showBad && val[i] && val[i] !== G.sol[i]) ? ' bad' : (showBad && val[i] && !G.given[i] ? ' ok' : '')); els[i].firstChild.textContent = val[i] || ''; els[i].lastChild.textContent = val[i] ? '' : [...notes[i]].sort().join(''); });
+    }
+    function check() {
+      if (G.order.every(i => val[i]) && bad().size === 0) ctx.win({ note: 'Every run adds up.' });
+    }
+    render();
+    return {
+      node: grid,
+      noPad: true,
+      keys: { rows: [['1','2','3','4','5'], ['6','7','8','9'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] },
+      onKey(k) {
+        showBad = live();
+        if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) sel = xwMoveSel(sel, k, N, N, G.white.map(x => x ? 'x' : ''));
+        else if (sel >= 0 && !G.given[sel]) { if (k === 'BACK') { val[sel] = 0; notes[sel].clear(); } else if (/^[1-9]$/.test(k)) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = +k; notes[sel].clear(); } } }
+        render(); check();
+      },
+      hint() { const i = sel != null && !G.given[sel] && val[sel] !== G.sol[sel] ? sel : G.order.find(j => val[j] !== G.sol[j]); if (i == null) return false; val[i] = G.sol[i]; G.given[i] = G.sol[i]; sel = i; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { G.order.forEach(i => val[i] = G.sol[i]); render(); check(); },
+    };
+  },
+});
+
+/* ===== Wacky Wordy (rebus) ===== */
+const WW_ITEMS = (() => {
+  const L = [];
+  const over = [['MIND', 'MATTER', 'mind over matter'], ['MAN', 'BOARD', 'man overboard'], ['HEAD', 'HEELS', 'head over heels'], ['HAND', 'HAND', 'hand over hand']];
+  over.forEach(o => L.push({ k: 'stack', top: o[0], bot: o[1], a: o[2] }));
+  L.push({ k: 'stack', top: 'WEAR', bot: 'LONG', a: 'long underwear' });
+  L.push({ k: 'stack', top: 'STAND', bot: 'I', a: 'I understand' });
+  L.push({ k: 'stack', top: 'GROUND', bot: 'ROAD', a: 'road underground', alt: ['underground road'] });
+  [['4 GIVE', 'forgive'], ['4 GOT', 'forgot'], ['4 TUNE', 'fortune'], ['4 CAST', 'forecast'], ['2 GETHER', 'together'], ['2 DAY', 'today'], ['2 MORROW', 'tomorrow'], ['2 NIGHT', 'tonight'], ['SK 8', 'skate'], ['GR 8', 'great'], ['L 8', 'late'], ['W 8', 'wait'], ['H 8', 'hate'], ['D 8', 'date'], ['STR 8', 'straight'], ['4 SALE', 'for sale'], ['4 EVER', 'forever'], ['4 WARD', 'forward']].forEach(x => L.push({ k: 'line', text: x[0], a: x[1] }));
+  L.push({ k: 'line', text: 'BAN ANA', a: 'banana split' });
+  L.push({ k: 'line', text: 'LE   VEL', a: 'split level' });
+  L.push({ k: 'line', text: 'CYCLE CYCLE CYCLE', a: 'tricycle' });
+  L.push({ k: 'line', text: 'PAIR OF DICE', a: 'paradise' });
+  L.push({ k: 'line', text: 'DRAWKCAB', a: 'backward' });
+  L.push({ k: 'line', text: 'EVOL', a: 'love backwards', alt: ['evol reversed', 'love reversed', 'backwards love'] });
+  L.push({ k: 'lines', text: 'READING', a: 'reading between the lines' });
+  L.push({ k: 'line', text: 'TOP SECRET', cls: 'rbbar', a: 'bar top secret', alt: ['top secret redacted'] });
+  L.push({ k: 'line', text: 'S T O P', a: 'spaced out', alt: ['stop spaced out', 'spaced stop'] });
+  L.push({ k: 'line', text: 'TOUCH', cls: 'rbbig', a: 'big touch', alt: ['touch big'] });
+  return L.filter(x => !(x.cls));
+})();
+const wwNorm = s => s.toUpperCase().replace(/[^A-Z]/g, '');
+MODULES.push({
+  id: 'wacky', name: 'Wacky Wordy', badge: '4 U',
+  desc: 'Picture puzzles: what phrase is hiding?',
+  how: 'Each box is a visual riddle. The way the words are arranged, spaced or written is a clue to a word or saying. Type the phrase without spaces. For example, the word MAN stacked above the word BOARD reads: man over board.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [3, 4, 4, 5][diff];
+    const items = shuffle(WW_ITEMS, r).slice(0, n);
+    const rows = items.map(it => {
+      const ans = wwNorm(it.a), accept = [ans].concat((it.alt || []).map(wwNorm));
+      return { label: '', clue: '', len: Math.max(...accept.map(x => x.length)), free: true, answer: ans, ok: s => accept.includes(s), _it: it };
+    });
+    const wr = WordRows(rows, ctx);
+    // inject visuals into each row
+    [...wr.node.children].forEach((el, i) => {
+      const it = items[i];
+      let vis;
+      if (it.k === 'stack') vis = h('div', { class: 'rb stack' }, h('div', { text: it.top }), h('div', { text: it.bot }));
+      else if (it.k === 'lines') vis = h('div', { class: 'rb lines' }, h('span', { text: it.text }));
+      else vis = h('div', { class: 'rb', style: 'white-space:pre' }, h('span', { text: it.text }));
+      el.insertBefore(vis, el.firstChild);
+    });
+    return Object.assign(wr, { keys: ALPHA_KEYS });
+  },
+});
+
+/* ===== Interception ===== */
+const IC_MSGS = ['MEET ME AT THE OLD BRIDGE AT MIDNIGHT', 'THE PACKAGE IS HIDDEN BEHIND THE CLOCK', 'BURN THE LETTER AND LEAVE BY THE BACK DOOR', 'TRUST NO ONE AT THE EMBASSY TONIGHT', 'THE KEY IS UNDER THE BLUE FLOWERPOT', 'WATCH THE HARBOR FOR A RED SAILBOAT', 'THE GENERAL ARRIVES ON THE EARLY TRAIN', 'SEND THE PASSWORD BY CARRIER PIGEON', 'DO NOT OPEN THE SAFE UNTIL SUNRISE', 'THE DETECTIVE IS FOLLOWING OUR FOOTPRINTS', 'TAKE THE SECOND TUNNEL TO THE CELLAR', 'ALL AGENTS REPORT TO THE LIBRARY AT NOON', 'THE FOG WILL COVER OUR ESCAPE ROUTE', 'LEAVE THE MAP IN THE HOLLOW OAK TREE', 'CHANGE THE CODE BEFORE THE NEXT MESSAGE'];
+MODULES.push({
+  id: 'interception', name: 'Interception', badge: '~~~',
+  desc: 'Strip the static out of intercepted messages',
+  how: 'Enemy radio static has been mixed into each message. A fake letter was added after every group of letters, and the pattern is given at the top of the puzzle. Cross out the static letters and type the real message without spaces.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [3, 3, 4, 4][diff], gap = [4, 5, 3, 3][diff];
+    const rows = shuffle(IC_MSGS, r).slice(0, n).map((m, i) => {
+      const clean = m.replace(/ /g, ''), noisy = [];
+      for (let k = 0; k < clean.length; k++) { noisy.push(clean[k]); if ((k + 1) % (gap - 1) === 0) { let x; do { x = ALPHA[Math.floor(r() * 26)]; } while (x === clean[k]); noisy.push(x); } }
+      const grp = diff === 0 ? gap : 5;
+      const parts = []; for (let k = 0; k < noisy.length; k += grp) parts.push(noisy.slice(k, k + grp).join(''));
+      return { label: 'Message ' + (i + 1), clue: parts.join(' '), len: clean.length, free: true, answer: clean };
+    });
+    const wr = WordRows(rows, ctx);
+    const rule = diff === 0 ? 'The last letter of every group of ' + gap + ' is static.' : 'Every ' + gap + 'th letter is static. Count straight through, ignoring the spaces between groups.';
+    return Object.assign(wr, { node: h('div', {}, h('div', { class: 'theme', text: rule }), wr.node), keys: ALPHA_KEYS });
+  },
+});
+
+/* ===== Famous Last Lines ===== */
+const FL_ITEMS = [
+  ['Moby-Dick', '...and the great shroud of the sea rolled on as it rolled five thousand ____ ago.', 'YEARS'],
+  ['Adventures of Huckleberry Finn', '...I been there ____.', 'BEFORE'],
+  ['Frankenstein', 'He was soon borne away by the waves, and lost in darkness and ____.', 'DISTANCE'],
+  ['Wuthering Heights', '...the sleepers in that quiet ____.', 'EARTH'],
+  ['Pride and Prejudice', '...had been the means of ____ them.', 'UNITING'],
+  ['Romeo and Juliet', 'For never was a story of more woe / Than this of Juliet and her ____.', 'ROMEO'],
+  ['Hamlet', 'Go, bid the soldiers ____.', 'SHOOT'],
+  ['A Tale of Two Cities', 'It is a far, far better ____ that I go to than I have ever known.', 'REST'],
+  ['Great Expectations', 'I saw no ____ of another parting from her.', 'SHADOW'],
+  ['Alice in Wonderland', '...remembering her own child-life, and the happy summer ____.', 'DAYS'],
+  ['Treasure Island', '"Pieces of eight! Pieces of ____!"', 'EIGHT'],
+  ['A Christmas Carol', '...God bless Us, Every ____!', 'ONE'],
+];
+MODULES.push({
+  id: 'lastlines', name: 'Famous Last Lines', badge: '“ ”',
+  desc: 'Finish the closing line of a classic',
+  how: 'Each line is the ending of a famous classic, with its last word missing. The title is your clue. Type the missing word. On Easy the first letter is given.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const n = [4, 4, 5, 5][diff];
+    const rows = shuffle(FL_ITEMS, r).slice(0, n).map(it => ({
+      label: diff === 3 ? '' : it[0], clue: it[1], len: it[2].length, answer: it[2], free: diff >= 2,
+      prefill: diff === 0 ? it[2][0] : null,
+    }));
+    rows.forEach(x => { if (x.free) x.len = x.answer.length; });
+    const wr = WordRows(rows, ctx);
+    return Object.assign(wr, { keys: ALPHA_KEYS });
+  },
+});
+
+/* ===== Box Code (letters into 26 numbered boxes) ===== */
+const BX_THEMES = [
+  { t: 'French Women', hid: ['ODILE','LUCIE','AGNES','CHLOE','EDITH','FLEUR','ALICE','MARIE'], w: ['ADELE','AGNES','ALICE','AMELIE','ANNETTE','ARLETTE','AURORE','BEATRICE','BRIGITTE','CAMILLE','CAROLINE','CATHERINE','CECILE','CHANTAL','CHARLOTTE','CLAUDETTE','CLEMENCE','COLETTE','CORINNE','DANIELLE','DELPHINE','DENISE','DOMINIQUE','ELISE','ELODIE','EMILIE','ESTELLE','EVELYNE','FRANCOISE','GENEVIEVE','GISELLE','HELENE','ISABELLE','JACQUELINE','JEANNE','JOSEPHINE','JULIETTE','LAURENCE','LOUISE','MADELEINE','MARGUERITE','MARTINE','MONIQUE','MURIEL','NADINE','NATHALIE','NICOLE','PASCALE','PAULETTE','SIMONE','SOPHIE','SUZANNE','SUZETTE','SYLVIE','VALERIE','VERONIQUE','VIVIANE','YVETTE','YVONNE'] },
+  { t: 'Famous Detectives', hid: ['MORSE','FROST','ADLER','SPADE','LEWIS','QUINN'].slice(0, 5), w: ['HOLMES','WATSON','POIROT','MARPLE','COLUMBO','MAIGRET','LESTRADE','MORIARTY','HUDSON','LUPIN','WIMSEY','MARLOWE','HASTINGS','JAPP','FLETCHER','KOJAK','CLOUSEAU','TENNISON','HARDY','BROWN','ROCKFORD','MAGNUM','CANNON','REBUS','DALGLIESH','BARNABY','TAGGART','WEXFORD','ALLEYN','CAMPION','THORNDYKE','TRENT','CHAN','COLBY','JESSICA','QUIGLEY','ZAMBINI','BLACKWELL','VAUGHN','GIDEON'] },
+  { t: 'Spy Tradecraft', hid: ['CODES','AGENT','CLOAK','RADIO','BADGE'], w: ['CIPHER','DEADDROP','MICROFILM','BUG','WIRETAP','DISGUISE','DAGGER','SAFEHOUSE','CODEBOOK','SIGNAL','PASSWORD','DECODER','CAMERA','LOCKPICK','POISON','INVISIBLE','HANDLER','MOLE','COVER','ALIAS','DOSSIER','BRIEFCASE','TRENCHCOAT','SNIPER','BORDER','EMBASSY','DEFECTOR','SLEEPER','MISSION','TARGET','ESCAPE','INFORMANT','ASSET','RECRUIT','SECRET','DOUBLE','KEYHOLE','JAMMER','QUARRY','ZIPLINE','WAXSEAL'] },
+  { t: 'World Capitals', hid: ['PARIS','DELHI','CAIRO','SEOUL','HANOI'], w: ['ROME','OSLO','LISBON','MADRID','DUBLIN','BERLIN','VIENNA','PRAGUE','ATHENS','WARSAW','BRUSSELS','BUDAPEST','HELSINKI','STOCKHOLM','LONDON','AMSTERDAM','BERN','RIGA','SOFIA','VILNIUS','TALLINN','COPENHAGEN','ZAGREB','TOKYO','LIMA','MOSCOW','BEIJING','OTTAWA','CANBERRA','JAKARTA','NAIROBI','BANGKOK','HAVANA','SANTIAGO','CARACAS','KABUL','BAGHDAD','TEHRAN','DAMASCUS','RABAT','TUNIS','ALGIERS','WELLINGTON','QUITO'] },
+  { t: 'Mystery Settings', hid: ['HOTEL','TOWER','STUDY','MANOR','CELLAR'].slice(0, 5), w: ['LIBRARY','ATTIC','GARDEN','BALLROOM','KITCHEN','HALLWAY','DUNGEON','HARBOR','TRAIN','THEATRE','MUSEUM','ISLAND','LIGHTHOUSE','CHURCH','CASTLE','BRIDGE','STATION','PARLOR','SALOON','PANTRY','GREENHOUSE','BASEMENT','VILLA','QUARRY','JUNGLE','AIRPORT','MONASTERY','WORKSHOP','PIER','BOATHOUSE','OBSERVATORY','KENNEL','VAULT','COURTYARD','TEAHOUSE','CHAPEL'] },
+];
+function genBX(seed, diff) {
+  for (let att = 0; att < 400; att++) {
+    const r = rngFrom(seed + att * 977);
+    const th = pick(BX_THEMES, r);
+    const H = pick(th.hid, r);
+    if (new Set(H).size !== 5) continue;
+    const pool = th.w.filter(x => x !== H);
+    const chosen = [];
+    for (const l of H) if (!chosen.some(w => w.includes(l))) { const c = pool.filter(w => w.includes(l) && !chosen.includes(w)); if (!c.length) { chosen.length = 0; break; } chosen.push(pick(c, r)); }
+    if (!chosen.length && ![...H].every(l => false)) { /* H letters may already be covered; empty is fine only if all covered */ }
+    while (chosen.length < 8) chosen.push(pick(pool.filter(w => !chosen.includes(w)), r));
+    let ok = false;
+    for (let step = 0; step < 18; step++) {
+      const U = [...new Set(chosen.join(''))];
+      const sig = {}; U.forEach(l => { const k = chosen.map((w, i) => w.includes(l) ? i : -1).filter(i => i >= 0).join(','); (sig[k] = sig[k] || []).push(l); });
+      const groups = Object.values(sig).filter(g => g.length > 1);
+      if (![...H].every(l => U.includes(l))) break;
+      if (!groups.length) { ok = true; break; }
+      const g = pick(groups, r);
+      const cands = pool.filter(w => !chosen.includes(w) && g.some(l => w.includes(l)) && !g.every(l => w.includes(l)));
+      if (!cands.length) break;
+      chosen.push(pick(cands, r));
+    }
+    if (!ok) continue;
+    const wantW = [15, 13, 11, 9][diff];
+    while (chosen.length < wantW) { const c = pool.filter(w => !chosen.includes(w)); if (!c.length) break; chosen.push(pick(c, r)); }
+    const U = [...new Set(chosen.join(''))];
+    const Z = ALPHA.filter(l => !U.includes(l));
+    if (Z.length > 9) continue;
+    const rest = shuffle(U.filter(l => !H.includes(l)), r);
+    const boxes = [...H.split(''), ...rest, ...Z];
+    if (boxes.length !== 26) continue;
+    const words = chosen.map(w => ({ w, boxes: [...new Set(w)].map(l => boxes.indexOf(l)).sort((a, b) => a - b) }));
+    const given = new Set(); for (let i = 26 - Z.length; i < 26; i++) given.add(i);
+    return { theme: th.t, H, boxes, words: words.sort((a, b) => (a.w < b.w ? -1 : 1)), given, Z };
+  }
+  return null;
+}
+MODULES.push({
+  id: 'boxcode', name: 'Box Code', badge: '1-26',
+  desc: 'Place the alphabet into 26 numbered boxes',
+  how: 'Each of the 26 boxes holds a different letter of the alphabet. Each name lists the box numbers where its letters sit, in no particular order. The unused letters are already placed for you. Work out every box. When you are finished, the shaded boxes spell another name from the theme. Tip: compare two names that share all but one letter.',
+  create(seed, level, ctx, diff) {
+    const G = genBX(seed, diff);
+    const val = Array(26).fill(''); const given = new Set(G.given);
+    G.given.forEach(i => val[i] = G.boxes[i]);
+    const extra = [0, 0, 0]; // optional extra starter boxes
+    const startN = [3, 1, 0, 0][diff];
+    shuffle([...Array(26).keys()].filter(i => i >= 5 && !given.has(i)), rngFrom(seed + 5)).slice(0, startN).forEach(i => { val[i] = G.boxes[i]; given.add(i); });
+    let sel = val.findIndex((v, i) => !v), showBad = live();
+    const boxEls = [], grid = h('div', { class: 'bxg' });
+    const mk = i => {
+      const e = h('div', { class: 'bxc', onclick: () => { sel = i; render(); } }, h('span', { class: 'bxl' }));
+      boxEls[i] = e; return h('div', { class: 'bxp' }, h('span', { class: 'bxn', text: String(i + 1) }), e);
+    };
+    for (let i = 0; i < 26; i++) grid.append(mk(i));
+    const list = h('div', { class: 'bxlist' });
+    function bad() {
+      const b = new Set();
+      for (let i = 0; i < 26; i++) { const l = val[i]; if (!l) continue;
+        G.words.forEach(wd => { const inW = wd.w.includes(l), inB = wd.boxes.includes(i); if (inW !== inB) b.add(i); });
+        if (val.indexOf(l) !== i) b.add(i);
+      }
+      return b;
+    }
+    function render() {
+      const bd = bad();
+      for (let i = 0; i < 26; i++) boxEls[i].className = 'bxc' + (i < 5 ? ' shade' : '') + (i === sel ? ' sel' : '') + (given.has(i) ? ' given' : '') + (showBad && val[i] && !given.has(i) ? (val[i] === G.boxes[i] ? ' ok' : ' bad') : '');
+      for (let i = 0; i < 26; i++) boxEls[i].firstChild.textContent = val[i];
+      list.textContent = '';
+      G.words.forEach(wd => {
+        const done = wd.boxes.every(b => val[b] && wd.w.includes(val[b])) && new Set(wd.boxes.map(b => val[b])).size === wd.boxes.length;
+        list.append(h('div', { class: 'bxw' + (done ? ' done' : '') }, h('b', { text: wd.w + ': ' }), wd.boxes.map(b => b + 1).join(', ')));
+      });
+      ctx.markKeys(new Set(val.filter(Boolean)));
+    }
+    function check() { if (val.every((v, i) => v === G.boxes[i])) ctx.win({ note: 'The shaded boxes spell ' + G.H + '.' }); }
+    render();
+    const unused = h('div', { class: 'bxun', text: 'Unused letters: ' + G.Z.join(', ') + ' (placed for you).' });
+    return {
+      node: h('div', { class: 'bxsplit' }, h('div', { class: 'bxleft' }, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), unused, h('div', { class: 'mmhead', text: 'Where the letters are' }), list), grid),
+      keys: ALPHA_KEYS,
+      onKey(k) {
+        showBad = live();
+        if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(25, sel + 1);
+        else if (k === 'UP') sel = Math.max(0, sel - 4); else if (k === 'DOWN') sel = Math.min(25, sel + 4);
+        else if (sel >= 0 && !given.has(sel)) {
+          if (k === 'BACK') val[sel] = '';
+          else if (/^[A-Z]$/.test(k)) { for (let i = 0; i < 26; i++) if (val[i] === k && !given.has(i)) val[i] = ''; if (!val.some((v, i) => v === k && given.has(i))) { val[sel] = k; let n = sel + 1; while (n < 26 && (val[n] || given.has(n))) n++; if (n < 26) sel = n; } }
+        }
+        render(); check();
+      },
+      hint() { const i = sel >= 0 && !given.has(sel) && val[sel] !== G.boxes[sel] ? sel : val.findIndex((v, j) => v !== G.boxes[j]); if (i < 0) return false; for (let j = 0; j < 26; j++) if (val[j] === G.boxes[i] && j !== i && !given.has(j)) val[j] = ''; val[i] = G.boxes[i]; given.add(i); sel = i; render(); check(); return true; },
+      check() { showBad = true; render(); },
+      solve() { for (let i = 0; i < 26; i++) val[i] = G.boxes[i]; render(); check(); },
+    };
+  },
+});
+
+/* ===== The Killer Isn't... (ported from Kelly's standalone game) ===== */
+(function () {
+  let R = Math.random;
+  const rnd = n => Math.floor(R() * n), pickK = a => a[rnd(a.length)];
+  function shuffleK(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function wpick(a) { let t = a.reduce((s, x) => s + x.w, 0), r = R() * t; for (const x of a) { r -= x.w; if (r <= 0) return x; } return a[a.length - 1]; }
+  const VOW = /[aeiou]/;
+  let NAMES=("Bob Eugene Priscilla Alexander Cameron Amanda Sonia Wayne Dustin Alejandra Kim Paul Ana Leanne Erin Gregory Devon Lorraine Jared Mathew Toni Georgina Jeanette Jennifer Manuel Rachael Yvonne Betty Andre Conor Jeffery Darlene Erica Eddie Brett Liam Fernando Alex Leroy Joan Sheryl Grace Alvin Chase Zoe Jane Alice Carl Diana Edgar Fiona George Hazel Ivan Julia Kevin Laura Marco Nina Oscar Priya Quinn Rosa Simon Tara Uma Victor Wendy Xavier Yara Zane Abby Brian Chloe Dmitri Elena Felix Gina Hugo Iris Jack Kara Leo Maya Nolan Olive Pablo Rita Sam Tess Ulric Vera Walt Yusuf Amir Bianca Cyrus Daisy Ethan Freya Gus Holly Ines Jonas Lena Mateo Opal Harold Beatrice Clarence Dolores Franklin Gertrude Herbert Imogen Jasper Katrina Lionel Millie Norman Penelope Reginald Sylvia Theodore Una Vincent Winifred Alan Barb Cal Dee Eli Flo Gail Hal Ivy Jon Kay Lou Max Ned Ora Pam Ray Sue Tim Val Wes Zack Adrian Bernard Camila Dominic Esther Francis Gabriel Harriet Isaac Josephine Kenneth Lucille Marvin Nadine Orlando Patricia Rosalind Stanley Tabitha Ulysses Valerie Walter Yolanda Zachary Abigail Benjamin Charlotte Daniel Eleanor Frederick Gwendolyn Henry Isabel Jacob Kimberly Leonard Margaret Nathan Olivia Peter Rebecca Samuel Theresa Ursula Vanessa William Austin Brenda Carmen Dwight Ellen Frank Glenda Howard Irene Joel Karen Lance Monica Neil Opie Paula Russ Stella Todd Violet Wanda Ahmed Bridget Cedric Delia Emmett Faith Garrett Helen Ian Joyce Keith Lydia Miles Nora Owen Phoebe Roland Shirley Trevor Vern Willa Aaron Adam Adele Agnes Aiden Alana Albert Alberta Alfred Alicia Allison Alma Alonso Amber Amos Andrea Andrew Angela Angelo Anita Ann Anthony Archie Arlene Arnold Arthur Ashley Audrey Barry Beau Becky Belinda Ben Bernice Bert Beth Bill Blair Blake Bonnie Boris Bradley Brandon Brooke Bruce Bryan Bryce Caleb Callie Calvin Candice Carla Carlos Carol Caroline Carter Cassandra Cecil Cecilia Celia Chad Charles Cheryl Chester Chris Christina Christopher Cindy Claire Clara Claude Clay Clifford Clint Cody Colin Connie Cora Corey Courtney Craig Cynthia Dale Damon Dana Danielle Darius Darryl Dave David Dawn Dean Debbie Declan Denise Dennis Derek Desmond Diane Dixie Donald Donna Dora Doris Dorothy Doug Douglas Drew Duane Dylan Earl Ed Edith Edmund Edna Edward Edwin Eileen Elaine Elias Elijah Elisa Elizabeth Ella Ellis Elmer Eloise Elsa Elton Emily Emma Enid Enrique Eric Ernest Estelle Eva Evan Evelyn Fabian Fay Felicia Fern Finn Floyd Forrest Fran Fred Gabby Gareth Gary Gavin Gene Geoffrey Gerald Gilbert Gladys Glen Gloria Gordon Grant Greta Guy Gwen Hank Hannah Hans Harley Harry Heather Hector Heidi Henrietta Hilda Homer Hope Horace Hunter Ida Ingrid Irving Isabelle Ivana Jackie Jacqueline Jade Jake James Jamie Janet Janice Jason Jay Jean Jeff Jenna Jeremy Jerome Jerry Jesse Jessica Jill Jim Jimmy Joanna Jody Joe Joey John Jordan Joseph Josh Joshua Judith Judy Julian Juliet June Justin Kai Karl Kate Katherine Kathy Kayla Keira Kelly Kelsey Kendra Kent Kerry Kira Kirk Kris Kristen Kurt Kyle Lacey Larry Lauren Lawrence Layla Lee Leah Leigh Lenny Leona Leslie Lester Lewis Lila Lily Linda Lisa Lloyd Logan Lois Lola Lorenzo Louis Louise Lucas Lucy Luke Luna Luther Lyle Mabel Mack Madeline Mae Malcolm Mandy Marcia Marcus Marge Maria Marian Marie Marilyn Mario Marion Mark Marla Marsha Martha Martin Mary Mason Matt Maureen Maurice Maxine Megan Melanie Melissa Melvin Meredith Mia Michael Michelle Mike Mildred Miranda Mitch Molly Morgan Morris Murray Myra Nancy Naomi Natalie Nate Nell Nelson Nick Nicole Nikki Noah Noel Noelle Norma Odette Olga Omar Orville Otis Pat Patrick Patsy Paulette Pearl Pedro Peggy Percy Perry Phil Philip Phyllis Pierce Polly Preston Quentin Rachel Rafael Ralph Randy Raul Raymond Reed Rene Rhoda Ricardo Rich Richard Rick Riley Rob Robert Robin Rocco Rod Roger Ron Ronald Rory Rose Ross Roy Ruby Rudy Rufus Russell Ruth Ryan Sabrina Sadie Sal Sally Sandra Sara Sarah Scott Sean Selena Seth Shane Shari Sharon Shawn Sheila Sherman Sid Sidney Sierra Silas Sophia Sophie Spencer Stacy Stephen Steve Stuart Susan Suzanne Sydney Tamara Tammy Ted Terry Tessa Thea Thomas Tiffany Tina Titus Tobias Tom Tommy Tony Tracy Travis Trent Trudy Tyler Tyrone Uriah Valentina Vance Velma Vernon Veronica Vicky Victoria Vivian Wade Wallace Warren Wesley Whitney Wilbur Wilda Wilfred Willard Willie Wilma Wilson Winston Wyatt Yasmin Yvette Zachariah Zelda Zora").split(" ");
+const cnt=(s,ch)=>s.split(ch).length-1;
+const vowels=s=>s.split("").filter(c=>VOW.test(c)).length;
+const hasRepeat=s=>new Set(s).size<s.length;
+const hasDouble=s=>/(.)\1/.test(s);
+function buildCands(K){
+  const k=K.toLowerCase(),out=[];
+  const add=(key,w,text,test)=>out.push({key,w,text,test:n=>test(n.toLowerCase())});
+  const L0=k[0],Ln=k[k.length-1],n=k.length;
+  const U=c=>c.toUpperCase();
+  add("start",1,`The killer's name starts with the letter ${U(L0)}.`,s=>s[0]===L0);
+  [["a","f"],["g","m"],["n","s"],["t","z"],["a","h"],["i","p"],["q","z"],["e","r"],["a","m"],["n","z"]].filter(([a,b])=>L0>=a&&L0<=b).forEach(([a,b])=>
+    add("start",1,`The killer's name starts with a letter from ${U(a)} to ${U(b)}.`,s=>s[0]>=a&&s[0]<=b));
+  for(const ch of "abcdefghijklmnoprstvw")if(ch!==L0)add("start",.5,`The killer's name does not start with ${U(ch)}.`,s=>s[0]!==ch);
+  const v0=VOW.test(L0);
+  add("start",.8,v0?"The killer's name starts with a vowel.":"The killer's name starts with a consonant.",s=>VOW.test(s[0])===v0);
+  const vn=VOW.test(Ln);
+  add("end",.9,vn?"The killer's name ends with a vowel.":"The killer's name ends with a consonant.",s=>VOW.test(s[s.length-1])===vn);
+  add("end",1,`The killer's name ends with the letter ${U(Ln)}.`,s=>s[s.length-1]===Ln);
+  for(const ch of "aeinrsyhdlt")if(ch!==Ln)add("end",.6,`The killer's name does not end with ${U(ch)}.`,s=>s[s.length-1]!==ch);
+  add("len",1,`The killer's name has exactly ${n} letters.`,s=>s.length===n);
+  [-1,0].forEach(d=>add("len",.8,`The killer's name has at least ${n+d} letters.`,s=>s.length>=n+d));
+  [0,1].forEach(d=>add("len",.8,`The killer's name has at most ${n+d} letters.`,s=>s.length<=n+d));
+  add("len",.8,n%2?"The killer's name has an odd number of letters.":"The killer's name has an even number of letters.",s=>s.length%2===n%2);
+  for(const ch of "abcdefghiklmnoprstuvwy"){
+    const has=k.includes(ch);
+    add("let",.9,has?`The killer's name contains the letter ${U(ch)}.`:`The killer's name does not contain the letter ${U(ch)}.`,s=>s.includes(ch)===has);
+  }
+  const have=[...new Set(k)];
+  for(let i=0;i<have.length;i++)for(let j=i+1;j<have.length;j++){
+    const a=have[i],b=have[j];
+    if(R()<.25)add("let",.8,`The killer's name contains both ${U(a)} and ${U(b)}.`,s=>s.includes(a)&&s.includes(b));
+  }
+  for(const ch of have){
+    if(cnt(k,ch)>=2)add("cnt",.9,`The killer's name contains the letter ${U(ch)} at least twice.`,s=>cnt(s,ch)>=2);
+  }
+  add("cnt",.9,hasRepeat(k)?"The killer's name repeats at least one letter.":"No letter appears twice in the killer's name.",s=>hasRepeat(s)===hasRepeat(k));
+  add("dbl",.8,hasDouble(k)?"The killer's name has two identical letters side by side.":"The killer's name has no identical letters side by side.",s=>hasDouble(s)===hasDouble(k));
+  const vc=vowels(k);
+  add("vow",1,`The killer's name has exactly ${vc} vowel${vc===1?"":"s"}.`,s=>vowels(s)===vc);
+  add("vow",.8,`The killer's name has at least ${vc} vowel${vc===1?"":"s"}.`,s=>vowels(s)>=vc);
+  add("vow",.8,`The killer's name has at most ${vc} vowel${vc===1?"":"s"}.`,s=>vowels(s)<=vc);
+  const cc=n-vc;
+  add("con",.8,`The killer's name has ${cc} consonant${cc===1?"":"s"} (counting Y as a consonant).`,s=>s.length-vowels(s)===cc);
+  [1,2,3].forEach(p=>{ if(p<n){const o=["","second","third","fourth"][p],v=VOW.test(k[p]);add("pos",.8,`The ${o} letter of the killer's name is ${v?"a vowel":"a consonant"}.`,x=>VOW.test(x[p])===v);} });
+  [1,2,3].forEach(p=>{ if(p<n)add("pos",.9,`The ${["","second","third","fourth"][p]} letter of the killer's name is ${U(k[p])}.`,s=>s[p]===k[p]); });
+  add("same",.8,L0===Ln?"The killer's name begins and ends with the same letter.":"The killer's name begins and ends with different letters.",s=>(s[0]===s[s.length-1])===(L0===Ln));
+  for(let i=0;i<n-1;i++){const bi=k.slice(i,i+2);add("bi",.8,`The killer's name contains the letters ${U(bi)} side by side, in that order.`,s=>s.includes(bi));}
+  return out;
+}
+function generate(N){
+  for(let tries=0;tries<60;tries++){
+    const names=shuffleK(NAMES).slice(0,N),ki=rnd(N),K=names[ki];
+    const cands=buildCands(K),limit={let:3,start:2,end:1,not:2},used={};
+    names.forEach((nm,i)=>{if(i!==ki)cands.push({key:"not",w:.1,text:`The killer isn't ${nm}.`,test:x=>x!==nm.toLowerCase(),_nm:nm});});
+    let rem=names.map(n=>n),clues=[];
+    while(rem.length>1){
+      const lo=rem.length>10?Math.ceil(rem.length*.1):1,hi=rem.length>3?Math.ceil((rem.length-1)*.6):99;
+      const score=a=>a.map(c=>({c,w:c.w,e:rem.filter(n=>!c.test(n)).length})).filter(x=>x.e>=1);
+      let all=score(cands.filter(c=>(used[c.key]||0)<(limit[c.key]||1)&&!clues.includes(c)));
+      if(!all.length)all=score(cands.filter(c=>!clues.includes(c)));
+      let p=all.filter(x=>x.e>=lo&&x.e<=hi);
+      if(!p.length)p=all.filter(x=>x.e<=hi);
+      if(!p.length)p=all;
+      const ch=wpick(p).c;
+      clues.push(ch);used[ch.key]=(used[ch.key]||0)+1;
+      rem=rem.filter(n=>ch.test(n));
+    }
+    const nots=clues.filter(c=>c.key==="not").length;
+    const [mn,mx]=N===30?[4,7]:N===60?[5,8]:N===120?[6,10]:[7,11];
+    if(clues.length>=mn&&clues.length<=mx&&nots<=1)return{names,ki,clues:shuffleK(clues)};
+    if(tries===59)return{names,ki,clues:shuffleK(clues)};
+  }
+}
+
+
+  const ALLN = NAMES.slice();
+  window.setKillerNames = list => { NAMES = list.concat(ALLN.filter(n => !list.includes(n))); };
+  MODULES.push({
+    id: 'killer', name: "The Killer Isn't…", badge: 'WHO',
+    desc: 'Cross out every name that breaks a clue',
+    how: 'One name in the suspect lineup belongs to the killer. Read each clue and tap every name that does not fit it to cross it out. Tap a clue to mark it as used. The register scrolls, so swipe to see every name. Keep going until only one name is left. Hint crosses out one innocent name. Check tells you whether the killer is still on your list.',
+    create(seed, level, ctx, diff) {
+      R = rngFrom(seed);
+      const size = [30, 60, 120, 200][diff];
+      const G = generate(size);
+      const crossed = new Set(), done = new Set(); let over = false;
+      const msg = h('div', { class: 'kmsg', text: size + ' names. Cross out everyone who does not fit.' });
+      const clueEls = G.clues.map((c, i) => h('li', { class: 'kclue', onclick: () => { done.has(i) ? done.delete(i) : done.add(i); clueEls[i].classList.toggle('done'); } }, h('span', { class: 'kn', text: (i + 1) + '.' }), h('span', { text: c.text })));
+      const nameEls = G.names.map((n, i) => h('button', { class: 'knm', text: n, onclick: () => tap(i) }));
+      const count = h('span', { class: 'kcount' });
+      const left = () => G.names.length - crossed.size;
+      function render() {
+        nameEls.forEach((e, i) => e.className = 'knm' + (crossed.has(i) ? ' out' + (live() ? (i === G.ki ? ' bad' : ' ok') : '') : '') + (over && i === G.ki ? ' killer' : ''));
+        count.textContent = left() + ' of ' + G.names.length + ' left';
+      }
+      function finish() { over = true; render(); msg.textContent = 'The killer is ' + G.names[G.ki] + '.'; ctx.win({ note: 'The killer is ' + G.names[G.ki] + '.' }); }
+      function tap(i) {
+        if (over) return;
+        crossed.has(i) ? crossed.delete(i) : crossed.add(i);
+        render();
+        if (left() === 1) {
+          const idx = G.names.findIndex((_, j) => !crossed.has(j));
+          if (idx === G.ki) { finish(); return; }
+          msg.textContent = 'One name left, but the real killer is crossed out. Bring names back.';
+        } else msg.textContent = left() + ' names left.';
+      }
+      render();
+      return {
+        node: h('div', {}, h('div', { class: 'ksec', text: 'The clues' }), h('ol', { class: 'kclues' }, clueEls), h('div', { class: 'ksec' }, 'The suspect lineup ', count), h('div', { class: 'knames' }, nameEls), msg),
+        hint() {
+          if (over) return false;
+          const inn = G.names.map((_, i) => i).filter(i => i !== G.ki && !crossed.has(i));
+          if (!inn.length) return false;
+          crossed.add(pickK(inn)); render(); msg.textContent = 'Hint: one innocent name crossed out.';
+          if (left() === 1) finish();
+          return true;
+        },
+        check() { msg.textContent = crossed.has(G.ki) ? 'The killer is crossed out. Re-check your clues.' : 'The killer is still on your list. Keep going.'; },
+        scrolls: true,
+        solve() { G.names.forEach((_, i) => { if (i !== G.ki) crossed.add(i); }); render(); finish(); },
+      };
+    },
+  });
+})();
+
+/* ===== Fandom themes (original puzzle content; names and terms only) ===== */
+const FANDOMS = {
+  potter: {
+    label: 'Harry Potter',
+    names: 'Harry Hermione Albus Severus Minerva Hagrid Draco Neville Luna Ginny Sirius Remus Dobby Voldemort Bellatrix Cedric Dumbledore Snape Lupin Fred George Percy Arthur Molly Cho Dean Seamus Lavender Parvati Padma Oliver Cornelius Dolores Umbridge Lucius Narcissa Fleur Viktor Krum Kreacher Hedwig Fawkes Buckbeak Crookshanks Scabbers Nagini Aragog Gilderoy Lockhart Quirrell Filch Pomfrey Sprout Flitwick Trelawney Slughorn Moody Tonks Kingsley Newt Grindelwald Weasley Granger Malfoy Potter Longbottom Lovegood Diggory Black Riddle',
+    places: 'Hogwarts Hogsmeade Azkaban Gringotts Diagon Gryffindor Slytherin Ravenclaw Hufflepuff Burrow Privet Durmstrang Beauxbatons Knockturn Honeydukes Zonkos Dungeon Owlery Greenhouse Library Astronomy Quidditch Platform Forbidden Chamber Godrics Hollow Ministry Grimmauld Shrieking Leaky',
+    terms: 'Wand Spell Potion Broom Snitch Quaffle Bludger Cauldron Galleon Sickle Knut Muggle Horcrux Patronus Dementor Hippogriff Basilisk Mandrake Owlery Portkey Wizard Witch Prefect Seeker Keeper Chaser Beater Elixir Charm Hex Curse Robes Cloak Mirror Phoenix Centaur Goblin Troll Dragon Unicorn Boggart Sorting Triwizard Pensieve Remembrall Firebolt Nimbus Bertie Butterbeer Floo Apparate Lumos Accio Expelliarmus Alohomora Wingardium Leviosa Stupefy',
+    roles: 'auror healer seeker keeper prefect professor headmaster groundskeeper wandmaker librarian caretaker chaser beater potioneer wizard',
+    quotes: ['A careful wizard always reads the label before the potion.','Every great spell begins with a steady hand and a calm mind.','The castle staircases never lead where you expect them to.','Owls deliver good news late and bad news early.','Brave students ask questions and clever students listen first.','Never trust a portrait that smiles a little too sweetly.','The best broom in the world cannot replace practice.','A true friend will wait for you outside the library.','Some secrets hide behind the plainest of doors.','Cauldrons bubble loudest just before they boil over.'].map(t => ({ t, a: 'Hogwarts hallway proverb' })),
+    msgs: ['MEET AT THE OWLERY BEFORE BREAKFAST','THE POTION NEEDS ONE MORE DROP OF LAVENDER','HIDE THE BROOM BEHIND THE GREENHOUSE','THE TROPHY ROOM IS UNLOCKED TONIGHT','SEND THE MESSAGE WITH THE SNOWY OWL','THE PASSWORD CHANGES AT MIDNIGHT'],
+  },
+  marvel: {
+    label: 'Marvel',
+    names: 'Tony Stark Steve Rogers Thor Loki Natasha Romanoff Bruce Banner Hulk Clint Barton Wanda Vision Sam Wilson Bucky Barnes Peter Parker Stephen Strange Carol Danvers Scott Lang Hope Pym Nick Fury Thanos Gamora Nebula Drax Rocket Groot Quill Mantis Okoye Shuri Tchalla Namor Wolverine Cyclops Storm Rogue Gambit Beast Magneto Xavier Deadpool Daredevil Elektra Hawkeye Ultron Hela Heimdall Odin Valkyrie Falcon Pepper Potts Maria Hill Coulson Kingpin Venom Carnage Jessica Jones Luke Cage',
+    places: 'Asgard Wakanda Xandar Sakaar Titan Knowhere Latveria Genosha Midgard Sanctum Manhattan Stark Tower Hellskitchen Avengers Compound Kamartaj Vormir Hala Nidavellir Sokovia Madripoor Savage Land Hydra',
+    terms: 'Shield Vibranium Gauntlet Infinity Mjolnir Stone Suit Repulsor Mutant Hero Villain Cosmic Multiverse Sanctum Helicarrier Adamantium Symbiote Webshooter Sorcerer Avenger Guardian Power Cube Tesseract Quantum Gamma Serum Vibranium Reactor Mantle Cape Mask Armor Portal Cloak Amulet Eye Agamotto Pym Particle Beam Jarvis Friday Mind Soul Time Reality Space',
+    roles: 'avenger guardian sorcerer mutant agent scientist soldier pilot hacker king queen warrior engineer spy hero',
+    quotes: ['Even the mightiest hero needs a team to lean on.','A good suit of armor still needs a brave heart inside.','Power means little without someone worth protecting.','The city sleeps better when a hero watches the rooftops.','Every origin story begins with one very bad day.','Teamwork turns ordinary people into legends.','A shield is only as strong as the arm behind it.','Strength is easy and kindness is the hard part.','Heroes rest on Sundays but villains rarely do.','Even a genius forgets to eat when the lab is busy.'].map(t => ({ t, a: 'Rooftop proverb' })),
+    msgs: ['MEET ME ON THE ROOFTOP AT MIDNIGHT','THE SHIELD SHIPMENT ARRIVES AT DAWN','KEEP THE TEAM AWAY FROM THE LAB','THE VILLAIN HIDES IN THE OLD TOWER','BRING THE ARMOR TO THE HANGAR','WATCH THE BRIDGE FOR A STRANGE LIGHT'],
+  },
+  trek: {
+    label: 'Star Trek',
+    names: 'Kirk Spock McCoy Uhura Scotty Sulu Chekov Picard Riker Data Worf Troi Crusher LaForge Geordi Sisko Kira Odo Quark Bashir Dax Janeway Chakotay Tuvok Neelix Kes Seven Paris Torres Archer Tucker Reed Phlox Burnham Saru Pike Tilly Stamets Culber Georgiou Khan Soran Guinan Gowron Weyoun Garak Nog Rom Jadzia Ezri Sarek Amanda Number Una Chapel Rand Lorca Tarr',
+    places: 'Vulcan Romulus Kronos Bajor Cardassia Ferenginar Andoria Risa Betazed Terra Earth Enterprise Voyager Defiant Discovery Excelsior Cerritos Starbase Deepspace Utopia Planitia Talos Rigel Alpha Centauri Qonos Ceti Genesis Kobayashi Maru',
+    terms: 'Phaser Warp Tricorder Transporter Starfleet Federation Klingon Romulan Vulcan Borg Tribble Holodeck Replicator Shuttle Deflector Shield Bridge Nacelle Dilithium Impulse Android Ensign Captain Commander Admiral Helm Cadet Photon Torpedo Comm Badge Sensor Nebula Wormhole Subspace Cloaking Hailing Replicate Sickbay Engineering Ready Room Prime Directive Redshirt Gamma Quadrant',
+    roles: 'captain commander ensign engineer doctor counselor helmsman navigator admiral scientist diplomat cadet officer pilot medic',
+    quotes: ['Space is vast but a good crew makes it feel like home.','Curiosity is the engine that drives every voyage.','Set a course for adventure and leave the doubts behind.','A wise captain listens to the whole bridge crew.','Logic can map the stars but friendship guides the ship.','Every new world teaches us something about our own.','Peace is built one patient conversation at a time.','The best discoveries happen just past the edge of the chart.','Engineers perform miracles whenever the schedule demands them.','A steady crew can cross any nebula.'].map(t => ({ t, a: 'Starfleet academy saying' })),
+    msgs: ['BEAM THE AWAY TEAM BACK TO THE SHIP','SET A COURSE FOR THE NEXT STAR','THE WARP CORE NEEDS A QUICK REPAIR','MEET ME AT THE HOLODECK AT NOON','THE ENSIGN FOUND A STRANGE SIGNAL','RAISE THE SHIELDS BEFORE THE STORM'],
+  },
+  wars: {
+    label: 'Star Wars',
+    names: 'Luke Leia Han Solo Chewbacca Yoda Obiwan Anakin Padme Vader Palpatine Sidious Maul Dooku Grievous Ahsoka Rey Finn Poe Kylo Ren Snoke Lando Boba Fett Jabba Jango Mace Windu Qui Gon Jinn Greedo Wedge Ackbar Mothma Cassian Jyn Erso Bodhi Chirrut Baze Gerrera Mando Grogu Cara Dune Greef Karga Thrawn Ezra Kanan Hera Sabine Zeb Chopper Artoo Threepio Skywalker Kenobi Tarkin Piett Bossk Hondo Rose Tico Maz Kanata',
+    places: 'Tatooine Hoth Endor Naboo Coruscant Dagobah Alderaan Bespin Kashyyyk Mustafar Jakku Yavin Geonosis Kamino Scarif Jedha Mandalore Lothal Dantooine Utapau Corellia Kessel Crait Ahchto Takodana Exegol Felucia Mon Cala Death Star Cloud City',
+    terms: 'Lightsaber Blaster Force Jedi Sith Droid Hyperdrive Falcon Stormtrooper Rebel Empire Republic Padawan Bounty Cantina Speeder Walker Wookiee Ewok Holocron Kyber Cruiser Destroyer Hutt Carbonite Podracer Starfighter Tauntaun Rancor Sarlacc Bantha Mynock Womp Transport Cargo Smuggler Senate Clone Trooper Bowcaster Datapad Hologram Navicomputer Astromech Protocol Crystal Temple Order Council',
+    roles: 'jedi sith pilot smuggler senator trooper rebel master padawan general admiral scavenger mechanic hunter droid',
+    quotes: ['A pilot trusts the stars and checks the fuel gauge.','Hope travels faster than any ship in the galaxy.','The old droid remembers every road across the desert.','Balance is a lesson that takes a lifetime to learn.','A rebel base hides best in the quietest corner of space.','Every smuggler has one cargo they would never carry.','Courage begins with the smallest step toward the light.','Twin suns set slowly over the empty dunes.','The galaxy is big enough for stories without end.','Patience is the sharpest tool a young apprentice owns.'].map(t => ({ t, a: 'Desert pilot proverb' })),
+    msgs: ['MEET AT THE CANTINA BEFORE SUNRISE','THE REBELS HIDE BEHIND THE MOON','REPAIR THE HYPERDRIVE BEFORE LAUNCH','THE DROID CARRIES THE SECRET MAP','WATCH THE SKIES OVER THE DESERT','THE SMUGGLER ARRIVES AT TWILIGHT'],
+  },
+  fantasy: {
+    label: 'Fantasy',
+    names: 'Aldric Brenna Cael Dorian Eldrin Faelan Galen Halvar Isolde Jorund Kaela Lyra Mordecai Nyx Orin Rowan Seraphine Tamsin Ulric Vesper Wren Xander Yara Zephyr Alaric Bryn Corwin Darian Elara Fenwick Gwyn Hadrian Ilyana Jaren Kestrel Lorcan Maeve Nerys Oswin Phaedra Quillon Soren Thalia Valen Merrick Thessaly Brannoch Cassian Delphine Evander Finnian Gideon Hestia Ivor Jocasta Kieran Leofric Morwen Nimue Osric',
+    places: 'Eldoria Stormhold Ravenmoor Dragonspire Whisperwood Frostpeak Shadowfen Goldhaven Emberfall Mistvale Thornwick Starfall Greywatch Moonhollow Ashenfell Brightwater Stonehelm Highmoor Oakenshire Silvermere Wyrmrest Hollowdeep Duskhaven',
+    terms: 'Dragon Wizard Sorcerer Knight Castle Sword Shield Quest Goblin Ogre Troll Dwarf Elf Fairy Unicorn Griffin Phoenix Potion Scroll Grimoire Amulet Crown Throne Dungeon Tavern Bard Rogue Ranger Cleric Paladin Mage Rune Relic Wyvern Minotaur Kraken Hydra Banshee Spell Curse Oracle Tower Kingdom Forest Cavern Treasure Armor Dagger Staff Crystal Cauldron Mermaid Pegasus Golem Gargoyle Sphinx',
+    roles: 'wizard knight bard ranger cleric rogue paladin druid alchemist blacksmith innkeeper merchant squire hunter healer scribe',
+    quotes: ['Every dragon guards more than gold.','A map is only a story until someone walks it.','The oldest forests whisper to travelers who stop to listen.','Even a tiny spark can wake a sleeping dragon.','A wise wizard knows when to put down the staff.','Honest innkeepers are rarer than golden eggs.','The quest begins the moment you leave the village.','Every castle has a secret passage and a grumpy ghost.','Brave knights are afraid of different things than you think.','Magic fades when nobody believes in kindness.'].map(t => ({ t, a: 'Tavern proverb' })),
+    msgs: ['MEET ME AT THE TAVERN AT SUNSET','THE DRAGON SLEEPS BENEATH THE MOUNTAIN','BRING THE MAP TO THE OLD TOWER','THE WIZARD HID A KEY IN THE FOREST','GUARD THE BRIDGE UNTIL MORNING','THE KNIGHT RIDES AT FIRST LIGHT'],
+  },
+};
+const THEME_LIST = [['mixed', 'All fandoms'], ['potter', 'Harry Potter'], ['marvel', 'Marvel'], ['trek', 'Star Trek'], ['wars', 'Star Wars'], ['fantasy', 'Fantasy']];
+let ORIG = null;
+function applyThemeData(id) {
+  if (!ORIG) ORIG = {
+    pc: PC_WORDS.slice(), pw: PW_SETS.slice(), ss: SS_CITIES.slice(), ln: LG_NAMES.slice(), lp: LG_PROF.slice(), lt: LG_TOWN.slice(),
+    cl: JSON.parse(JSON.stringify(CL_WORDS)), ck: CK_WORDS.slice(), cw: CW_WORDS.slice(),
+  };
+  const ids = id && FANDOMS[id] ? [id] : Object.keys(FANDOMS);
+  const F = ids.map(k => FANDOMS[k]);
+  const sp = s => s.split(/\s+/).filter(Boolean);
+  const U = s => s.toUpperCase().replace(/[^A-Z]/g, '');
+  const uniq = a => [...new Set(a)];
+  const cap = s => s[0].toUpperCase() + s.slice(1).toLowerCase();
+  const names = uniq(F.flatMap(f => sp(f.names)).filter(n => U(n).length >= 3)), places = uniq(F.flatMap(f => sp(f.places))), terms = uniq(F.flatMap(f => sp(f.terms)));
+  const roles = uniq(F.flatMap(f => sp(f.roles)));
+  const W = uniq([...names, ...places, ...terms].map(U).filter(w => w.length >= 3 && w.length <= 11));
+  const setIn = (arr, items) => arr.splice(0, arr.length, ...items);
+  const pad = (items, orig, n) => { const out = items.slice(); for (const o of orig) { if (out.length >= n) break; if (!out.includes(o)) out.push(o); } return out; };
+  setIn(QUOTES, F.flatMap(f => f.quotes));
+  setIn(PC_WORDS, pad(W.filter(w => w.length === 5), ORIG.pc, 30));
+  const sets = [];
+  for (const l of 'STRNLDEAOIMPCGHB') { const ws = W.filter(w => w.length >= 5 && w.length <= 9 && w.split(l).length === 2); if (ws.length >= 7) sets.push({ l, w: ws }); }
+  setIn(PW_SETS, sets.length >= 4 ? sets : ORIG.pw);
+  { const L = uniq([...places.map(U), ...terms.map(U)].filter(p => p.length >= 4 && p.length <= 9)); const short = L.filter(c => c.length <= 5); const sh = short.length >= 6 ? [] : ORIG.ss.filter(c => c.length <= 5).slice(0, 6); setIn(SS_CITIES, uniq([...L, ...sh])); }
+  setIn(LG_NAMES, pad(uniq(names.map(cap).filter(n => n.length <= 9)), ORIG.ln, 14));
+  setIn(LG_PROF, pad(roles, ORIG.lp, 14));
+  setIn(LG_TOWN, pad(uniq(places.map(cap).filter(n => n.length <= 9)), ORIG.lt, 12));
+  const d8 = w => new Set(w).size <= 8;
+  const buckets = { 0: W.filter(w => w.length >= 5 && w.length <= 6 && d8(w)), 1: W.filter(w => w.length >= 6 && w.length <= 7 && d8(w)), 2: W.filter(w => w.length >= 7 && w.length <= 9 && d8(w)), 3: W.filter(w => w.length >= 9 && w.length <= 11 && d8(w)) };
+  for (const k of [0, 1, 2, 3]) CL_WORDS[k] = pad(buckets[k], ORIG.cl[k].filter(d8), 6);
+  setIn(CK_WORDS, pad(W.filter(w => w.length === 6 && new Set(w).size === 6), ORIG.ck, 12));
+  setIn(CW_WORDS, pad(W.filter(w => w.length <= 9), ORIG.cw, 60));
+  setIn(WS_THEMES, F.flatMap(f => [
+    { n: f.label + ' characters', w: uniq(sp(f.names).map(U).filter(w => w.length >= 4 && w.length <= 9)).slice(0, 34) },
+    { n: f.label + ' places and things', w: uniq([...sp(f.places), ...sp(f.terms)].map(U).filter(w => w.length >= 4 && w.length <= 9)).slice(0, 34) },
+  ]));
+  setIn(FI_THEMES, F.flatMap(f => [
+    { t: f.label + ' characters', w: uniq(sp(f.names).map(U).filter(w => w.length >= 3 && w.length <= 10)) },
+    { t: f.label + ' places and things', w: uniq([...sp(f.places), ...sp(f.terms)].map(U).filter(w => w.length >= 3 && w.length <= 10)) },
+  ]));
+  const dist5 = ws => ws.filter(w => w.length === 5 && new Set(w).size === 5);
+  setIn(BX_THEMES, F.flatMap(f => {
+    const n = uniq(sp(f.names).map(U).filter(w => w.length >= 3 && w.length <= 10)), t = uniq([...sp(f.places), ...sp(f.terms)].map(U).filter(w => w.length >= 3 && w.length <= 10));
+    const out = [];
+    if (dist5(n).length >= 3 && n.length >= 36) out.push({ t: f.label + ' characters', hid: dist5(n).slice(0, 8), w: n });
+    if (dist5(t).length >= 3 && t.length >= 36) out.push({ t: f.label + ' places and things', hid: dist5(t).slice(0, 8), w: t });
+    return out;
+  }));
+  setIn(IC_MSGS, F.flatMap(f => f.msgs));
+  if (window.setKillerNames) window.setKillerNames(uniq(F.flatMap(f => sp(f.names).filter(n => /^[A-Za-z]+$/.test(n) && n.length >= 3).map(cap))));
+}
+
+/* ===== App shell ===== */
+const SAVE_KEY = 'codeBreakers.endless.v1';
+let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
+const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#0b6b73', '#a85a00', '#222222'];
+function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
+applyInk();
+function liveBtn() { return h('button', { class: 'livebtn' + (live() ? ' on' : ''), title: 'Show right and wrong answers', text: '✓✗', onclick: toggleLive }); }
+function toggleLive() {
+  if (!save.liveBy) save.liveBy = {};
+  if (cur) { save.liveBy[cur.m.id] = !save.liveBy[cur.m.id]; persist(); }
+  if (cur && !cur.won && cur.puzzle) {
+    const c = cur, pad = document.querySelector('.pad'), sc = document.querySelector('.pwrap');
+    startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, replay: c.actions.slice(), pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
+  }
+}
+function isDark() { return save.dark == null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : !!save.dark; }
+function applyTheme() { document.documentElement.classList.toggle('dark', isDark()); document.querySelectorAll('.themebtn').forEach(b => b.textContent = isDark() ? '☀' : '☾'); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#12161d'; }
+function toggleTheme() { save.dark = !isDark(); persist(); applyTheme(); }
+function themeBtn() { return h('button', { class: 'themebtn', title: 'Dark mode', text: isDark() ? '☀' : '☾', onclick: toggleTheme }); }
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+const DIFFS = ['Easy', 'Medium', 'Hard', 'Expert'];
+let cur = null, tick = null;
+const $app = () => document.getElementById('app');
+
+function stopTimer() { clearInterval(tick); tick = null; }
+function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+let fitObs = null;
+function setScreen(top, main, kp, play) {
+  const a = $app(); a.textContent = '';
+  if (fitObs) { fitObs.disconnect(); fitObs = null; }
+  a.append(top, main); if (kp) a.append(kp);
+  a.classList.toggle('haskp', !!kp);
+  a.classList.toggle('play', !!play);
+  document.documentElement.classList.toggle('playing', !!play);
+  window.scrollTo(0, 0);
+}
+
+
+/* ===== Saved cases (resume / history) ===== */
+function casesFor(id) { return (save.cases || []).filter(c => c.m === id).sort((x, y) => y.ts - x.ts); }
+function saveCase() {
+  if (!cur || !cur.caseId || cur.saving === false) return;
+  const pd = document.querySelector('.pad');
+  const pad = pd ? pd.value : '';
+  if (!cur.actions.length && !pad && !cur.won) return;
+  if (!save.cases) save.cases = [];
+  let c = save.cases.find(x => x.id === cur.caseId);
+  if (!c) {
+    const n = Math.max(0, ...save.cases.filter(x => x.m === cur.m.id).map(x => x.n || 0)) + 1;
+    c = { id: cur.caseId, m: cur.m.id, n, seed: cur.seed, diff: cur.diff, theme: cur.theme };
+    save.cases.push(c);
+  }
+  c.t = cur.t; c.hints = cur.hints; c.ts = Date.now();
+  if (cur.won) { c.status = 'done'; delete c.actions; delete c.pad; }
+  else { c.status = 'pending'; c.actions = cur.actions; c.pad = pad; }
+  // keep storage bounded: newest 25 finished and newest 12 pending per puzzle
+  const mine = save.cases.filter(x => x.m === c.m).sort((x, y) => y.ts - x.ts);
+  const keep = new Set([...mine.filter(x => x.status === 'done').slice(0, 25), ...mine.filter(x => x.status !== 'done').slice(0, 12)].map(x => x.id));
+  save.cases = save.cases.filter(x => x.m !== c.m || keep.has(x.id));
+  persist();
+}
+function resumeCase(c) {
+  const m = MODULES.find(x => x.id === c.m); if (!m) return;
+  startPuzzle(m, { seed: c.seed, diff: c.diff, theme: c.theme, t: c.t, hints: c.hints, replay: c.actions || [], pad: c.pad || '', caseId: c.id });
+}
+function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
+function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
+
+function showHome() {
+  document.documentElement.classList.remove('playing');
+  if (cur && cur.puzzle && cur.puzzle.dispose) cur.puzzle.dispose();
+  cur = null; stopTimer();
+  const total = Object.values(save.solved).reduce((a, b) => a + b, 0);
+  const top = h('header', { class: 'top home' },
+    h('div', { class: 'brand' }, h('h1', { text: 'Code Breakers' }), h('p', { text: 'Endless puzzles. Works offline.' })),
+    h('div', { class: 'toprt' }, h('div', { class: 'tally', text: total + ' solved' }), themeBtn()));
+  if (!save.favs) save.favs = {};
+  const cardFor = m => h('div', { class: 'cardwrap' }, cardBtn(m),
+    h('button', { class: 'favbtn' + (save.favs[m.id] ? ' on' : ''), title: 'Favorite', text: save.favs[m.id] ? '★' : '☆', onclick: ev => { ev.stopPropagation(); if (save.favs[m.id]) delete save.favs[m.id]; else save.favs[m.id] = 1; persist(); const y = window.scrollY; showHome(); window.scrollTo(0, y); } }));
+  const cardBtn = m => h('button', { class: 'card', onclick: () => showMenu(m) },
+      h('span', { class: 'badge', text: m.badge }),
+      h('span', { class: 'cname', text: m.name }),
+      h('span', { class: 'cdesc', text: m.desc }),
+      h('span', { class: 'cprog', text: (save.solved[m.id] || 0) + ' solved' + (casesFor(m.id).some(c => c.status === 'pending') ? ' · ' + casesFor(m.id).filter(c => c.status === 'pending').length + ' in progress' : '') }));
+  const CATS = [
+    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines'] },
+    { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'cryptoku', 'mastermind'] },
+    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
+  ];
+  const seen = new Set(), secs = [];
+  const favMs = MODULES.filter(m => save.favs[m.id]);
+  if (favMs.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: '★ Favorites' }), h('span', { text: 'Your starred puzzles' })), h('div', { class: 'cards' }, favMs.map(cardFor))));
+  CATS.forEach(c => {
+    const ms = c.ids.map(id => MODULES.find(m => m.id === id)).filter(Boolean);
+    ms.forEach(m => seen.add(m.id));
+    if (ms.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: c.n }), h('span', { text: c.d })), h('div', { class: 'cards' }, ms.map(cardFor))));
+  });
+  const rest = MODULES.filter(m => !seen.has(m.id));
+  if (rest.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: 'More' })), h('div', { class: 'cards' }, rest.map(cardFor))));
+  const chips = h('div', { class: 'themes' }, THEME_LIST.map(([id, nm]) => h('button', { class: 'tchip' + ((save.theme || 'mixed') === id ? ' on' : ''), text: nm, onclick: () => { save.theme = id; persist(); showHome(); } })));
+  const inkRow = h('div', { class: 'inkrow' }, h('span', { text: 'Letter color' }), INKS.map(c => h('button', { class: 'inksw' + ((save.ink || INKS[0]) === c ? ' on' : ''), style: 'background:' + c, title: c, onclick: () => { save.ink = c; persist(); applyInk(); showHome(); } })));
+  const grid = h('div', {}, h('div', { class: 'themehead', text: 'Puzzle theme' }), chips, inkRow, secs);
+  setScreen(top, h('main', {}, grid));
+}
+
+function showMenu(m) {
+  document.documentElement.classList.remove('playing');
+  cur = null; stopTimer();
+  const d = save.diff[m.id] != null ? save.diff[m.id] : 1;
+  const top = h('header', { class: 'top' }, h('button', { class: 'back', text: '‹ Cases', onclick: showHome }), h('h2', { text: m.name }));
+  const seg = h('div', { class: 'seg' }, DIFFS.map((n, i) => h('button', { class: i === d ? 'on' : '', text: n, onclick: () => { save.diff[m.id] = i; persist(); showMenu(m); } })));
+  const main = h('main', {},
+    h('div', { class: 'panel' }, h('h3', { text: 'How to play' }), h('p', { text: m.how })),
+    h('div', { class: 'panel' }, h('h3', { text: 'Difficulty' }), seg,
+      h('p', { class: 'small', text: 'Every case is freshly generated, so there is always another one.' })),
+    h('div', { class: 'stats' }, h('div', {}, h('b', { text: String(save.solved[m.id] || 0) }), ' solved'),
+      h('div', {}, h('b', { text: String(save.streak[m.id] || 0) }), ' in a row'),
+      h('div', {}, h('b', { text: save.best[m.id] ? fmt(save.best[m.id]) : '–' }), ' best time')),
+    h('button', { class: 'btn big', text: 'Open a new case', onclick: () => startPuzzle(m) }));
+  const cs = casesFor(m.id);
+  if (cs.length) {
+    const rows = cs.map(c => h('div', { class: 'crow ' + c.status },
+      h('button', { class: 'cmain', disabled: c.status === 'done', onclick: () => resumeCase(c) },
+        h('span', { class: 'cstat', text: c.status === 'done' ? '✓' : '●' }),
+        h('span', { class: 'cinfo' }, h('b', { text: 'Case ' + c.n + ' · ' + DIFFS[c.diff] }),
+          h('small', { text: (c.status === 'done' ? 'Solved in ' + fmt(c.t) + (c.hints ? ' · ' + c.hints + ' hint' + (c.hints > 1 ? 's' : '') : ' · no hints') : 'In progress · ' + fmt(c.t) + ' played · tap to continue') + ' · ' + ago(c.ts) })),
+        c.status === 'done' ? null : h('span', { class: 'cgo', text: '›' })),
+      h('button', { class: 'cdel', title: 'Remove', text: '×', onclick: () => { save.cases = save.cases.filter(x => x.id !== c.id); persist(); showMenu(m); } })));
+    main.append(h('div', { class: 'panel' }, h('h3', { text: 'Your cases' }), h('div', { class: 'clist' }, rows)));
+  }
+  setScreen(top, main);
+}
+
+let replaying = false;
+let scribbleCleanup = null;
+function setupScribble() {
+  if (scribbleCleanup) { scribbleCleanup(); scribbleCleanup = null; }
+  const app = $app(), vv = window.visualViewport;
+  let on = false, lastH = -1, lastOff = -1, raf = 0;
+  const refit = () => { if (window.__cbFit) window.__cbFit(); };
+  const sync = () => {
+    raf = 0;
+    if (!on) return;
+    let changed = false;
+    if (vv) {
+      const hh = Math.round(vv.height), off = Math.round(vv.offsetTop);
+      if (hh !== lastH) { app.style.height = hh + 'px'; lastH = hh; changed = true; }
+      if (off !== lastOff) { app.style.transform = off ? 'translateY(' + off + 'px)' : ''; lastOff = off; }
+    }
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+    if (changed) refit();
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(sync); };
+  const enter = () => { if (on) return; on = true; app.classList.add('scribbling'); const pw = app.querySelector('.pwrap'); if (pw) pw.scrollTop = 0; req(); setTimeout(req, 250); setTimeout(req, 600); refit(); };
+  const leave = () => { if (!on) return; on = false; lastH = lastOff = -1; app.classList.remove('scribbling'); app.style.height = ''; app.style.transform = ''; refit(); };
+  app.querySelectorAll('.pad').forEach(pd => { pd.addEventListener('focus', enter); pd.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== pd) leave(); }, 120)); });
+  if (vv) { vv.addEventListener('resize', req); vv.addEventListener('scroll', req); }
+  const pdown = ev => { if (on && ev.target.tagName !== 'TEXTAREA') { const ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA') ae.blur(); } };
+  app.addEventListener('pointerdown', pdown);
+  scribbleCleanup = () => { if (vv) { vv.removeEventListener('resize', req); vv.removeEventListener('scroll', req); } app.removeEventListener('pointerdown', pdown); app.classList.remove('scribbling'); app.style.height = ''; app.style.transform = ''; };
+}
+let saveT = 0;
+function saveSoon() { clearTimeout(saveT); saveT = setTimeout(saveCase, 600); }
+function rec(a) { if (cur && !replaying && !cur.won) { cur.actions.push(a); if (cur.undoBtn) cur.undoBtn.disabled = false; saveSoon(); } }
+function pathOf(root, el) { const p = []; while (el && el !== root) { const par = el.parentNode; if (!par) return null; p.unshift(Array.prototype.indexOf.call(par.children, el)); el = par; } return el === root ? p : null; }
+function undo() {
+  if (!cur || cur.won || !cur.actions.length) return;
+  const c = cur, acts = c.actions.slice(0, -1);
+  const pad = document.querySelector('.pad'), sc = document.querySelector('.pwrap');
+  startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, replay: acts, pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
+}
+function startPuzzle(m, opts) {
+  opts = opts || {};
+  if (cur && cur.puzzle && cur.puzzle.dispose) cur.puzzle.dispose();
+  stopTimer();
+  const diff = opts.diff != null ? opts.diff : (save.diff[m.id] != null ? save.diff[m.id] : 1);
+  const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
+  const theme = opts.theme || save.theme || 'mixed';
+  cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
+  const timerEl = h('span', { class: 'timer', text: '0:00' });
+  const top = h('header', { class: 'top' },
+    h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
+    h('h2', { text: m.name }), timerEl,
+    liveBtn(), themeBtn(),
+    h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
+  const ctx = {
+    win(extra) { win(extra); },
+    rec(a) { rec(a); },
+    markKeys(set) { if (!cur || !cur.kp) return; cur.kp.querySelectorAll('.key').forEach(k => k.classList.toggle('used', set.has(k.dataset.k))); },
+    setKeyState(key, on) { if (!cur || !cur.kp) return; const k = cur.kp.querySelector('[data-k="' + key + '"]'); if (k) k.classList.toggle('on', on); },
+  };
+  applyThemeData(theme);
+  let p;
+  try { p = m.create(seed, 0, ctx, diff); }
+  catch (e) { console.error(e); p = m.create(seed + 1, 0, ctx, diff); }
+  cur.puzzle = p;
+  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = 'Hint (' + cur.hints + ')'; rec({ h: 1 }); } } });
+  const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
+  const newBtn = h('button', { class: 'btn alt', text: 'New case', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
+  const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
+  if (undoBtn) undoBtn.disabled = true;
+  cur.undoBtn = undoBtn;
+  const actions = h('div', { class: 'actions' }, undoBtn, hintBtn, checkBtn, newBtn);
+  const side = !!p.sidePad;
+  const mkPad = () => h('textarea', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), placeholder: 'Scribble pad: jot notes or work out sums here', spellcheck: false, autocomplete: 'off', autocapitalize: 'off' });
+  const paper = h('div', { class: 'paper' }, side && !p.noPad ? h('div', { class: 'sidewrap' }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
+  const pwrap = h('div', { class: 'pwrap' + (p.scrolls ? ' scrolls' : '') }, paper);
+  const hasPad = !p.noPad;
+  const fitbox = h('div', { class: 'fitbox' }, pwrap, side || !hasPad ? null : mkPad());
+  const main = h('main', {}, fitbox, actions);
+  let kp = null;
+  if (p.keys) {
+    kp = h('div', { class: 'keypad' });
+    p.keys.rows.forEach(row => {
+      const rr = h('div', { class: 'krow' });
+      row.forEach(k => { const key = typeof k === 'string' ? k : k.key; rr.append(h('button', { class: 'key' + (k.cls ? ' ' + k.cls : ''), 'data-k': key, text: typeof k === 'string' ? k : k.label, onclick: () => press(key) })); });
+      kp.append(rr);
+    });
+    cur.kp = kp;
+  }
+  setScreen(top, main, kp, true);
+  paper.addEventListener('click', ev => { if (replaying || ev.target.tagName === 'TEXTAREA' || (ev.target.closest && ev.target.closest('.nolog'))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
+  setupScribble();
+  paper.parentNode && document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('input', saveSoon));
+  if (!p.scrolls) fitSetup(paper, fitbox, pwrap, side || !hasPad);
+  if (p.keys) ctx.markKeys(new Set());
+  cur.timerEl = timerEl;
+  if (opts.replay && opts.replay.length) {
+    replaying = true;
+    const st = window.setTimeout, ct = window.clearTimeout;
+    window.setTimeout = f => { if (typeof f === 'function') f(); return 0; };
+    try {
+      opts.replay.forEach(a => {
+        if (a.k != null) p.onKey && p.onKey(a.k);
+        else if (a.h) p.hint && p.hint();
+        else if (a.ws != null) p.replay && p.replay(a);
+        else if (a.c) { let n = paper; for (const i of a.c) { n = n && n.children[i]; } if (n) n.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+      });
+    } catch (e) { console.error(e); }
+    window.setTimeout = st; window.clearTimeout = ct;
+    replaying = false;
+    cur.actions = opts.replay.slice();
+    if (undoBtn) undoBtn.disabled = !cur.actions.length;
+    if (cur.hints) hintBtn && (hintBtn.textContent = 'Hint (' + cur.hints + ')');
+    const pd = document.querySelector('.pad'); if (pd && opts.pad) pd.value = opts.pad;
+    pwrap.scrollTop = opts.scroll || 0;
+    timerEl.textContent = fmt(cur.t);
+  }
+  if (!save.seen) save.seen = {};
+  if (!save.seen[m.id]) { save.seen[m.id] = 1; persist(); showRules(m); }
+  tick = setInterval(() => { if (cur && !cur.won) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
+}
+function fitSetup(paper, box, wrap, side) {
+  let raf = 0;
+  const fit = () => {
+    raf = 0;
+    if (!paper.isConnected) return;
+    const scr = $app().classList.contains('scribbling');
+    let ch = box.clientHeight - (side ? 0 : scr ? 62 : 54); if (ch < 60) { if (!scr) return; ch = 80; }
+    const minSc = scr ? 0.5 : 0.45;
+    let sc = 1;
+    paper.style.marginBottom = '0px';
+    for (let i = 0; i < 6; i++) {
+      paper.style.transform = 'none'; paper.style.width = (100 / sc) + '%';
+      const hh = paper.offsetHeight;
+      const ns = Math.max(minSc, Math.min(1, ch / hh));
+      if (Math.abs(ns - sc) < 0.005 || (ns >= sc && hh * sc <= ch + 1)) break;
+      sc = ns;
+    }
+    paper.style.transformOrigin = 'top left';
+    paper.style.transform = sc < 1 ? 'scale(' + sc + ')' : 'none';
+    const hh = paper.offsetHeight;
+    paper.style.marginBottom = (-(hh * (1 - sc))) + 'px';
+    const sh = Math.ceil(hh * sc);
+    wrap.style.height = Math.min(sh, ch) + 'px';
+    wrap.style.overflowY = sh > ch + 1 ? 'auto' : 'hidden';
+    wrap.style.overflowX = 'hidden';
+  };
+  const req = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  window.__cbFit = req;
+  fitObs = new MutationObserver(req);
+  fitObs.observe(paper, { childList: true, subtree: true, characterData: true });
+  window.onresize = req;
+  setTimeout(fit, 0); setTimeout(fit, 200);
+}
+function showRules(m) {
+  if (document.getElementById('rules')) return;
+  const ov = h('div', { class: 'overlay', id: 'rules' },
+    h('div', { class: 'modal rules' },
+      h('h2', { text: m.name }),
+      h('p', { class: 'rtext', text: m.how }),
+      h('button', { class: 'btn big', text: 'Got it', onclick: () => ov.remove() })));
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.body.append(ov);
+}
+function confirm_skip() { return true; }
+
+function press(k) { if (cur && !cur.won && cur.puzzle && cur.puzzle.onKey) { rec({ k }); cur.puzzle.onKey(k); } }
+
+function win(extra) {
+  if (!cur || cur.won) return;
+  cur.won = true; stopTimer();
+  const id = cur.m.id;
+  save.solved[id] = (save.solved[id] || 0) + 1;
+  save.streak[id] = (save.streak[id] || 0) + 1;
+  if (!save.best[id] || cur.t < save.best[id]) save.best[id] = cur.t;
+  persist(); saveCase();
+  const m = cur.m;
+  const ov = h('div', { class: 'overlay', id: 'ov' },
+    h('div', { class: 'modal' },
+      h('h2', { text: 'Case closed!' }),
+      extra && extra.note ? h('p', { text: extra.note }) : null,
+      h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') }),
+      h('button', { class: 'btn big', text: 'Next case', onclick: () => { ov.remove(); startPuzzle(m); } }),
+      h('button', { class: 'btn alt', text: 'Review the board', onclick: () => ov.remove() }),
+      h('button', { class: 'btn alt', text: 'Back to puzzle list', onclick: () => { ov.remove(); showHome(); } })));
+  document.body.append(ov);
+}
+
+document.addEventListener('keydown', ev => {
+  if (document.getElementById('rules')) return;
+  if (ev.target && /^(TEXTAREA|INPUT)$/.test(ev.target.tagName)) return;
+  if (!cur || cur.won || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  let k = null;
+  if (/^[a-zA-Z]$/.test(ev.key)) k = ev.key.toUpperCase();
+  else if (/^[0-9]$/.test(ev.key)) k = ev.key;
+  else if (ev.key === 'Backspace' || ev.key === 'Delete') k = 'BACK';
+  else if (ev.key.startsWith('Arrow')) k = ev.key.slice(5).toUpperCase();
+  if (!k || !cur.puzzle || !cur.puzzle.onKey) return;
+  ev.preventDefault();
+  // digit-only puzzles ignore letters and the reverse via their own handlers
+  rec({ k });
+  cur.puzzle.onKey(k);
+});
+
+let appHT = 0;
+function setAppH(now) {
+  clearTimeout(appHT);
+  const go = () => { if (!$app().classList.contains('scribbling')) { document.documentElement.style.setProperty('--appH', window.innerHeight + 'px'); if (window.__cbFit) window.__cbFit(); } };
+  if (now) go(); else appHT = setTimeout(go, 250);
+}
+window.addEventListener('resize', () => setAppH(false));
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveCase(); });
+window.addEventListener('pagehide', () => saveCase());
+if (typeof document !== 'undefined' && document.getElementById('app')) {
+  window.CB = { saveCase, resumeCase, persist, press, MODULES, startPuzzle, showHome, showMenu, get cur() { return cur; }, save };
+  applyTheme();
+  setAppH(true);
+  showHome();
+}
+
+
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body></html>
