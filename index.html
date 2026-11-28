@@ -321,6 +321,23 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .cwkey{flex:0 0 auto}.cwkey .mmhead{margin:0 0 4px;text-align:center}
 .cwkey .xtray{display:grid;grid-template-columns:repeat(3,auto);gap:3px;justify-content:center}
 .cwkey .xt{min-width:0;font-size:13px;padding:1px 4px;text-align:center}
+
+.cwside .xw{flex:0 0 auto;width:min(calc(var(--fh,9999px)*.9*var(--ar,1)),calc(100% - 112px))}
+.cwkey{flex:1 1 0;min-width:0}
+.cwkey .xtray{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
+@media (min-width:600px){
+.cwkey .mmhead{font-size:18px;margin-bottom:8px}
+.cwkey .xtray{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.cwkey .xt{font-size:20px;padding:8px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.cwkey .xt i{font-size:13px}
+}
+
+.cwside.below{flex-direction:column;gap:6px}
+.cwside.below .xw{width:min(100%,calc((var(--fh,9999px) - 130px)*var(--ar,1)));margin:0 auto}
+.cwside.below .cwkey{flex:none;width:100%}
+.cwside.below .cwkey .mmhead{display:none}
+.cwside.below .xtray{grid-template-columns:repeat(13,1fr);gap:4px}
+.cwside.below .xt{font-size:clamp(12px,3.4vw,18px);padding:4px 0}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1511,6 +1528,7 @@ MODULES.push({
     const { R, C, cells } = G;
     let sel = cells.findIndex((c, i) => c && !given.has(numOf[c])), showBad = live();
     const grid = xwGrid(R, C), els = [];
+    grid.style.setProperty('--ar', (C / R).toFixed(3));
     for (let i = 0; i < R * C; i++) {
       const e = h('div', { class: 'xc' + (cells[i] ? '' : ' blk'), onclick: () => { if (cells[i]) { sel = i; render(); } } },
         cells[i] ? h('span', { class: 'xn', text: String(numOf[cells[i]]) }) : null, h('span', { class: 'xl' }));
@@ -2826,7 +2844,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '52 · Nov 28';
+const APP_VERSION = '53 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3169,21 +3187,23 @@ function fitSetup(paper, box, wrap, side) {
     const minSc = scr ? 0.5 : 0.45;
     const maxSc = scr ? 1 : Math.max(1, Math.min(2, box.clientWidth / 300));   // big screens: grow the puzzle to use the room
     let sc = 1;
+    { const cw = paper.querySelector('.cwside'); if (cw) { const ar = parseFloat(cw.firstChild.style.getPropertyValue('--ar')) || 1; cw.classList.toggle('below', (ch - 130) * ar > box.clientWidth - 152); } }
+    const setW = s => { paper.style.width = (100 / s) + '%'; paper.style.setProperty('--fh', (ch / s) + 'px'); };
     paper.style.marginBottom = '0px'; paper.style.minHeight = '0px'; paper.style.transform = 'none';
     // the largest scale at which the whole puzzle still fits the room (narrower layout width = bigger text)
-    const fits = s => { paper.style.width = (100 / s) + '%'; return paper.offsetHeight * s <= ch + 0.5; };
+    const fits = s => { setW(s); return paper.offsetHeight * s <= ch + 0.5; };
     if (fits(maxSc)) sc = maxSc;
     else if (!fits(minSc)) sc = minSc;
     else { let lo = minSc, hi = maxSc; for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } sc = lo; }
-    paper.style.width = (100 / sc) + '%';
+    setW(sc);
     { const h0 = paper.offsetHeight; if (h0 * sc > ch + 1 && sc > minSc) { sc = Math.max(minSc, ch / h0); } }
     const overW = () => { let r = paper.scrollWidth > paper.clientWidth + 1 ? paper.scrollWidth / paper.clientWidth : 1; paper.querySelectorAll('*').forEach(e => { if (e.clientWidth > 20 && e.scrollWidth > e.clientWidth + 1) r = Math.max(r, e.scrollWidth / e.clientWidth); }); return r; };
     if (sc > 1) for (let k = 0; k < 4; k++) {   // when growing the puzzle, fixed-width content (grids) must never be cut off on the right
-      paper.style.width = (100 / sc) + '%';
+      setW(sc);
       const r = overW(); if (r <= 1.004) break;
       sc = Math.max(1, sc / r);
     }
-    paper.style.width = (100 / sc) + '%';
+    setW(sc);
     if (paper.classList.contains('pfill')) paper.style.minHeight = Math.floor(ch / sc) + 'px';
     paper.style.transformOrigin = 'top left';
     paper.style.transform = Math.abs(sc - 1) > 0.004 ? 'scale(' + sc + ')' : 'none';
