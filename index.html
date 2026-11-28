@@ -474,21 +474,21 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .wlarr{font:700 14px/1 sans-serif;color:#8b7a5a;height:14px}
 
 .cchart{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:0 auto 8px;max-width:440px}
-.cchart.pad{grid-template-columns:repeat(4,1fr)}
+.cchart.kp{grid-template-columns:repeat(4,1fr)}
 .cch{background:#fffaf0;border:1px solid #cdbf9c;border-radius:5px;padding:2px 0;text-align:center;font:700 12px/1.2 ui-monospace,Menlo,monospace;color:#2a2118}.cch b{display:block;color:#8b3a1a;font-size:14px}.cch span{display:block;letter-spacing:1px}
 
 .codeside{display:flex;gap:16px;align-items:flex-start}
 .codeside>:last-child{flex:1;min-width:0}
 .codeside .cchart{flex:0 0 132px;grid-template-columns:repeat(3,1fr);gap:2px;margin:0}.codeside .cch{font-size:10px}.codeside .cch b{font-size:12px}.codeside{gap:10px}
-.codeside .cchart.pad{grid-template-columns:repeat(2,1fr)}
-@media(max-width:560px){.codeside{flex-direction:column;gap:0}.codeside .cchart{flex:none;grid-template-columns:repeat(6,1fr);margin:0 auto 8px}.codeside .cchart.pad{grid-template-columns:repeat(4,1fr)}}
+.codeside .cchart.kp{grid-template-columns:repeat(2,1fr)}
+@media(max-width:560px){.codeside{flex-direction:column;gap:0}.codeside .cchart{flex:none;grid-template-columns:repeat(6,1fr);margin:0 auto 8px}.codeside .cchart.kp{grid-template-columns:repeat(4,1fr)}}
 
-.cchart.pad,.codeside .cchart.pad{grid-template-columns:repeat(3,1fr);gap:4px;background:#3a3a44;padding:8px 6px;border-radius:14px;border:2px solid #1e1e26;max-width:none}
-.cchart.pad .cch{padding:4px 0;min-height:36px}
-.codeside .cchart.pad{flex:0 0 138px}
-@media(max-width:560px){.codeside:has(.cchart.pad){flex-direction:row;gap:8px}.codeside .cchart.pad{flex:0 0 112px;grid-template-columns:repeat(3,1fr);margin:0}.codeside .cchart.pad .cch{font-size:9px;letter-spacing:0}.codeside .cchart.pad .cch span{letter-spacing:0}}
-.cchart.pad .cch span{letter-spacing:.5px;font-size:11px}
-@media(max-width:560px){.codeside .cchart.pad{flex:0 0 104px;gap:2px;padding:4px 3px}.codeside .cchart.pad .cch{min-height:0;padding:1px 0;font-size:8px}.codeside .cchart.pad .cch b{font-size:11px}.codeside .cchart.pad .cch span{font-size:7px;letter-spacing:0}}
+.cchart.kp,.codeside .cchart.kp{grid-template-columns:repeat(3,1fr);gap:4px;background:#3a3a44;padding:8px 6px;border-radius:14px;border:2px solid #1e1e26;max-width:none}
+.cchart.kp .cch{padding:4px 0;min-height:36px}
+.codeside .cchart.kp{flex:0 0 138px}
+@media(max-width:560px){.codeside:has(.cchart.kp){flex-direction:row;gap:8px}.codeside .cchart.kp{flex:0 0 112px;grid-template-columns:repeat(3,1fr);margin:0}.codeside .cchart.kp .cch{font-size:9px;letter-spacing:0}.codeside .cchart.kp .cch span{letter-spacing:0}}
+.cchart.kp .cch span{letter-spacing:.5px;font-size:11px}
+@media(max-width:560px){.codeside .cchart.kp{flex:0 0 104px;gap:2px;padding:4px 3px}.codeside .cchart.kp .cch{min-height:0;padding:1px 0;font-size:8px}.codeside .cchart.kp .cch b{font-size:11px}.codeside .cchart.kp .cch span{font-size:7px;letter-spacing:0}}
 
 .codeside:has(.cchart){align-items:center}
 </style></head>
@@ -1952,7 +1952,7 @@ codeModule({
   how: 'Each word was typed on an old phone keypad. One digit is the first letter on that key, two of the same digit is the second letter, and so on. A gap separates one letter from the next. Decode every word and type it in. Easy and Medium show the keypad. Harder levels do not.',
   head: ['Each word was typed on a phone keypad: the digit shows the key and how many times it repeats picks the letter. The first letter is filled in.', 'Each word was typed on a phone keypad. Use the keypad.', 'Each word was typed on a phone keypad, and the keypad is hidden. Decode them from memory.'],
   enc: c => PHONE[c],
-  chart: () => h('div', { class: 'cchart pad' }, [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']].map(([d, l]) => h('div', { class: 'cch' }, h('b', { text: d }), h('span', { text: l || '\u00a0' })))),
+  chart: () => h('div', { class: 'cchart kp' }, [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']].map(([d, l]) => h('div', { class: 'cch' }, h('b', { text: d }), h('span', { text: l || '\u00a0' })))),
 });
 
 /* ===== shared crossword-style layout generator ===== */
@@ -3396,7 +3396,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '95 · Nov 28';
+const APP_VERSION = '96 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
