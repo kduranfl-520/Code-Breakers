@@ -338,6 +338,7 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .cwside.below .cwkey .mmhead{display:none}
 .cwside.below .xtray{grid-template-columns:repeat(13,1fr);gap:4px}
 .cwside.below .xt{font-size:clamp(12px,3.4vw,18px);padding:4px 0}
+.xw{box-sizing:border-box}.xc{min-width:0;min-height:0;overflow:hidden}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1494,7 +1495,7 @@ function xwGen(words, N, r, target) {
 }
 function xwGrid(R, C) {
   const maxw = Math.min(C * 38, 440);
-  const grid = h('div', { class: 'xw', style: 'grid-template-columns:repeat(' + C + ',1fr);max-width:' + maxw + 'px' });
+  const grid = h('div', { class: 'xw', style: 'grid-template-columns:repeat(' + C + ',minmax(0,1fr));max-width:' + maxw + 'px' });
   return grid;
 }
 function xwMoveSel(sel, k, R, C, cells) {
@@ -2844,7 +2845,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '53 · Nov 28';
+const APP_VERSION = '54 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
