@@ -2385,6 +2385,19 @@ function sngOptions(it) {
   if (it[4]) o.push({ kind: 'movie', name: it[4][0], acc: sngVariants(it[4]) });
   return o;
 }
+// each puzzle has a theme that decides which songs can appear
+const SONG_YEAR = it => { const m = /\b(19[5-9]\d|20[0-2]\d)\b/.exec(it[2]); return m ? +m[1] : 0; };
+const SONG_MOVIE = it => it[1].startsWith('From ') || !!it[4];
+const SONG_THEMES = [
+  { label: 'Mixed hits', ok: () => true },
+  { label: 'Disney movies', ok: it => it[1].startsWith('From ') },
+  { label: 'Songs from movies', ok: SONG_MOVIE },
+  { label: '1980s hits', ok: it => { const y = SONG_YEAR(it); return y >= 1980 && y < 1990; } },
+  { label: '1990s hits', ok: it => { const y = SONG_YEAR(it); return y >= 1990 && y < 2000; } },
+  { label: '2000s hits', ok: it => { const y = SONG_YEAR(it); return y >= 2000 && y < 2010; } },
+  { label: 'Classics (1950s to 1970s)', ok: it => { const y = SONG_YEAR(it); return y >= 1950 && y < 1980; } },
+];
+function songTheme(seed) { return SONG_THEMES[Math.floor(rngFrom(seed + 13)() * SONG_THEMES.length)]; }
 MODULES.push({
   id: 'namesong', name: 'Name That Song', badge: '♪♪',
   desc: 'Name the song, the movie or the band',
@@ -2392,7 +2405,10 @@ MODULES.push({
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [4, 5, 5, 6][diff];
-    const items = shuffle(SONG_ITEMS, r).slice(0, n);
+    const th = songTheme(seed);
+    let pool = SONG_ITEMS.filter(th.ok);
+    if (pool.length < n + 2) pool = SONG_ITEMS;
+    const items = shuffle(pool, r).slice(0, n);
     const rows = items.map((it, i) => {
       const opts = sngOptions(it);
       const pick = Math.floor(r() * (opts.length + 1));   // 0 = ask for the title
@@ -2791,7 +2807,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '38 · Nov 28';
+const APP_VERSION = '39 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2984,7 +3000,7 @@ function startPuzzle(m, opts) {
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
   if (QMODS.includes(m.id) && !REAL.includes(theme)) theme = 'plain';
-  const themeName = theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
+  const themeName = m.id === 'namesong' ? songTheme(seed).label : theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
   cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
   const timerEl = h('span', { class: 'timer', text: '0:00' });
   const top = h('header', { class: 'top' },
