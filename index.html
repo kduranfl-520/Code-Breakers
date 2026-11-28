@@ -395,6 +395,14 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .catip{display:flex;flex-direction:column;margin:0 0 10px;padding:2px 10px;border:1px solid var(--brass);border-radius:12px;background:var(--panel2,#1b2230)}
 .catip .iprow{border-top:1px solid #2f3848}.catip .iprow:first-child{border-top:0}
 .cat.isclosed{margin-bottom:10px}
+
+.catip{flex-direction:row!important;flex-wrap:wrap;gap:8px;padding:6px!important;border:0!important;background:transparent!important;margin:0 0 8px!important}
+.ipmini{width:84px;display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:4px;border:1.5px solid var(--brass);border-radius:10px;background:var(--panel2,#1b2230);color:inherit;font:inherit;text-align:center}
+.ipmn{font-size:10.5px;font-weight:700;line-height:1.1;height:24px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ipmf{display:block;height:48px;border-radius:6px;overflow:hidden;background:var(--paper);position:relative}
+.ipmf .cpv{display:block;width:100%;height:100%}.ipmf .cpv svg{width:100%;height:100%;display:block}
+.ipmd{font-size:10px;color:var(--brass);font-family:ui-monospace,Menlo,monospace}
+.ipmini{width:96px}.ipmd{font-size:9.5px;white-space:nowrap}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2931,7 +2939,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '65 · Nov 28';
+const APP_VERSION = '66 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3040,8 +3048,9 @@ function showHome() {
       h('span', { class: 'chev', text: '▾' }), h('span', { class: 'ctxt' }, h('h3', { text: name }), desc ? h('span', { text: desc }) : null));
     const ids = new Set(ms.map(m => m.id));
     const pend = withIp ? (save.cases || []).filter(c => c.status === 'pending' && ids.has(c.m)).sort((x, y) => y.ts - x.ts) : [];
-    const ip = pend.length ? h('div', { class: 'catip' }, pend.slice(0, 5).map(c => { const m = MODULES.find(x => x.id === c.m); return h('button', { class: 'iprow', onclick: () => resumeCase(c) },
-      h('span', { class: 'ipn', text: m.name }), h('span', { class: 'ipd', text: 'In progress · ' + DIFFS[c.diff] + ' · ' + fmt(c.t) + ' · ' + ago(c.ts) }), h('span', { class: 'cgo', text: '›' })); })) : null;
+    const ip = pend.length ? h('div', { class: 'catip' }, pend.slice(0, 8).map(c => { const m = MODULES.find(x => x.id === c.m); const pv = h('span', { class: 'cpv' }); pv.innerHTML = PV(m.id);
+      return h('button', { class: 'ipmini', title: 'Continue ' + m.name, onclick: () => resumeCase(c) },
+        h('span', { class: 'ipmn', text: m.name }), h('span', { class: 'ipmf' }, pv), h('span', { class: 'ipmd', text: DIFFS[c.diff] + ' · ' + fmt(c.t) })); })) : null;
     sec.append(head, ip, h('div', { class: 'cards' }, ms.map(cardFor)));
     return sec;
   };
