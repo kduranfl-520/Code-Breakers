@@ -427,6 +427,9 @@ button.cathead{display:flex!important;flex-direction:row!important;align-items:c
 .cat.isclosed .ipmd{font-size:9.5px}
 
 .bxleft .bxlist>*{white-space:nowrap!important}
+.wcgrid .xc{background:#c4bfb2}.wcgrid .xc.blk{background:#fffaf0}
+.wcgrid .xc.same{background:#d9cf9f}.wcgrid .xc.sel{background:#f6d77c}.wcgrid .xc.bad{background:#f3c9c1}.wcgrid .xc.ok{background:#cfe9c9}
+html.dark .wcgrid .xc.blk{background:#e6dcc4}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1812,7 +1815,7 @@ MODULES.push({
     const bank = []; for (let c = 0; c < W; c++) { const b = []; for (let rr = 0; rr < R; rr++) { const i = rr * W + c; if (sol[i]) b.push(sol[i]); } bank.push(b.sort()); }
     let sel = sol.findIndex((c, i) => c && !given.has(i)), showBad = live();
     const bankEl = h('div', { class: 'wcbank', style: 'grid-template-columns:repeat(' + W + ',1fr)' });
-    const grid = h('div', { class: 'xw', style: 'grid-template-columns:repeat(' + W + ',1fr);max-width:440px' });
+    const grid = h('div', { class: 'xw wcgrid', style: 'grid-template-columns:repeat(' + W + ',1fr);max-width:440px' });
     const els = [];
     for (let i = 0; i < R * W; i++) { const e = h('div', { class: 'xc' + (sol[i] ? '' : ' blk'), onclick: () => { if (sol[i]) { sel = i; render(); } } }, h('span', { class: 'xl' })); els.push(e); grid.append(e); }
     const attr = h('div', { class: 'attrib' });
@@ -2982,7 +2985,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '72 · Nov 28';
+const APP_VERSION = '73 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
