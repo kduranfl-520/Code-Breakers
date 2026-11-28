@@ -2119,7 +2119,7 @@ MODULES.push({
   how: 'Each line is a famous line from the puzzle fandom, or a story ending in the theme, with one word missing. Type the missing word. Any letter and length hint is shown in brackets.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 4, 5, 5, 6][diff];
+    const n = [4, 5, 6, 8, 10][diff];
     const rows = shuffle(FL_ITEMS, r).slice(0, n).map(it => ({
       label: diff >= 3 ? '' : it[0], clue: it[1], len: it[2].length, answer: it[2], free: diff >= 2,
       prefill: diff === 0 ? it[2][0] : null,
@@ -2982,7 +2982,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '71 · Nov 28';
+const APP_VERSION = '72 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
