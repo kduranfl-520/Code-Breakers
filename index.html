@@ -3335,7 +3335,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '90 · Nov 28';
+const APP_VERSION = '91 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3447,7 +3447,7 @@ function showHome() {
     const ip = pend.length ? h('div', { class: 'catip' }, pend.slice(0, 8).map(c => { const m = MODULES.find(x => x.id === c.m); const pv = h('span', { class: 'cpv' }); pv.innerHTML = PV(m.id);
       return h('button', { class: 'ipmini', title: 'Continue ' + m.name, onclick: () => resumeCase(c) },
         h('span', { class: 'ipmn', text: m.name }), h('span', { class: 'ipmf' }, pv), h('span', { class: 'ipmd', text: DIFFS[c.diff] + ' · ' + fmt(c.t) })); })) : null;
-    sec.append(head, ip, h('div', { class: 'cards' }, ms.map(cardFor)));
+    sec.append(head); if (ip) sec.append(ip); sec.append(h('div', { class: 'cards' }, ms.map(cardFor)));
     return sec;
   };
   if (favMs.length) secs.push(catSection('★ Favorites', 'Your starred puzzles', '', favMs, false));
