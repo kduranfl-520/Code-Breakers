@@ -2818,7 +2818,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '46 · Nov 28';
+const APP_VERSION = '47 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3156,20 +3156,30 @@ function fitSetup(paper, box, wrap, side) {
     raf = 0;
     if (!paper.isConnected) return;
     const scr = $app().classList.contains('scribbling');
-    let ch = box.clientHeight - (side ? 0 : scr ? 62 : 54); if (ch < 60) { if (!scr) return; ch = 80; }
+    const reserve = side ? 0 : scr ? 62 : (box.clientHeight < 450 ? 54 : Math.round(Math.min(150, box.clientHeight * 0.16)));   // room kept for the pad below
+    let ch = box.clientHeight - reserve; if (ch < 60) { if (!scr) return; ch = 80; }
     const minSc = scr ? 0.5 : 0.45;
+    const maxSc = scr || box.clientWidth < 440 ? 1 : Math.min(2, box.clientWidth / 300);   // big screens: grow the puzzle to use the room
     let sc = 1;
     paper.style.marginBottom = '0px'; paper.style.minHeight = '0px';
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       paper.style.transform = 'none'; paper.style.width = (100 / sc) + '%';
       const hh = paper.offsetHeight;
-      const ns = Math.max(minSc, Math.min(1, ch / hh));
-      if (Math.abs(ns - sc) < 0.005 || (ns >= sc && hh * sc <= ch + 1)) break;
+      const ns = Math.max(minSc, Math.min(maxSc, ch / hh));
+      if (Math.abs(ns - sc) < 0.01 || (sc < 1 && ns >= sc && hh * sc <= ch + 1)) break;
       sc = ns;
     }
-    if (paper.classList.contains('pfill') && sc >= 1) paper.style.minHeight = Math.floor(ch) + 'px';
+    { const h0 = paper.offsetHeight; if (h0 * sc > ch + 1 && sc > minSc) { sc = Math.max(minSc, ch / h0); } }
+    const overW = () => { let r = paper.scrollWidth > paper.clientWidth + 1 ? paper.scrollWidth / paper.clientWidth : 1; paper.querySelectorAll('*').forEach(e => { if (e.clientWidth > 20 && e.scrollWidth > e.clientWidth + 1) r = Math.max(r, e.scrollWidth / e.clientWidth); }); return r; };
+    if (sc > 1) for (let k = 0; k < 4; k++) {   // when growing the puzzle, fixed-width content (grids) must never be cut off on the right
+      paper.style.width = (100 / sc) + '%';
+      const r = overW(); if (r <= 1.004) break;
+      sc = Math.max(1, sc / r);
+    }
+    paper.style.width = (100 / sc) + '%';
+    if (paper.classList.contains('pfill')) paper.style.minHeight = Math.floor(ch / sc) + 'px';
     paper.style.transformOrigin = 'top left';
-    paper.style.transform = sc < 1 ? 'scale(' + sc + ')' : 'none';
+    paper.style.transform = Math.abs(sc - 1) > 0.004 ? 'scale(' + sc + ')' : 'none';
     const hh = paper.offsetHeight;
     paper.style.marginBottom = (-(hh * (1 - sc))) + 'px';
     const sh = Math.ceil(hh * sc);
