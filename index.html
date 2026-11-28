@@ -489,6 +489,8 @@ html.dark .wcgrid .xc.blk{background:#fff}
 @media(max-width:560px){.codeside:has(.cchart.pad){flex-direction:row;gap:8px}.codeside .cchart.pad{flex:0 0 112px;grid-template-columns:repeat(3,1fr);margin:0}.codeside .cchart.pad .cch{font-size:9px;letter-spacing:0}.codeside .cchart.pad .cch span{letter-spacing:0}}
 .cchart.pad .cch span{letter-spacing:.5px;font-size:11px}
 @media(max-width:560px){.codeside .cchart.pad{flex:0 0 104px;gap:2px;padding:4px 3px}.codeside .cchart.pad .cch{min-height:0;padding:1px 0;font-size:8px}.codeside .cchart.pad .cch b{font-size:11px}.codeside .cchart.pad .cch span{font-size:7px;letter-spacing:0}}
+
+.codeside:has(.cchart){align-items:center}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1932,7 +1934,7 @@ function codeModule(o) {
       const words = codeWords(r, n, rg[0], rg[1]);
       const wr = WordRows(codeRows(words, o.enc, diff), ctx);
       const head = h('div', { class: 'theme', text: o.head[Math.min(diff, 2)] });
-      return Object.assign(wr, { node: h('div', {}, head, h('div', { class: 'codeside' }, diff <= 1 ? o.chart() : null, wr.node)), keys: ALPHA_KEYS });
+      return Object.assign(wr, { node: h('div', {}, head, h('div', { class: 'codeside' }, diff <= 1 ? o.chart() : null, diff <= 1 ? wr.node : h('div', { class: 'twocol' }, wr.node))), keys: ALPHA_KEYS });
     },
   });
 }
@@ -3394,7 +3396,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '94 · Nov 28';
+const APP_VERSION = '95 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
