@@ -349,6 +349,8 @@ html.dark .kb.taok{--ta:#2f9a52}html.dark .kb.tabad{--ta:#c0392b}html.dark .kb.t
 .cdc .nt i{font-style:normal;display:flex;align-items:center;justify-content:center}
 .cd[style*="repeat(6"] .cdc .nt{font-size:19px}
 .xc .nt{font-size:11px;font-weight:700;color:#4a3d22}
+.kbd .key.pen{opacity:.5}
+.kbd .key.pen.on,#app .kbd .key.pen.on{opacity:1;background:var(--brass)!important;color:#241c0c!important;border-color:var(--brass);font-weight:800}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2875,7 +2877,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '60 · Nov 28';
+const APP_VERSION = '61 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
