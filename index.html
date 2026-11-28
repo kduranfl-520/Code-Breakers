@@ -466,6 +466,12 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .hwbox{width:34px;height:42px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:6px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73;cursor:pointer}
 .hwbox.sel{background:#f6d77c}.hwbox.bad{background:#f3c9c1;color:var(--red)}
 .aqclue .dim{opacity:.22}
+
+.wlist{display:flex;flex-direction:column;align-items:center;gap:0;margin:4px auto}
+.wlrow{display:flex;gap:4px;padding:3px 6px;border-radius:8px;border:2px solid transparent;cursor:pointer}.wlrow.sel{background:#f6d77c}.wlrow.ok{background:#cfe9c9}.wlrow.bad{background:#f3c9c1}
+.wlc{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:6px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73}
+.wlrow.fix .wlc{background:#d8cfb8;color:#2a2118}.wlc.chg{border-color:#c28a1b;box-shadow:inset 0 -4px 0 #c28a1b}
+.wlarr{font:700 14px/1 sans-serif;color:#8b7a5a;height:14px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1813,6 +1819,79 @@ MODULES.push({
       hint() { const i = val.findIndex((v, q) => v !== G.target[q]); if (i < 0) return false; val[i] = G.target[i]; sel = Math.min(i + 1, val.length - 1); render(); check(); return true; },
       check() { showBad = true; render(); },
       solve() { G.target.split('').forEach((c, i) => val[i] = c); render(); check(); },
+    };
+  },
+});
+
+/* ===== Word Ladder ===== */
+const WL_ADJ = {};
+function wlGraph(L) {
+  if (WL_ADJ[L]) return WL_ADJ[L];
+  const W = WC_W[L], adj = W.map(() => []);
+  for (let i = 0; i < W.length; i++) for (let j = i + 1; j < W.length; j++) { let d = 0; for (let k = 0; k < L && d < 2; k++) if (W[i][k] !== W[j][k]) d++; if (d === 1) { adj[i].push(j); adj[j].push(i); } }
+  return (WL_ADJ[L] = adj);
+}
+function wlGen(r, L, k) {
+  const W = WC_W[L], adj = wlGraph(L);
+  for (let kk = k; kk >= 2; kk--) for (let t = 0; t < 60; t++) {
+    const s = Math.floor(r() * W.length), dist = new Array(W.length).fill(-1), par = W.map(() => []);
+    dist[s] = 0; const q = [s];
+    while (q.length) { const u = q.shift(); for (const v of adj[u]) { if (dist[v] < 0) { dist[v] = dist[u] + 1; q.push(v); } if (dist[v] === dist[u] + 1) par[v].push(u); } }
+    const ends = dist.map((d, i) => d === kk ? i : -1).filter(i => i >= 0);
+    if (!ends.length) continue;
+    const e = pick(ends, r), path = [e]; let c = e;
+    while (c !== s) { c = pick(par[c], r); path.push(c); }
+    return path.reverse().map(i => W[i]);
+  }
+  return null;
+}
+MODULES.push({
+  id: 'wordladder', name: 'Word Ladder', badge: 'A→Z',
+  desc: 'Change one letter at a time to climb from word to word',
+  how: 'Climb from the top word to the bottom word. Every step down changes exactly one letter and must still be a real word. Fill in each empty rung. Any ladder that works counts, and the words are everyday ones. On Easy the square that changes is marked.',
+  create(seed, level, ctx, diff) {
+    const r = rngFrom(seed);
+    const L = [3, 4, 4, 5, 4][diff], k = [3, 4, 6, 4, 10][diff];
+    let path = wlGen(r, L, k); if (!path) path = wlGen(r, 4, 3);
+    const n = path.length, W = path[0].length, SET = WC_SETS[W];
+    const val = path.map((w, i) => i === 0 || i === n - 1 ? w.split('') : Array(W).fill(''));
+    let sel = 1, showBad = live();
+    const diff1 = (a, b) => { let d = 0; for (let i = 0; i < W; i++) if (a[i] !== b[i]) d++; return d === 1; };
+    const word = i => val[i].join('');
+    const full = i => val[i].every(Boolean);
+    const valid = i => full(i) && SET.has(word(i)) && (!full(i - 1) || diff1(word(i), word(i - 1))) && (!full(i + 1) || diff1(word(i), word(i + 1)));
+    const list = h('div', { class: 'wlist' });
+    const rowEls = path.map((w, i) => {
+      const e = h('div', { class: 'wlrow' + (i === 0 || i === n - 1 ? ' fix' : ''), onclick: () => { if (i > 0 && i < n - 1) { sel = i; render(); } } },
+        [...Array(W).keys()].map(c => h('span', { class: 'wlc' + (diff === 0 && i > 0 && i < n - 1 && path[i][c] !== path[i - 1][c] ? ' chg' : '') })));
+      list.append(e); if (i < n - 1) list.append(h('div', { class: 'wlarr', text: '↓' }));
+      return e;
+    });
+    function render() {
+      rowEls.forEach((e, i) => {
+        const edit = i > 0 && i < n - 1, ok = edit && valid(i);
+        e.className = 'wlrow' + (edit ? '' : ' fix') + (i === sel ? ' sel' : '') + (ok ? ' ok' : '') + (showBad && edit && full(i) && !ok ? ' bad' : '');
+        [...e.children].forEach((c, k) => { c.textContent = val[i][k]; });
+      });
+    }
+    function check() {
+      for (let i = 1; i < n - 1; i++) if (!valid(i)) return;
+      if (!diff1(word(n - 2), word(n - 1))) return;
+      list.classList.add('solved'); ctx.win({ note: 'The ladder: ' + [...Array(n).keys()].map(word).join(' → ') + '.' });
+    }
+    render();
+    const pos = i => val[i].findIndex(v => !v);
+    return {
+      node: h('div', {}, list), keys: ALPHA_KEYS, noPad: false,
+      onKey(k) {
+        showBad = live(); if (sel < 1 || sel > n - 2) return;
+        if (k === 'BACK') { const p = pos(sel); const q = p < 0 ? W - 1 : p - 1; if (q >= 0) val[sel][q] = ''; }
+        else if (/^[A-Z]$/.test(k)) { const p = pos(sel); if (p >= 0) { val[sel][p] = k; if (p === W - 1 && sel < n - 2) { for (let j = 1; j < n - 1; j++) { const q = (sel - 1 + j) % (n - 2) + 1; if (!full(q)) { sel = q; break; } } } } }
+        render(); check();
+      },
+      hint() { for (let i = 1; i < n - 1; i++) if (!valid(i) || word(i) !== path[i] && !valid(i)) { val[i] = path[i].split(''); sel = i; render(); check(); return true; } if (!diff1(word(n - 2), word(n - 1))) { val[n - 2] = path[n - 2].split(''); render(); check(); return true; } return false; },
+      check() { showBad = true; render(); },
+      solve() { for (let i = 1; i < n - 1; i++) val[i] = path[i].split(''); render(); check(); },
     };
   },
 });
@@ -3239,6 +3318,7 @@ const PV = (() => {
     loginumber: () => svg(grid(['1.2.', '.3.4', '2.1.', '.4.3'], { ink: B })),
     anagramquote: () => svg(card(t('TAG SHIRT', 50, 34, 13, K, 700) + `<line x1="18" y1="46" x2="82" y2="46" stroke="${K}" stroke-width="2"/>` + t('STRAIGHT', 50, 70, 13, B, 800) + `<line x1="18" y1="76" x2="82" y2="76" stroke="${K}" stroke-width="1"/>`)),
     hiddenword: () => svg(card(['ABUJA','BUDAPEST','ACCRA'].map((w,i)=>t(w,50,30+i*20,13,K,700)).join('') + t('B U C', 50, 92, 11, R, 800))),
+    wordladder: () => svg(grid(['COLD', 'CORD', 'WORD', 'WARD', 'WARM'])),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
     cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
@@ -3255,7 +3335,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '89 · Nov 28';
+const APP_VERSION = '90 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3323,7 +3403,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3349,7 +3429,7 @@ function showHome() {
       h('span', { class: 'cframe' }, pv, sv ? h('span', { class: 'ribbon', text: '✓ ' + sv }) : null, pend ? h('span', { class: 'pend', text: pend + ' in progress' }) : null));
   };
   const CATS = [
-    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote'] },
+    { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
@@ -3467,7 +3547,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wacky', 'namesong'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
