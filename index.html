@@ -522,6 +522,9 @@ html.dark .figrid .xc.blk{background:#fff}
 @media(max-width:560px){.cfslot{font-size:12px}}
 .cfgrid,.cfrow,.cfhead{width:100%;box-sizing:border-box}
 .cfh{white-space:nowrap;font-size:10px;letter-spacing:.5px}.cfeq li{font-size:14px!important;line-height:1.25}
+
+.cfstick{padding-bottom:6px;border-bottom:2px solid #c9b88f;box-shadow:0 6px 8px -6px #0005}
+.cfstick .theme{margin-bottom:4px;font-size:13px}.cfstick .cfgrid{gap:5px}.cfnum{height:34px}.cfslot{min-height:34px}.cfbank{min-height:38px;margin-top:6px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2236,7 +2239,7 @@ MODULES.push({
     function check() { if (val.every((row, a) => row.every((v, d) => v === want[a][d]))) ctx.win({ note: 'Case closed.' }); }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Case: ' + th.name + '. Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank, h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
+      node: h('div', {}, h('div', { class: 'kstick cfstick' }, h('div', { class: 'theme', text: 'Case: ' + th.name + '. Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank), h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
       keys: null, noPad: true, scrolls: true, onKey() {},
       hint() {
         for (let d = 0; d < n; d++) for (let a = 0; a < m; a++) if (val[a][d] !== want[a][d]) {
@@ -3708,7 +3711,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '100 · Nov 28';
+const APP_VERSION = '101 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
