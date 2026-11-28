@@ -1696,9 +1696,9 @@ MODULES.push({
     const r = rngFrom(seed);
     const theme = pick(FI_THEMES, r);
     let G = null;
-    const want = [7, 9, 11, 13, 15][diff];
+    const want = [7, 10, 14, 18, 22][diff], gs = [10, 11, 12, 13, 14][diff];
     for (let t = 0; t < 30; t++) {
-      const cand = xwGen(shuffle(theme.w, r).slice(0, 18), 11, r, want);
+      const cand = xwGen(shuffle(theme.w, r).slice(0, 40), gs, r, want);
       if (!G || cand.placed.length > G.placed.length) G = cand;
       if (G.placed.length >= want) break;
     }
@@ -2982,7 +2982,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '70 · Nov 28';
+const APP_VERSION = '71 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
