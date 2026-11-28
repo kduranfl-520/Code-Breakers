@@ -1701,22 +1701,26 @@ MODULES.push({
   how: 'Each blank in the passage is led by a clue in capital letters. Rearrange all of the clue\'s letters into one real word and type it in the blank. The word fits the sentence. Tap a blank to choose it, and finish them all to solve the passage.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const text = pick(AQ_TEXT, r);
     const minLen = [5, 5, 6, 6, 7][diff], want = [4, 5, 6, 8, 10][diff], chunks = [1, 2, 2, 3, 3][diff];
-    const parts = text.split(/(\[[^\]]+\])/).filter(Boolean);
-    const words = parts.map(p => p[0] === '[' ? p.slice(1, -1).toUpperCase() : null);
-    const elig = words.map((w, i) => w && w.length >= minLen ? i : -1).filter(i => i >= 0);
+    const tokOf = tx => tx.split(/\s+/).filter(Boolean).map(tk => { const m = tk.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/); return m ? { pre: m[1], word: m[2], post: m[3], ok: m[2].length >= minLen } : { pre: '', word: '', post: tk, ok: false, raw: true }; });
+    let toks = [];
+    for (const q of shuffle(QUOTES.slice(), r)) {
+      toks = toks.concat(tokOf(typeof q === 'string' ? q : q.t));
+      if (toks.filter(x => x.ok).length >= want * 1.7 || toks.length > 90) break;
+    }
+    if (toks.filter(x => x.ok).length < 3) toks = tokOf(pick(AQ_TEXT, r).replace(/\[|\]/g, ''));
+    const elig = toks.map((x, i) => x.ok ? i : -1).filter(i => i >= 0);
     const chosen = new Set(shuffle(elig, r).slice(0, Math.min(want, elig.length)));
     const blanks = [];
     const scramble = w => { let s; for (let t = 0; t < 40; t++) { s = shuffle(w.split(''), r).join(''); if (s !== w) break; } const out = []; let p = 0; for (let c = chunks; c >= 1; c--) { const left = s.length - p; const n = c === 1 ? left : Math.max(2, Math.min(left - 2 * (c - 1), 2 + Math.floor(r() * (left / c)))); out.push(s.slice(p, p + n)); p += n; } return out.join(' '); };
     const sel0 = { i: 0 }; let showBad = live();
     const para = h('div', { class: 'aqtext' });
-    parts.forEach((p, i) => {
-      if (words[i] == null) { para.append(document.createTextNode(p)); return; }
-      if (!chosen.has(i)) { para.append(document.createTextNode(p.slice(1, -1))); return; }
-      const b = { ans: words[i], val: '', clue: scramble(words[i]) };
+    toks.forEach((x, i) => {
+      if (x.raw || !chosen.has(i)) { para.append(document.createTextNode((x.pre || '') + (x.word || '') + (x.post || '') + ' ')); return; }
+      const wd = x.word.toUpperCase();
+      const b = { ans: wd, val: '', clue: scramble(wd) };
       b.el = h('span', { class: 'aqb', onclick: () => { sel0.i = blanks.indexOf(b); render(); } });
-      para.append(h('span', { class: 'aqclue', text: b.clue + ' ' }), b.el);
+      para.append(document.createTextNode(x.pre), h('span', { class: 'aqclue', text: b.clue + ' ' }), b.el, document.createTextNode(x.post + ' '));
       blanks.push(b);
     });
     const norm = s => s.split('').sort().join('');
@@ -3242,7 +3246,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '84 · Nov 28';
+const APP_VERSION = '85 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3338,7 +3342,7 @@ function showHome() {
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword'] },
-    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'anagramquote', 'hiddenword', 'cryptoku', 'mastermind'] },
+    { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'hiddenword', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
   const seen = new Set(), secs = [];
@@ -3453,8 +3457,8 @@ function startPuzzle(m, opts) {
   const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
-  const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'anagramquote', 'hiddenword', 'wacky', 'namesong'];
+  const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wacky', 'namesong'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
