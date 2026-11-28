@@ -277,6 +277,13 @@ html[data-cat] .btn.big{background:linear-gradient(var(--acc2),var(--acc));color
 html[data-cat] .panel{border:1px solid var(--acc);box-shadow:0 3px 0 #0005}
 html[data-cat] .panel h3{color:var(--acc2)}
 .card.tile .cname{font-size:12px;padding:5px 20px 5px 4px}
+
+.padkeys{display:none}
+#app.scribbling .padkeys{display:block;flex:none;background:linear-gradient(#1b2230,#131822);border-top:2px solid var(--acc2,#4a80cf);padding:6px 4px calc(6px + env(safe-area-inset-bottom));max-width:560px;width:100%;margin:0 auto}
+.padkeys .krow{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
+.padkeys .key{min-height:40px;max-width:40px;font-size:16px;padding:0}
+.padkeys .key.wide{max-width:64px}.padkeys .key.wide2{max-width:120px;flex:3}.padkeys .key.done{background:var(--brass);color:#241c0c;font-weight:800}
+.padkeys .key.done{font-size:13px;max-width:58px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2333,7 +2340,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '19 · Nov 28';
+const APP_VERSION = '20 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2498,7 +2505,7 @@ function setupScribble() {
   const leave = () => { if (!on) return; on = false; lastH = lastOff = -1; app.classList.remove('scribbling'); app.style.height = ''; app.style.transform = ''; refit(); };
   app.querySelectorAll('.pad').forEach(pd => { pd.addEventListener('focus', enter); pd.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== pd) leave(); }, 120)); });
   if (vv) { vv.addEventListener('resize', req); vv.addEventListener('scroll', req); }
-  const pdown = ev => { if (on && ev.target.tagName !== 'TEXTAREA') { const ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA') ae.blur(); } };
+  const pdown = ev => { if (on && ev.target.tagName !== 'TEXTAREA' && !(ev.target.closest && ev.target.closest('.padkeys'))) { const ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA') ae.blur(); } };
   app.addEventListener('pointerdown', pdown);
   scribbleCleanup = () => { if (vv) { vv.removeEventListener('resize', req); vv.removeEventListener('scroll', req); } app.removeEventListener('pointerdown', pdown); app.classList.remove('scribbling'); app.style.height = ''; app.style.transform = ''; };
 }
@@ -2552,7 +2559,7 @@ function startPuzzle(m, opts) {
   cur.undoBtn = undoBtn;
   const actions = h('div', { class: 'actions' }, undoBtn, hintBtn, checkBtn, newBtn);
   const side = !!p.sidePad;
-  const mkPad = () => h('textarea', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), placeholder: 'Scribble pad: jot notes or work out sums here', spellcheck: false, autocomplete: 'off', autocapitalize: 'off' });
+  const mkPad = () => h('textarea', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), placeholder: 'Scribble pad: jot notes or work out sums here', spellcheck: false, autocomplete: 'off', autocapitalize: 'off', inputmode: 'none' });
   const paper = h('div', { class: 'paper' }, side && !p.noPad ? h('div', { class: 'sidewrap' }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
   const pwrap = h('div', { class: 'pwrap' + (p.scrolls ? ' scrolls' : '') }, paper);
   const hasPad = !p.noPad;
@@ -2570,6 +2577,27 @@ function startPuzzle(m, opts) {
   }
   setScreen(top, main, kp, true);
   paper.addEventListener('click', ev => { if (replaying || ev.target.tagName === 'TEXTAREA' || (ev.target.closest && ev.target.closest('.nolog'))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
+  // On-screen keys for the scribble pad (so the phone's own keyboard never covers the puzzle)
+  const padkeys = h('div', { class: 'padkeys' });
+  const typeIn = k => {
+    const ta = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('pad')) ? document.activeElement : lastPad;
+    if (!ta) return;
+    ta.focus();
+    let s = ta.selectionStart, e = ta.selectionEnd;
+    if (k === 'DONE') { ta.blur(); return; }
+    if (k === 'BACK') { if (s === e && s > 0) s--; ta.setRangeText('', s, e, 'end'); }
+    else ta.setRangeText(k === 'ENTER' ? '\n' : k === 'SPACE' ? ' ' : k, s, e, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  [['1','2','3','4','5','6','7','8','9','0'], 'QWERTYUIOP'.split(''), 'ASDFGHJKL'.split(''), 'ZXCVBNM'.split('').concat([{ l: '⌫', k: 'BACK', c: 'wide' }]),
+   ['+', '-', '=', '/', { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: 'Done', k: 'DONE', c: 'wide done' }]].forEach(row => {
+    const rr = h('div', { class: 'krow' });
+    row.forEach(x => { const key = typeof x === 'string' ? x : x.k, b = h('button', { class: 'key' + (x.c ? ' ' + x.c : ''), text: typeof x === 'string' ? x : x.l, onclick: () => typeIn(key) }); ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.preventDefault(), { passive: false })); rr.append(b); });
+    padkeys.append(rr);
+  });
+  $app().append(padkeys);
+  let lastPad = null;
+  document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('focus', () => { lastPad = pd; }));
   setupScribble();
   paper.parentNode && document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('input', saveSoon));
   if (!p.scrolls) fitSetup(paper, fitbox, pwrap, side || !hasPad);
