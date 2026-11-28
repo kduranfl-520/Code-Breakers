@@ -301,6 +301,8 @@ div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;ve
 .xc.cand{background:#dfe9ff!important;box-shadow:inset 0 0 0 2px #7aa7ff}
 .ghostchip{position:fixed;z-index:99;transform:translate(-50%,-130%);background:#2f6fe0;color:#fff;font:700 15px ui-monospace,Menlo,monospace;padding:6px 12px;border-radius:10px;box-shadow:0 6px 16px #0007;pointer-events:none}
 .chip.erase{background:#f3d0c9;border-color:#b3412f;color:#7a2a1c}.chip.erase.sel{outline-color:#b3412f;background:#f0b4a8}
+
+.fc{position:relative;display:inline-block}.fc i{position:absolute;top:0;bottom:0;width:50%}.fc i.l{left:0}.fc i.r{right:0}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -378,6 +380,7 @@ function WordRows(rows, ctx, opts) {
   opts = opts || {};
   const g = rows.map(r => r.free ? [] : new Array(r.len).fill(''));
   const given = rows.map(() => new Set());
+  const fpos = rows.map(() => 0);   // caret position inside a free-typing row
   rows.forEach((r, i) => { if (r.prefill) { [...r.prefill].forEach((c, j) => { if (c !== ' ') { g[i][j] = c; given[i].add(j); } }); } });
   let ai = rows.findIndex(r => !r.prefill || r.prefill.includes(' ')), pos = 0, showBad = live();
   if (ai < 0) ai = 0;
@@ -408,7 +411,15 @@ function WordRows(rows, ctx, opts) {
       e.className = 'wrow' + (i === ai ? ' act' : '') + (st[i] === true ? ' ok' : '') + (showBad && st[i] === false ? ' bad' : '');
       boxes.textContent = '';
       if (r.free) {
-        boxes.append(h('div', { class: 'free' + (showBad && r.answer && !r.ok && !opts.validate && str(i) ? (r.answer.startsWith(str(i)) ? ' ok' : ' bad') : ''), onclick: () => { ai = i; render(); } }, str(i) || ' ', i === ai ? h('span', { class: 'caret' }) : null));
+        const cp = Math.min(fpos[i], g[i].length); fpos[i] = cp;
+        const fr = h('div', { class: 'free' + (showBad && r.answer && !r.ok && !opts.validate && str(i) ? (r.answer.startsWith(str(i)) ? ' ok' : ' bad') : ''), onclick: ev => { ai = i; if (ev.target === ev.currentTarget || (ev.target.classList && ev.target.classList.contains('caret'))) fpos[i] = g[i].length; render(); } });
+        if (!g[i].length) fr.append(' ');
+        g[i].forEach((c, j) => {
+          if (i === ai && j === cp) fr.append(h('span', { class: 'caret' }));
+          fr.append(h('span', { class: 'fc' }, c, h('i', { class: 'l', onclick: () => { ai = i; fpos[i] = j; render(); } }), h('i', { class: 'r', onclick: () => { ai = i; fpos[i] = j + 1; render(); } })));
+        });
+        if (i === ai && cp >= g[i].length) fr.append(h('span', { class: 'caret' }));
+        boxes.append(fr);
       } else {
         g[i].forEach((c, j) => boxes.append(h('div', {
           class: 'bx' + (given[i].has(j) ? ' given' : '') + (i === ai && j === pos ? ' cur' : '') + (showBad && r.answer && !r.ok && !opts.validate && c && !given[i].has(j) ? (c === r.answer[j] ? ' ok' : ' bad') : ''),
@@ -424,19 +435,19 @@ function WordRows(rows, ctx, opts) {
       const nx = rows.findIndex((r, i) => i !== ai && !r.optional && st[i] !== true && (i > ai || true));
       const later = rows.findIndex((r, i) => i > ai && !r.optional && st[i] !== true);
       const t = later >= 0 ? later : nx;
-      if (t >= 0) { ai = t; pos = rows[t].free ? 0 : Math.max(0, g[t].findIndex(c => !c)); render(); }
+      if (t >= 0) { ai = t; pos = rows[t].free ? 0 : Math.max(0, g[t].findIndex(c => !c)); fpos[t] = g[t].length; render(); }
     }
     if (rows.every((r, i) => r.optional || st[i] === true)) ctx.win();
   }
   function onKey(k) {
     const row = rows[ai]; const prev = status()[ai]; showBad = live();
     if (k === 'BACK') {
-      if (row.free) g[ai].pop();
+      if (row.free) { const cp = Math.min(fpos[ai], g[ai].length); if (cp > 0) { g[ai].splice(cp - 1, 1); fpos[ai] = cp - 1; } }
       else { while (pos > 0 && given[ai].has(pos)) pos--; if (!g[ai][pos] && pos > 0) pos--; if (!given[ai].has(pos)) g[ai][pos] = ''; }
     } else if (k === 'SPACE') {
-      if (row.free && row.spaces && g[ai].length && g[ai][g[ai].length - 1] !== ' ' && g[ai].length < row.len) g[ai].push(' ');
+      if (row.free && row.spaces) { const cp = Math.min(fpos[ai], g[ai].length); if (cp > 0 && g[ai][cp - 1] !== ' ' && g[ai][cp] !== ' ' && g[ai].length < row.len) { g[ai].splice(cp, 0, ' '); fpos[ai] = cp + 1; } }
     } else if (/^[A-Z]$/.test(k)) {
-      if (row.free) { if (g[ai].length < row.len) g[ai].push(k); }
+      if (row.free) { const cp = Math.min(fpos[ai], g[ai].length); if (g[ai].length < row.len) { g[ai].splice(cp, 0, k); fpos[ai] = cp + 1; } }
       else {
         while (pos < row.len && given[ai].has(pos)) pos++;
         if (pos < row.len) {
@@ -447,8 +458,8 @@ function WordRows(rows, ctx, opts) {
       }
     } else if (k === 'UP') { ai = (ai + rows.length - 1) % rows.length; pos = 0; }
     else if (k === 'DOWN') { ai = (ai + 1) % rows.length; pos = 0; }
-    else if (k === 'LEFT') pos = Math.max(0, pos - 1);
-    else if (k === 'RIGHT') pos = Math.min((row.len || 1) - 1, pos + 1);
+    else if (k === 'LEFT') { if (row.free) fpos[ai] = Math.max(0, Math.min(fpos[ai], g[ai].length) - 1); else pos = Math.max(0, pos - 1); }
+    else if (k === 'RIGHT') { if (row.free) fpos[ai] = Math.min(g[ai].length, fpos[ai] + 1); else pos = Math.min((row.len || 1) - 1, pos + 1); }
     after(prev);
   }
   function hint() {
@@ -456,12 +467,12 @@ function WordRows(rows, ctx, opts) {
     let t = (st[ai] !== true && !rows[ai].optional) ? ai : rows.findIndex((r, i) => !r.optional && st[i] !== true);
     if (t < 0) return false;
     ai = t; const row = rows[t];
-    if (row.free) g[t] = [...row.answer];
+    if (row.free) { g[t] = [...row.answer]; fpos[t] = g[t].length; }
     else { const j = g[t].findIndex((c, j) => c !== row.answer[j]); if (j >= 0) { g[t][j] = row.answer[j]; given[t].add(j); pos = j; } }
     after(null); return true;
   }
   function check() { showBad = true; render(); }
-  function solve() { rows.forEach((r, i) => { if (r.free) g[i] = [...r.answer]; else g[i] = [...r.answer]; }); after(null); }
+  function solve() { rows.forEach((r, i) => { g[i] = [...r.answer]; fpos[i] = g[i].length; }); after(null); }
   render();
   return { node, onKey, hint, check, solve };
 }
@@ -2121,7 +2132,7 @@ const SONG_ITEMS = [
   ['Everybody Wants to Be a Cat', 'From The Aristocats', 'Jazz cats play on a Paris rooftop'],
   ['Try Everything', 'From Zootopia', 'Shakira\'s hopeful song for Judy Hopps'],
   // Popular songs
-  ['Bohemian Rhapsody', 'By Queen', 'A 1975 six-minute rock opera with no chorus'],
+  ['Bohemian Rhapsody', 'By Queen', 'A 1975 six-minute rock opera with no chorus', null, ['Wayne\'s World', 'Waynes World']],
   ['We Will Rock You', 'By Queen', 'Stomp, stomp, clap: a stadium chant'],
   ['Don\'t Stop Believin\'', 'By Journey', 'A 1981 arena-rock sing-along', ['Dont Stop Believing']],
   ['Billie Jean', 'By Michael Jackson', 'A 1983 hit that came with a famous moonwalk'],
@@ -2325,7 +2336,33 @@ const SONG_ITEMS = [
   ['I Heard It Through the Grapevine', 'By Marvin Gaye', 'A 1968 Motown hit about hearing gossip'],
   ['Dancing in the Street', 'By Martha and the Vandellas', 'A 1964 Motown call to party'],
   ['Shout', 'By The Isley Brothers', 'A 1959 R&B hit with call-and-response, famous from Animal House'],
-  ['Twist and Shout', 'By The Beatles', 'A 1963 cover with a raspy John Lennon vocal'],
+  ['Twist and Shout', 'By The Beatles', 'A 1963 cover with a raspy John Lennon vocal', null, ['Ferris Bueller\'s Day Off', 'Ferris Bueller']],
+  // songs made famous by movies (the last item is the movie)
+  ['Back in Black', 'By AC/DC', 'A 1980 hard-rock classic that plays as a billionaire inventor is in a Humvee', null, ['Iron Man']],
+  ['Shoot to Thrill', 'By AC/DC', 'A 1980 hard-rock song that blasts as a hero makes a grand entrance at an expo', null, ['Iron Man 2', 'Iron Man']],
+  ['Immigrant Song', 'By Led Zeppelin', 'A 1970 rock song about Vikings that plays in a god-of-thunder battle', null, ['Thor: Ragnarok', 'Ragnarok', 'Thor']],
+  ['Hooked on a Feeling', 'By Blue Swede', 'A 1974 cover with an "ooga-chaka" intro that opens a space adventure', null, ['Guardians of the Galaxy']],
+  ['Come and Get Your Love', 'By Redbone', 'A 1974 funk-rock hit as a space outlaw dances across an alien planet', null, ['Guardians of the Galaxy']],
+  ['I Want You Back', 'By The Jackson 5', 'A 1969 Motown hit from a hero\'s mix tape', null, ['Guardians of the Galaxy']],
+  ['Spirit in the Sky', 'By Norman Greenbaum', 'A 1969 fuzzy-guitar rock hit from a hero\'s mix tape', null, ['Guardians of the Galaxy']],
+  ['Moonage Daydream', 'By David Bowie', 'A 1972 glam-rock song from a space adventure\'s soundtrack', null, ['Guardians of the Galaxy']],
+  ['Mr. Blue Sky', 'By Electric Light Orchestra', 'A 1977 sunny pop-rock song that plays as a baby tree dances during a battle', null, ['Guardians of the Galaxy Vol. 2', 'Guardians of the Galaxy', 'Guardians of the Galaxy Volume 2', 'Guardians 2']],
+  ['Brandy (You\'re a Fine Girl)', 'By Looking Glass', 'A 1972 soft-rock song about a sailor and a barmaid', ['Brandy'], ['Guardians of the Galaxy Vol. 2', 'Guardians of the Galaxy', 'Guardians of the Galaxy Volume 2', 'Guardians 2']],
+  ['Dog Days Are Over', 'By Florence and the Machine', 'A 2008 indie-pop hit with a galloping beat', null, ['Guardians of the Galaxy Vol. 3', 'Guardians of the Galaxy', 'Guardians of the Galaxy Volume 3', 'Guardians 3']],
+  ['Don\'t You (Forget About Me)', 'By Simple Minds', 'A 1985 hit from the end of a detention-day movie', ['Dont You Forget About Me', 'Dont You'], ['The Breakfast Club']],
+  ['(I\'ve Had) The Time of My Life', 'By Bill Medley and Jennifer Warnes', 'A 1987 duet that plays during a famous dance lift', ['Time of My Life', 'The Time of My Life'], ['Dirty Dancing']],
+  ['Flashdance... What a Feeling', 'By Irene Cara', 'A 1983 Oscar-winning dance-pop hit', ['What a Feeling', 'Flashdance'], ['Flashdance']],
+  ['Mrs. Robinson', 'By Simon and Garfunkel', 'A 1968 folk-rock hit about an older woman and a recent graduate', ['Mrs Robinson', 'Mister Robinson'], ['The Graduate']],
+  ['Born to Be Wild', 'By Steppenwolf', 'A 1968 motorcycle anthem from a road-trip movie', null, ['Easy Rider']],
+  ['Stuck in the Middle with You', 'By Stealers Wheel', 'A 1972 folk-rock song that plays during a famous ear scene', null, ['Reservoir Dogs']],
+  ['Misirlou', 'By Dick Dale', 'A 1962 surf-guitar instrumental that opens a famous crime film', null, ['Pulp Fiction']],
+  ['Old Time Rock and Roll', 'By Bob Seger', 'A 1979 song danced to in socks and a shirt', null, ['Risky Business']],
+  ['Gonna Fly Now', 'By Bill Conti', 'A 1976 trumpet-filled instrumental for running up steps', null, ['Rocky']],
+  ['Axel F', 'By Harold Faltermeyer', 'A 1984 synth instrumental for a Detroit detective', ['Axel Foley'], ['Beverly Hills Cop']],
+  ['You\'re the One That I Want', 'By John Travolta and Olivia Newton-John', 'A 1978 duet that closes a rock and roll high-school musical', ['Youre the One That I Want'], ['Grease']],
+  ['Summer Nights', 'By John Travolta and Olivia Newton-John', 'A 1978 duet where two groups tell different versions of a romance', null, ['Grease']],
+  ['Over the Rainbow', 'By Judy Garland', 'A 1939 ballad sung by a girl from Kansas', null, ['The Wizard of Oz']],
+  ['Raindrops Keep Fallin\' on My Head', 'By B.J. Thomas', 'A 1969 pop hit sung while riding a bicycle', ['Raindrops Keep Falling on My Head'], ['Butch Cassidy and the Sundance Kid']],
 ];
 const SNG_NORM = s => s.toUpperCase().replace(/[^A-Z]/g, '');
 function sngVariants(arr) {
@@ -2335,14 +2372,18 @@ function sngVariants(arr) {
   return [...set];
 }
 function sngAccept(it) { return sngVariants([it[0]].concat(it[3] || [])); }
-// accepted answers when the question asks for the movie or the artist instead of the title
-function sngSource(it) {
-  const movie = it[1].startsWith('From ');
-  const name = it[1].replace(/^(From|By) /, '');
-  const alts = [name];
-  if (!movie && !name.includes(',')) name.split(/ and | & /).forEach(p => { if (p.trim().length > 2) alts.push(p); });
-  if (name === 'Guns N\' Roses') alts.push('Guns and Roses');
-  return { movie, name, acc: sngVariants(alts) };
+// every way a row can be asked: the title, the movie, or the artist or band
+function sngOptions(it) {
+  const o = [];
+  if (it[1].startsWith('From ')) o.push({ kind: 'movie', name: it[1].slice(5), acc: sngVariants([it[1].slice(5)]) });
+  else {
+    const name = it[1].slice(3), alts = [name];
+    if (!name.includes(',')) name.split(/ and | & /).forEach(p => { if (p.trim().length > 2) alts.push(p); });
+    if (name === 'Guns N\' Roses') alts.push('Guns and Roses');
+    o.push({ kind: 'artist', name, acc: sngVariants(alts) });
+  }
+  if (it[4]) o.push({ kind: 'movie', name: it[4][0], acc: sngVariants(it[4]) });
+  return o;
 }
 MODULES.push({
   id: 'namesong', name: 'Name That Song', badge: '♪♪',
@@ -2353,15 +2394,16 @@ MODULES.push({
     const n = [4, 5, 5, 6][diff];
     const items = shuffle(SONG_ITEMS, r).slice(0, n);
     const rows = items.map((it, i) => {
-      const askSource = r() < 0.5;
-      const src = sngSource(it);
-      const ans = askSource ? src.name : it[0];
+      const opts = sngOptions(it);
+      const pick = Math.floor(r() * (opts.length + 1));   // 0 = ask for the title
+      const src = pick ? opts[pick - 1] : null;
+      const ans = src ? src.name : it[0];
       const words = ans.replace(/[^A-Za-z0-9 -]/g, '').split(/[ -]+/).filter(Boolean);
       const pat = words.map(w => diff === 0 ? w[0].toUpperCase() + '_'.repeat(Math.max(0, SNG_NORM(w).length - 1)) : '_'.repeat(SNG_NORM(w).length));
       const info = diff <= 1 ? '  (' + pat.join(' ') + ')' : diff === 2 ? '  (' + words.length + ' word' + (words.length > 1 ? 's' : '') + ')' : '';
-      const acc = askSource ? src.acc : sngAccept(it);
-      const label = askSource ? (src.movie ? 'Name the movie' : 'Name the artist or band') : 'Name the song  ·  ' + it[1];
-      const clue = askSource ? '\u201c' + it[0] + '\u201d: ' + it[2] + info : it[2] + info;
+      const acc = src ? src.acc : sngAccept(it);
+      const label = src ? (src.kind === 'movie' ? 'Name the movie' : 'Name the artist or band') : 'Name the song  ·  ' + (it[1].startsWith('From ') ? it[1] : it[1] + (it[4] ? '  ·  in a movie' : ''));
+      const clue = src ? '“' + it[0] + '”: ' + it[2] + info : it[2] + info;
       return { label, clue, len: ans.length + 2, spaces: true, free: true, answer: SNG_NORM(ans), ok: x => acc.includes(SNG_NORM(x)) };
     });
     const wr = WordRows(rows, ctx);
@@ -2749,7 +2791,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '37 · Nov 28';
+const APP_VERSION = '38 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
