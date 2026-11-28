@@ -1810,7 +1810,9 @@ MODULES.push({
   desc: 'Fill the grid with digits that add up',
   how: 'Fill every white square with a digit from 1 to 9. The number at the top of a clue square is the total for the run of squares across to its right. The number at the bottom is the total for the run down below it. A digit can only be used once within each run.',
   create(seed, level, ctx, diff) {
-    const G = genKK(seed, diff), N = G.N;
+    let G = null; for (let k = 0; k < 40 && !G; k++) G = genKK(seed + k * 7919, diff);
+    if (!G) G = genKK(12345, 0);
+    const N = G.N;
     const val = G.given.slice();
     let sel = G.order.find(i => !G.given[i]), showBad = live();
     const grid = h('div', { class: 'xw kk', style: 'grid-template-columns:repeat(' + N + ',1fr);max-width:' + Math.min(N * 56, 380) + 'px' });
@@ -2856,7 +2858,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '56 · Nov 28';
+const APP_VERSION = '57 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
