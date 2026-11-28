@@ -1184,7 +1184,11 @@ MODULES.push({
         if (k === 'BACK') { val[sel] = ''; notes[sel].clear(); }
         else if (G.letters.includes(k)) {
           if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } }
-          else { val[sel] = k; notes[sel].clear(); }
+          else {
+            val[sel] = k; notes[sel].clear();
+            const r0 = (sel / 9) | 0, c0 = sel % 9;
+            for (let j = 0; j < 81; j++) { const r1 = (j / 9) | 0, c1 = j % 9; if (r1 === r0 || c1 === c0 || ((r1 / 3) | 0) === ((r0 / 3) | 0) && ((c1 / 3) | 0) === ((c0 / 3) | 0)) notes[j].delete(k); }
+          }
         } else if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(80, sel + 1);
         else if (k === 'UP') sel = Math.max(0, sel - 9); else if (k === 'DOWN') sel = Math.min(80, sel + 9);
         render(); check();
@@ -1458,7 +1462,7 @@ MODULES.push({
         if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
         if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(35, sel + 1);
         else if (k === 'UP') sel = Math.max(0, sel - 6); else if (k === 'DOWN') sel = Math.min(35, sel + 6);
-        else if (sel >= 0 && !G.given[sel]) { if (k === 'BACK') { val[sel] = 0; notes[sel].clear(); } else if (/^[1-6]$/.test(k)) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = +k; notes[sel].clear(); } } }
+        else if (sel >= 0 && !G.given[sel]) { if (k === 'BACK') { val[sel] = 0; notes[sel].clear(); } else if (/^[1-6]$/.test(k)) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = +k; notes[sel].clear(); const r0 = (sel / 6) | 0, c0 = sel % 6; for (let j = 0; j < 36; j++) { const r1 = (j / 6) | 0, c1 = j % 6; if (r1 === r0 || c1 === c0 || ((r1 / 2) | 0) === ((r0 / 2) | 0) && ((c1 / 3) | 0) === ((c0 / 3) | 0)) notes[j].delete(k); } } } }
         render(); check();
       },
       hint() { if (gridDone()) { const n = entry.length; if (n >= G.word.length) return false; entry.length = 0; entry.push(...G.word.slice(0, n + 1)); render(); check(); return true; } const i = sel >= 0 && !G.given[sel] && val[sel] !== G.sol[sel] ? sel : val.findIndex((v, j) => v !== G.sol[j]); if (i < 0) return false; val[i] = G.sol[i]; sel = i; render(); check(); return true; },
@@ -2871,7 +2875,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '59 · Nov 28';
+const APP_VERSION = '60 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
