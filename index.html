@@ -1923,6 +1923,35 @@ const FL_ITEMS = [
   ['Alice in Wonderland', '...remembering her own child-life, and the happy summer ____.', 'DAYS'],
   ['Treasure Island', '"Pieces of eight! Pieces of ____!"', 'EIGHT'],
   ['A Christmas Carol', '...God bless Us, Every ____!', 'ONE'],
+  ['1984', 'He loved Big ____.', 'BROTHER'],
+  ['The Great Gatsby', 'So we beat on, boats against the ____, borne back ceaselessly into the past.', 'CURRENT'],
+  ['A Farewell to Arms', '...and walked back to the hotel in the ____.', 'RAIN'],
+  ['Gone with the Wind', 'After all, ____ is another day.', 'TOMORROW'],
+  ['Jane Eyre', 'Reader, I ____ him.', 'MARRIED'],
+  ['The Catcher in the Rye', 'If you do, you start ____ everybody.', 'MISSING'],
+  ['Peter Pan', 'To die would be an awfully big ____.', 'ADVENTURE'],
+  ['The Wizard of Oz', 'There is no place like ____.', 'HOME'],
+  ['Casablanca', 'Here is looking at you, ____.', 'KID'],
+  ['Hamlet', 'To be, or not to be, that is the ____.', 'QUESTION'],
+  ['Macbeth', 'Out, damned ____!', 'SPOT'],
+  ['Julius Caesar', 'Et tu, ____?', 'BRUTE'],
+  ['Romeo and Juliet', 'Parting is such sweet ____.', 'SORROW'],
+  ['Moby-Dick', 'Call me ____.', 'ISHMAEL'],
+  ['A Tale of Two Cities', 'It was the best of times, it was the ____ of times.', 'WORST'],
+  ['Anna Karenina', 'Every ____ family is unhappy in its own way.', 'UNHAPPY'],
+  ['Alice in Wonderland', '____ and curiouser!', 'CURIOUSER'],
+  ['The Raven', 'Quoth the Raven, ____.', 'NEVERMORE'],
+  ['Sherlock Holmes', '____, my dear Watson.', 'ELEMENTARY'],
+  ['Animal Farm', 'All animals are equal, but some animals are more ____ than others.', 'EQUAL'],
+  ['The Little Prince', 'It is only with the ____ that one can see rightly.', 'HEART'],
+  ['The Old Man and the Sea', 'The old man was dreaming about the ____.', 'LIONS'],
+  ['Heart of Darkness', '...into the heart of an immense ____.', 'DARKNESS'],
+  ['Les Miserables', 'To love another person is to see the face of ____.', 'GOD'],
+  ['Pride and Prejudice', 'It is a truth universally ____.', 'ACKNOWLEDGED'],
+  ['The Hobbit', 'In a hole in the ground there lived a ____.', 'HOBBIT'],
+  ['The Jungle Book', 'Now this is the ____ of the Jungle.', 'LAW'],
+  ['Treasure Island', 'Fifteen men on the dead man\'s ____.', 'CHEST'],
+  ['Robinson Crusoe', 'I was born in the year 1632, in the city of ____.', 'YORK'],
 ];
 MODULES.push({
   id: 'lastlines', name: 'Famous Last Lines', badge: '“ ”',
@@ -2329,11 +2358,11 @@ function applyThemeData(id) {
     const sh = shuffle(pool, rr); const tl = shuffle(T, rr);
     const lab = F.length === 1 ? F[0].label : 'Adventure';
     const REAL = {
-      potter: ['Harry Potter', [['All was ____.','WELL'],['Mischief ____.','MANAGED'],['"After all this time?" "____."','ALWAYS'],['"You\'re a ____, Harry."','WIZARD'],['It does not do to dwell on dreams and forget to ____.','LIVE'],['The scar had not ____ Harry for nineteen years.','PAINED'],['Dobby is a ____ elf.','FREE']]],
-      marvel: ['Marvel movies', [['I am ____ Man.','IRON'],['I can do this all ____.','DAY'],['Avengers, ____!','ASSEMBLE'],['I am ____.','GROOT'],['____ forever!','WAKANDA'],['I am ____.','INEVITABLE'],['Hulk ____!','SMASH'],['I\'m always ____.','ANGRY'],['Whatever it ____.','TAKES']]],
-      trek: ['Star Trek', [['Live long and ____.','PROSPER'],['Resistance is ____.','FUTILE'],['Beam me up, ____.','SCOTTY'],['To ____ go where no one has gone before.','BOLDLY'],['Space, the final ____.','FRONTIER'],['Highly ____.','ILLOGICAL'],['Fascinating.','FASCINATING'],['Make it ____.','SO']]],
-      wars: ['Star Wars', [['May the ____ be with you.','FORCE'],['I am your ____.','FATHER'],['Do or do not, there is no ____.','TRY'],['These aren\'t the ____ you\'re looking for.','DROIDS'],['I have a bad ____ about this.','FEELING'],['It\'s a ____!','TRAP'],['Help me, Obi-Wan Kenobi, you\'re my only ____.','HOPE'],['I find your lack of ____ disturbing.','FAITH'],['Never tell me the ____.','ODDS']]],
-      fantasy: ['Lord of the Rings', [['One Ring to ____ them all.','RULE'],['You shall not ____!','PASS'],['My ____.','PRECIOUS'],['Not all those who ____ are lost.','WANDER'],['Fly, you ____!','FOOLS'],['Well, I\'m ____.','BACK'],['In a hole in the ground there lived a ____.','HOBBIT'],['Even the smallest person can change the course of the ____.','FUTURE']]],
+      potter: ['Harry Potter', [['All was ____.','WELL'],['Mischief ____.','MANAGED'],['"After all this time?" "____."','ALWAYS'],['"You\'re a ____, Harry."','WIZARD'],['It does not do to dwell on dreams and forget to ____.','LIVE'],['The scar had not ____ Harry for nineteen years.','PAINED'],['Dobby is a ____ elf.','FREE'],['Constant ____!','VIGILANCE'],['I solemnly swear that I am up to no ____.','GOOD'],['The boy who ____.','LIVED'],['Fear of a name increases fear of the ____ itself.','THING']]],
+      marvel: ['Marvel movies', [['I am ____ Man.','IRON'],['I can do this all ____.','DAY'],['Avengers, ____!','ASSEMBLE'],['I am ____.','GROOT'],['____ forever!','WAKANDA'],['I am ____.','INEVITABLE'],['Hulk ____!','SMASH'],['I\'m always ____.','ANGRY'],['Whatever it ____.','TAKES'],['With great power comes great ____.','RESPONSIBILITY'],['Part of the journey is the ____.','END'],['Genius, billionaire, playboy, ____.','PHILANTHROPIST'],['Dormammu, I have come to ____.','BARGAIN']]],
+      trek: ['Star Trek', [['Live long and ____.','PROSPER'],['Resistance is ____.','FUTILE'],['Beam me up, ____.','SCOTTY'],['To ____ go where no one has gone before.','BOLDLY'],['Space, the final ____.','FRONTIER'],['Highly ____.','ILLOGICAL'],['Fascinating.','FASCINATING'],['Make it ____.','SO'],['Set phasers to ____.','STUN'],['Tea. Earl Grey, ____.','HOT'],['The needs of the many outweigh the needs of the ____.','FEW'],['Shields up! Red ____!','ALERT'],['I am giving her all she has got, ____!','CAPTAIN']]],
+      wars: ['Star Wars', [['May the ____ be with you.','FORCE'],['I am your ____.','FATHER'],['Do or do not, there is no ____.','TRY'],['These aren\'t the ____ you\'re looking for.','DROIDS'],['I have a bad ____ about this.','FEELING'],['It\'s a ____!','TRAP'],['Help me, Obi-Wan Kenobi, you\'re my only ____.','HOPE'],['I find your lack of ____ disturbing.','FAITH'],['Never tell me the ____.','ODDS'],['The Force is strong with this ____.','ONE'],['Fear is the path to the dark ____.','SIDE'],['In my experience there is no such thing as ____.','LUCK'],['Punch it, ____!','CHEWIE']]],
+      fantasy: ['Lord of the Rings', [['One Ring to ____ them all.','RULE'],['You shall not ____!','PASS'],['My ____.','PRECIOUS'],['Not all those who ____ are lost.','WANDER'],['Fly, you ____!','FOOLS'],['Well, I\'m ____.','BACK'],['In a hole in the ground there lived a ____.','HOBBIT'],['Even the smallest person can change the course of the ____.','FUTURE'],['One does not simply walk into ____.','MORDOR'],['All that is gold does not ____.','GLITTER'],['The world is not in your books and maps, it is out ____.','THERE'],['It is a dangerous business, Frodo, going out your ____.','DOOR'],['A wizard is never ____, nor is he early.','LATE']]],
     };
     const rl = F.length === 1 && REAL[ids[0]];
     if (rl) setIn(FL_ITEMS, rl[1].filter(x => x[1] !== 'SO' && x[1] !== 'FASCINATING').map(x => [rl[0], x[0], x[1]]));
@@ -2423,7 +2452,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '33 · Nov 28';
+const APP_VERSION = '34 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
