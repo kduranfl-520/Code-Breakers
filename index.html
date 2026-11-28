@@ -1760,18 +1760,19 @@ const HW_RULES = [
 MODULES.push({
   id: 'hiddenword', name: 'Secret Letters', badge: '2nd',
   desc: 'Pick one letter from each place to spell a hidden capital',
-  how: 'The list of places hides a secret capital city that is not in the list. Take the letter named in the rule from each place, top to bottom, and together they spell the hidden city. On Master every place shows its own letter number. Tap a place to mark its letter, then type the hidden city in the boxes.',
+  how: 'The list of places hides a secret capital city that is not in the list. Every place gives up one letter, chosen by a pattern, and read top to bottom those letters spell the hidden city. Easy and Medium tell you the pattern. On harder levels you have to work it out yourself. Tap a place to mark it, then type the hidden city in the boxes.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const range = [[5, 6], [6, 7], [7, 8], [8, 9], [9, 11]][diff];
     const rule = diff === 4 ? null : HW_RULES[[0, 1, 2, 3][Math.min(diff, 3)]];
+    const seq = shuffle([1, 2, 3], r);
     let G = null;
     for (let t = 0; t < 300 && !G; t++) {
       const target = pick(HW_POOL.filter(w => w.length >= range[0] && w.length <= range[1]), r);
       const used = new Set([target]), rows = [];
       let ok = true;
       for (const L of target) {
-        let n = rule ? 0 : 1 + Math.floor(r() * 3);
+        let n = rule ? 0 : seq[rows.length % 3];
         const letterAt = w => rule ? rule.f(w) : w[n - 1];
         const cands = HW_POOL.filter(w => !used.has(w) && w.length >= 4 && letterAt(w) === L);
         if (!cands.length) { ok = false; break; }
@@ -1782,10 +1783,9 @@ MODULES.push({
     if (!G) throw new Error('no secret-letters puzzle');
     const val = Array(G.target.length).fill(''); let sel = 0, showBad = live();
     const marked = new Set();
-    const rule0 = h('div', { class: 'theme', text: rule ? 'Take the ' + rule.t + ' of each place.' : 'Take the letter shown by each number: 1 is the first letter, 2 the second, 3 the third.' });
+    const rule0 = h('div', { class: 'theme', text: diff === 0 ? 'Take the ' + rule.t + ' of each place.' : diff === 1 ? 'Every place gives up the same numbered letter.' : 'A pattern picks one letter from each place. Find it, then spell the hidden capital.' });
     const rowEls = G.rows.map((x, i) => h('div', { class: 'hwrow', onclick: () => { marked.has(i) ? marked.delete(i) : marked.add(i); render(); } },
-      rule ? null : h('span', { class: 'hwn', text: String(x.n) }),
-      h('span', { class: 'hwl' }, [...x.w].map((c, k) => h('i', { text: c, class: k === x.pos ? 'hit' : '' })))));
+      h('span', { class: 'hwl' }, [...x.w].map((c, k) => h('i', { text: c, class: diff <= 1 && k === x.pos ? 'hit' : '' })))));
     const ans = h('div', { class: 'hwans' }, G.target.split('').map((_, i) => h('span', { class: 'hwbox', onclick: () => { sel = i; render(); } })));
     function render() {
       rowEls.forEach((e, i) => e.classList.toggle('mk', marked.has(i)));
@@ -2309,7 +2309,7 @@ const IC_MSGS = ['MEET ME AT THE OLD BRIDGE AT MIDNIGHT', 'THE PACKAGE IS HIDDEN
 MODULES.push({
   id: 'interception', name: 'Interception', badge: '~~~',
   desc: 'Strip the static out of intercepted messages',
-  how: 'Enemy radio static has been mixed into each message. A fake letter was added after every group of letters, and the pattern is given at the top of the puzzle. Cross out the static letters and type the real message, using the space key between words.',
+  how: 'Enemy radio static has been mixed into each message. A fake letter was added at a regular rhythm. Easy and Medium give the pattern at the top; on harder levels you have to spot it yourself. Cross out the static letters and type the real message, using the space key between words.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [3, 3, 4, 4, 5][diff], gap = [4, 5, 3, 3, 3][diff];
@@ -2322,7 +2322,7 @@ MODULES.push({
     });
     const wr = WordRows(rows, ctx);
     const rule = diff === 0 ? 'The last letter of every group of ' + gap + ' is static.' : 'Every ' + gap + 'th letter is static. Count straight through, ignoring the spaces between groups.';
-    return Object.assign(wr, { noPad: true, node: h('div', {}, h('div', { class: 'theme', text: rule }), wr.node), keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
+    return Object.assign(wr, { noPad: true, node: h('div', {}, h('div', { class: 'theme', text: diff <= 1 ? rule : 'Enemy static is mixed into every message at a regular rhythm. Spot the pattern.' }), wr.node), keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
   },
 });
 
@@ -3242,7 +3242,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '83 · Nov 28';
+const APP_VERSION = '84 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
