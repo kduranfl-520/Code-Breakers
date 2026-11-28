@@ -233,6 +233,7 @@ td.c.ok{background:#d6efd2!important}
 html.playing,html.playing body{overscroll-behavior:none;touch-action:manipulation}
 .pwrap,.pad{overscroll-behavior:contain}
 .timer{font-variant-numeric:tabular-nums;min-width:46px;text-align:right;display:inline-block}
+.top h2 .tsub{display:block;font-size:11px;font-weight:400;letter-spacing:.4px;color:var(--brass);margin-top:1px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2248,9 +2249,8 @@ function showHome() {
   });
   const rest = MODULES.filter(m => !seen.has(m.id));
   if (rest.length) secs.push(h('section', { class: 'cat' }, h('div', { class: 'cathead' }, h('h3', { text: 'More' })), h('div', { class: 'cards' }, rest.map(cardFor))));
-  const chips = h('div', { class: 'themes' }, THEME_LIST.map(([id, nm]) => h('button', { class: 'tchip' + ((save.theme || 'mixed') === id ? ' on' : ''), text: nm, onclick: () => { save.theme = id; persist(); showHome(); } })));
   const inkRow = h('div', { class: 'inkrow' }, h('span', { text: 'Letter color' }), INKS.map(c => h('button', { class: 'inksw' + ((save.ink || INKS[0]) === c ? ' on' : ''), style: 'background:' + c, title: c, onclick: () => { save.ink = c; persist(); applyInk(); showHome(); } })));
-  const grid = h('div', {}, h('div', { class: 'themehead', text: 'Puzzle theme' }), chips, inkRow, secs);
+  const grid = h('div', {}, inkRow, secs);
   setScreen(top, h('main', {}, grid));
 }
 
@@ -2326,12 +2326,14 @@ function startPuzzle(m, opts) {
   stopTimer();
   const diff = opts.diff != null ? opts.diff : (save.diff[m.id] != null ? save.diff[m.id] : 1);
   const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
-  const theme = opts.theme || save.theme || 'mixed';
+  const fids = Object.keys(FANDOMS);
+  const theme = opts.theme || fids[Math.floor(rngFrom(seed + 7)() * fids.length)];
+  const themeName = FANDOMS[theme] ? FANDOMS[theme].label : 'All fandoms';
   cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
   const timerEl = h('span', { class: 'timer', text: '0:00' });
   const top = h('header', { class: 'top' },
     h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
-    h('h2', { text: m.name }), timerEl,
+    h('h2', {}, m.name, h('span', { class: 'tsub', text: 'Theme: ' + themeName })), timerEl,
     liveBtn(), themeBtn(),
     h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
   const ctx = {
