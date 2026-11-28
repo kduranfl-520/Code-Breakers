@@ -1763,7 +1763,7 @@ const IC_MSGS = ['MEET ME AT THE OLD BRIDGE AT MIDNIGHT', 'THE PACKAGE IS HIDDEN
 MODULES.push({
   id: 'interception', name: 'Interception', badge: '~~~',
   desc: 'Strip the static out of intercepted messages',
-  how: 'Enemy radio static has been mixed into each message. A fake letter was added after every group of letters, and the pattern is given at the top of the puzzle. Cross out the static letters and type the real message without spaces.',
+  how: 'Enemy radio static has been mixed into each message. A fake letter was added after every group of letters, and the pattern is given at the top of the puzzle. Cross out the static letters and type the real message, using the space key between words.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [3, 3, 4, 4][diff], gap = [4, 5, 3, 3][diff];
@@ -1772,11 +1772,11 @@ MODULES.push({
       for (let k = 0; k < clean.length; k++) { noisy.push(clean[k]); if ((k + 1) % (gap - 1) === 0) { let x; do { x = ALPHA[Math.floor(r() * 26)]; } while (x === clean[k]); noisy.push(x); } }
       const grp = diff === 0 ? gap : 5;
       const parts = []; for (let k = 0; k < noisy.length; k += grp) parts.push(noisy.slice(k, k + grp).join(''));
-      return { label: 'Message ' + (i + 1), clue: parts.join(' '), len: clean.length, free: true, answer: clean };
+      return { label: 'Message ' + (i + 1), clue: parts.join(' '), len: m.length + 1, spaces: true, free: true, answer: m, ok: s => s.replace(/ /g, '') === clean };
     });
     const wr = WordRows(rows, ctx);
     const rule = diff === 0 ? 'The last letter of every group of ' + gap + ' is static.' : 'Every ' + gap + 'th letter is static. Count straight through, ignoring the spaces between groups.';
-    return Object.assign(wr, { node: h('div', {}, h('div', { class: 'theme', text: rule }), wr.node), keys: ALPHA_KEYS });
+    return Object.assign(wr, { node: h('div', {}, h('div', { class: 'theme', text: rule }), wr.node), keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
   },
 });
 
@@ -2248,7 +2248,7 @@ function applyThemeData(id) {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '13 · Nov 27';
+const APP_VERSION = '14 · Nov 27';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
