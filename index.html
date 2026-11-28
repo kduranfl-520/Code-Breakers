@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12161d"><meta name="apple-mobile-web-app-title" content="Code Breakers"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#12161d"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>Code Breakers</title><style>:root{--bg:#12161d;--panel:#1c222c;--panel2:#252d3a;--ink:#2a2118;--paper:#f3ead7;--paper2:#e6dbc2;--brass:#d2a94f;--red:#c0453a;--green:#4f8a5b;--text:#ece6d8;--muted:#8e98a8;--hl:#f7d98a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%}
@@ -2094,6 +2094,56 @@ const FANDOMS = {
     msgs: ['MEET ME AT THE TAVERN AT SUNSET','THE DRAGON SLEEPS BENEATH THE MOUNTAIN','BRING THE MAP TO THE OLD TOWER','THE WIZARD HID A KEY IN THE FOREST','GUARD THE BRIDGE UNTIL MORNING','THE KNIGHT RIDES AT FIRST LIGHT'],
   },
 };
+
+/* ===== Open themes: anything goes (word lists plus short themed lines) ===== */
+const GEN_QUOTES = ['A calm mind solves what a rushed mind only stares at.','Small clues add up to big answers if you keep them in order.','Patience is the sharpest tool in any puzzle solver kit.','Every locked door has a key hiding somewhere nearby.','The best ideas often arrive right after a short break.','Careful notes today save a lot of confusion tomorrow.','A good puzzle rewards the one who keeps trying.','Start with the easy parts and the hard parts shrink.','Look at the whole picture before you chase one detail.','Mistakes are only stepping stones on the way to the answer.','Slow and steady usually finishes before fast and careless.','Clear thinking turns a tangle into a tidy line.'];
+const GEN_MSGS = ['MEET ME AT THE MARKET AT NOON','THE PACKAGE ARRIVES BEFORE SUNSET','BRING THE MAP TO THE OLD BRIDGE','THE SIGNAL COMES AT MIDNIGHT','KEEP THE KEY IN A SAFE PLACE','THE PLAN CHANGES AT DAWN','LEAVE THE MESSAGE UNDER THE STONE','WATCH THE ROAD FOR A RED CAR'];
+const OPEN_THEMES = {
+  states: ['US states', 'Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada Ohio Oklahoma Oregon Pennsylvania Tennessee Texas Utah Vermont Virginia Washington Wisconsin Wyoming',
+    'Montgomery Juneau Phoenix Sacramento Denver Hartford Dover Tallahassee Atlanta Honolulu Boise Springfield Indianapolis Topeka Frankfort Augusta Annapolis Boston Lansing Jackson Helena Lincoln Concord Trenton Albany Raleigh Bismarck Columbus Salem Harrisburg Providence Columbia Pierre Nashville Austin Richmond Olympia Charleston Madison Cheyenne',
+    'Cactus Bayou Canyon Prairie Glacier Desert Peach Cotton Rodeo Lighthouse Volcano Geyser Mesa Delta Harbor Plateau Tundra Swamp Orchard Ranch Harvest Prairie Mountain Valley River Coast Forest Island Lake Sunrise Bridge Trail'],
+  fruits: ['Fruit', 'Apple Banana Cherry Mango Peach Pear Plum Lemon Lime Orange Grape Melon Papaya Guava Apricot Fig Kiwi Coconut Pineapple Raspberry Strawberry Blueberry Blackberry Cranberry Pomegranate Tangerine Nectarine Grapefruit Cantaloupe Lychee Persimmon Quince Currant Mulberry Starfruit Tamarind Clementine Honeydew',
+    'Orchard Grove Vineyard Market Farm Garden Plantation Stand Cellar Harvest Valley Meadow Basket Cart Barn Pantry Kitchen Island Tropics Hillside Terrace Cannery Pressery',
+    'Juice Peel Seed Stem Pulp Core Zest Jam Pie Tart Smoothie Sorbet Pitcher Basket Ripe Sweet Sour Tangy Juicy Crisp Cider Compote Salad Pudding Syrup Pectin Blossom Cobbler Jelly Preserve Crumble'],
+  zoo: ['Zoo animals', 'Lion Tiger Zebra Giraffe Elephant Monkey Gorilla Panda Koala Kangaroo Leopard Cheetah Hippo Rhino Camel Llama Otter Penguin Flamingo Parrot Toucan Lemur Meerkat Sloth Walrus Wolf Bison Moose Beaver Badger Raccoon Jaguar Ostrich Peacock Tortoise Chimp Orangutan Antelope Gazelle Warthog Hyena',
+    'Savanna Jungle Rainforest Tundra Safari Aviary Reptile Outback Everglades Serengeti Pantanal Arctic Plains Wetland Mountain Canopy Burrow Den Lagoon Reserve Sanctuary Habitat Enclosure Nursery',
+    'Mane Stripe Spot Trunk Tusk Horn Claw Paw Tail Fur Feather Beak Wing Hoof Fang Roar Growl Chirp Herd Pack Flock Pride Troop Cub Fawn Calf Nest Hibernate Migrate Predator Prey Keeper Feeder'],
+  ocean: ['The ocean', 'Dolphin Whale Shark Octopus Squid Seahorse Starfish Jellyfish Lobster Crab Shrimp Turtle Manta Stingray Clownfish Barracuda Marlin Tuna Salmon Seal Walrus Orca Narwhal Eel Urchin Anemone Coral Oyster Clam Mussel Nautilus Pufferfish Swordfish Sailfish Angelfish Grouper Snapper Krill Plankton Manatee Beluga',
+    'Atlantic Pacific Arctic Indian Caribbean Reef Lagoon Trench Harbor Bay Cove Shoal Atoll Fjord Strait Gulf Current Tidepool Seabed Wreck Cavern Island Beach Shore Delta',
+    'Wave Tide Anchor Buoy Compass Rudder Sail Mast Deck Hull Keel Cabin Captain Sailor Pirate Treasure Pearl Shell Kelp Foam Spray Salt Surf Swell Breeze Voyage Lighthouse Harpoon Net Trawler Schooner Galleon Dinghy'],
+  space: ['Outer space', 'Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune Pluto Luna Titan Europa Ganymede Callisto Phobos Deimos Ceres Eris Sirius Vega Rigel Polaris Orion Andromeda Cassiopeia Pegasus Lyra Draco Hydra Aquila Perseus Cygnus Altair Antares Betelgeuse Capella Arcturus Procyon Canopus',
+    'Galaxy Nebula Cosmos Orbit Horizon Crater Asteroid Belt Void Station Launchpad Moonbase Colony Cluster Quasar Pulsar Supernova Eclipse Zenith Apogee Observatory Planetarium Equinox Solstice',
+    'Rocket Shuttle Astronaut Satellite Comet Meteor Telescope Capsule Module Thruster Gravity Lunar Solar Stellar Cosmic Probe Rover Lander Orbiter Booster Fuel Helmet Visor Spacesuit Mission Launch Countdown Liftoff Docking Antenna Beacon Spectrum Photon Plasma'],
+  sports: ['Sports', 'Soccer Baseball Football Basketball Tennis Golf Hockey Rugby Cricket Volleyball Swimming Boxing Archery Fencing Skiing Surfing Rowing Cycling Gymnastics Karate Judo Bowling Curling Lacrosse Softball Handball Badminton Skating Sailing Climbing Wrestling Diving Racing Snowboard Skateboard Marathon Triathlon Pickleball Darts Billiards Polo',
+    'Stadium Arena Court Field Track Pool Gym Rink Course Diamond Pitch Ring Dojo Alley Velodrome Slope Beach Stands Locker Dugout Clubhouse Gridiron Green',
+    'Ball Bat Racket Net Goal Score Referee Coach Team Captain Whistle Trophy Medal Podium Relay Sprint Hurdle Jersey Helmet Glove Puck Birdie Eagle Serve Dribble Tackle Punt Penalty Overtime Playoff Champion Rookie Veteran Season Tournament'],
+  desserts: ['Desserts', 'Brownie Cupcake Cookie Donut Muffin Pancake Waffle Pudding Custard Sundae Tiramisu Cheesecake Eclair Macaron Cannoli Churro Truffle Fudge Toffee Caramel Gelato Sorbet Popsicle Cobbler Crumble Strudel Baklava Flan Meringue Parfait Mousse Scone Biscotti Gingerbread Pretzel Marshmallow Lollipop Brittle Praline Nougat Trifle',
+    'Bakery Cafe Parlor Kitchen Pantry Diner Bistro Patisserie Creamery Oven Counter Window Market Boardwalk Carnival Festival Banquet Buffet Tearoom Fountain',
+    'Sugar Frosting Icing Sprinkles Cream Syrup Honey Vanilla Chocolate Cocoa Butter Flour Batter Dough Whisk Spatula Sweet Cherry Candle Slice Crumb Glaze Filling Topping Sauce Cone Wafer Pastry Crust Recipe Dessert Treat'],
+  flowers: ['Flowers and trees', 'Rose Tulip Daisy Lily Orchid Violet Poppy Daffodil Sunflower Lavender Jasmine Peony Iris Lotus Marigold Pansy Petunia Dahlia Begonia Camellia Magnolia Azalea Hibiscus Zinnia Lilac Clover Oak Maple Birch Cedar Willow Pine Elm Aspen Cypress Walnut Hickory Spruce Redwood Sequoia Banyan Baobab Palm',
+    'Meadow Garden Forest Grove Orchard Greenhouse Nursery Park Prairie Valley Hillside Woodland Arboretum Conservatory Trellis Courtyard Field Thicket Glade Bower Canopy Pasture Wetland',
+    'Petal Stem Leaf Root Seed Bloom Blossom Thorn Bud Branch Bark Acorn Pollen Nectar Bouquet Wreath Vase Soil Compost Mulch Trowel Shovel Watering Sapling Twig Sprout Garland Vine Fern Moss Ivy'],
+  music: ['Music', 'Piano Guitar Violin Cello Flute Trumpet Drums Harp Banjo Clarinet Saxophone Oboe Bassoon Trombone Tuba Ukulele Mandolin Accordion Harmonica Xylophone Cymbal Tambourine Bagpipe Piccolo Bugle Cornet Fiddle Organ Synthesizer Triangle Maracas Bongo Timpani Marimba Dulcimer Sitar Lute Recorder Kazoo Gong Cowbell',
+    'Orchestra Concert Hall Studio Stage Opera Theater Band Choir Chorus Quartet Trio Duet Symphony Ensemble Festival Cabaret Conservatory Bandstand Podium Gallery Lounge Auditorium',
+    'Melody Rhythm Harmony Chord Note Scale Tempo Beat Tune Song Lyric Verse Bridge Solo Encore Maestro Conductor Baton Sheet Score Pitch Treble Bass Octave Sharp Flat Rest Opus Aria Ballad Anthem'],
+  weather: ['Weather', 'Sunny Cloudy Rainy Snowy Windy Stormy Foggy Misty Humid Frosty Breezy Drizzle Thunder Lightning Blizzard Tornado Hurricane Monsoon Typhoon Cyclone Hailstorm Sleet Rainbow Sunshine Twister Squall Gale Flurry Downpour Heatwave Drought Flood Avalanche Zephyr Mistral Sirocco Chinook Overcast Clear',
+    'Horizon Sky Valley Plain Coast Mountain Desert Tundra Prairie Harbor Skyline Ridge Basin Delta Canyon Highland Lowland Meadow Island Forecast Station Radar Bunker Shelter Cellar',
+    'Cloud Rain Snow Wind Storm Fog Mist Frost Ice Hail Dew Barometer Thermometer Umbrella Raincoat Boots Scarf Mittens Parka Puddle Icicle Snowflake Snowman Sandbag Humidity Pressure Degree Celsius Front Gust Breeze Warm Chilly'],
+  countries: ['World countries', 'Canada Mexico Brazil Argentina Chile Peru Cuba France Spain Italy Greece Norway Sweden Finland Poland Ireland Iceland Germany Austria Belgium Denmark Portugal Switzerland Turkey Egypt Kenya Morocco Nigeria Ghana Ethiopia Tanzania India China Japan Korea Vietnam Thailand Indonesia Nepal Australia Zealand',
+    'Ottawa Lima Quito Paris Madrid Rome Athens Oslo Berlin Vienna Bern Dublin Cairo Nairobi Accra Rabat Delhi Tokyo Seoul Hanoi Bangkok Jakarta Canberra Havana Santiago Lisbon Warsaw Prague Helsinki Stockholm Brussels',
+    'Passport Flag Anthem Border Currency Embassy Island Continent Language Culture Tradition Festival Cuisine Souvenir Visa Ticket Airport Train Ferry Harbor Capital Citizen Tourist Landmark Monument Museum Palace Market'],
+  gems: ['Gems and jewels', 'Diamond Ruby Emerald Sapphire Opal Pearl Topaz Garnet Amethyst Turquoise Jade Onyx Agate Amber Coral Quartz Citrine Peridot Aquamarine Tanzanite Moonstone Jasper Obsidian Zircon Beryl Spinel Alexandrite Malachite Lapis Bloodstone Sunstone Tigereye Rhodonite Fluorite Calcite Pyrite Opalite Kunzite Morganite Iolite Sodalite',
+    'Mine Cavern Vault Quarry Treasury Jeweler Museum Showcase Workshop Palace Crown Tower Dungeon Cellar Tunnel Shaft Deposit Geode Lode Vein Gallery Boutique Market',
+    'Facet Carat Cut Polish Setting Clasp Chain Ring Necklace Bracelet Brooch Tiara Crown Pendant Locket Earring Charm Gold Silver Platinum Sparkle Shimmer Brilliant Radiant Clarity Luster Mineral Crystal Gemstone Heirloom Treasure'],
+  food: ['Food from around the world', 'Pasta Tacos Pizza Burger Salad Sushi Ramen Burrito Noodles Omelet Lasagna Risotto Paella Curry Falafel Gumbo Chowder Pretzel Sandwich Dumpling Kebab Nachos Quesadilla Meatball Casserole Brisket Chili Stew Soup Fajita Gnocchi Pierogi Empanada Tempura Teriyaki Hummus Guacamole Bruschetta Calzone Panini',
+    'Kitchen Diner Bistro Pantry Cafe Bakery Grill Tavern Cantina Taqueria Pizzeria Deli Market Truck Buffet Cafeteria Brasserie Trattoria Steakhouse Roadhouse Banquet Counter Patio',
+    'Spoon Fork Knife Plate Bowl Skillet Spatula Whisk Ladle Colander Grater Blender Toaster Oven Stove Recipe Spice Pepper Garlic Onion Butter Sauce Gravy Broth Simmer Saute Roast Bake Boil Season Garnish Chef Waiter'],
+};
+Object.keys(OPEN_THEMES).forEach(k => {
+  const [label, n, p, t] = OPEN_THEMES[k];
+  FANDOMS[k] = { label, names: n, places: p, terms: t, roles: t.split(' ').filter(w => w.length <= 10).join(' ').toLowerCase(), quotes: GEN_QUOTES.map(q => ({ t: q, a: 'Puzzle proverb' })), msgs: GEN_MSGS };
+});
+
 const THEME_LIST = [['mixed', 'All fandoms'], ['potter', 'Harry Potter'], ['marvel', 'Marvel'], ['trek', 'Star Trek'], ['wars', 'Star Wars'], ['fantasy', 'Fantasy']];
 let ORIG = null;
 function applyThemeData(id) {
@@ -2503,4 +2553,4 @@ if (typeof document !== 'undefined' && document.getElementById('app')) {
 }
 
 
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script></body></html>
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script></body></html>
