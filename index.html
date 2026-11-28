@@ -236,6 +236,8 @@ html.playing,html.playing body{overscroll-behavior:none;touch-action:manipulatio
 .top h2 .tsub{display:block;font-size:11px;font-weight:400;letter-spacing:.4px;color:var(--brass);margin-top:1px}
 
 .verline{text-align:center;font-size:12px;color:#7d8aa3;margin:18px 0 8px;letter-spacing:.06em}
+
+.free{white-space:pre}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -368,6 +370,8 @@ function WordRows(rows, ctx, opts) {
     if (k === 'BACK') {
       if (row.free) g[ai].pop();
       else { while (pos > 0 && given[ai].has(pos)) pos--; if (!g[ai][pos] && pos > 0) pos--; if (!given[ai].has(pos)) g[ai][pos] = ''; }
+    } else if (k === 'SPACE') {
+      if (row.free && row.spaces && g[ai].length && g[ai][g[ai].length - 1] !== ' ' && g[ai].length < row.len) g[ai].push(' ');
     } else if (/^[A-Z]$/.test(k)) {
       if (row.free) { if (g[ai].length < row.len) g[ai].push(k); }
       else {
@@ -1731,14 +1735,14 @@ const wwNorm = s => s.toUpperCase().replace(/[^A-Z]/g, '');
 MODULES.push({
   id: 'wacky', name: 'Wacky Wordy', badge: '4 U',
   desc: 'Picture puzzles: what phrase is hiding?',
-  how: 'Each box is a visual riddle. The way the words are arranged, spaced or written is a clue to a word or saying. Type the phrase without spaces. For example, the word MAN stacked above the word BOARD reads: man over board.',
+  how: 'Each box is a visual riddle. The way the words are arranged, spaced or written is a clue to a word or saying. Type the phrase, using the space key between words. For example, the word MAN stacked above the word BOARD reads: man over board.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [3, 4, 4, 5][diff];
     const items = shuffle(WW_ITEMS, r).slice(0, n);
     const rows = items.map(it => {
       const ans = wwNorm(it.a), accept = [ans].concat((it.alt || []).map(wwNorm));
-      return { label: '', clue: '', len: Math.max(...accept.map(x => x.length)), free: true, answer: ans, ok: s => accept.includes(s), _it: it };
+      return { label: '', clue: '', len: Math.max(...[it.a].concat(it.alt || []).map(x => x.length)) + 1, spaces: true, free: true, answer: ans, ok: s => accept.includes(s), _it: it };
     });
     const wr = WordRows(rows, ctx);
     // inject visuals into each row
@@ -1750,7 +1754,7 @@ MODULES.push({
       else vis = h('div', { class: 'rb', style: 'white-space:pre' }, h('span', { text: it.text }));
       el.insertBefore(vis, el.firstChild);
     });
-    return Object.assign(wr, { keys: ALPHA_KEYS });
+    return Object.assign(wr, { keys: { rows: ALPHA_KEYS.rows.concat([[{ label: 'space', key: 'SPACE', cls: 'wide2' }]]) } });
   },
 });
 
@@ -2244,7 +2248,7 @@ function applyThemeData(id) {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '12 · Nov 27';
+const APP_VERSION = '13 · Nov 27';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2423,10 +2427,11 @@ function startPuzzle(m, opts) {
   const seed = opts.seed != null ? opts.seed : Math.floor(Math.random() * 1e9);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wacky'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (QMODS.includes(m.id) && !REAL.includes(theme)) theme = 'plain';
-  const themeName = theme === 'plain' ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
+  const themeName = theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
   cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
   const timerEl = h('span', { class: 'timer', text: '0:00' });
   const top = h('header', { class: 'top' },
@@ -2575,6 +2580,7 @@ document.addEventListener('keydown', ev => {
   let k = null;
   if (/^[a-zA-Z]$/.test(ev.key)) k = ev.key.toUpperCase();
   else if (/^[0-9]$/.test(ev.key)) k = ev.key;
+  else if (ev.key === ' ') k = 'SPACE';
   else if (ev.key === 'Backspace' || ev.key === 'Delete') k = 'BACK';
   else if (ev.key.startsWith('Arrow')) k = ev.key.slice(5).toUpperCase();
   if (!k || !cur.puzzle || !cur.puzzle.onKey) return;
