@@ -1491,9 +1491,9 @@ MODULES.push({
     const r = rngFrom(seed);
     let G = null;
     for (let t = 0; t < 30; t++) {
-      const cand = xwGen(shuffle(CW_WORDS, r).slice(0, 40), 10, r, [10, 12, 14][diff]);
+      const cand = xwGen(shuffle(CW_WORDS, r).slice(0, 40), 10, r, [10, 12, 14, 16][diff]);
       if (!G || cand.placed.length > G.placed.length) G = cand;
-      if (G.placed.length >= [10, 12, 14][diff]) break;
+      if (G.placed.length >= [10, 12, 14, 16][diff]) break;
     }
     const used = [...new Set(G.cells.filter(Boolean))];
     const nums = shuffle([...Array(26).keys()].map(i => i + 1), r);
@@ -2820,7 +2820,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '50 · Nov 28';
+const APP_VERSION = '51 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
