@@ -2351,7 +2351,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '24 · Nov 28';
+const APP_VERSION = '25 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2573,15 +2573,31 @@ function startPuzzle(m, opts) {
   const mkPad = () => {
     // A plain div instead of a textarea: focusing a real text field makes iOS scroll and blink the screen
     const d = h('div', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), 'data-ph': 'Scribble pad: jot notes or work out sums here' });
-    let val = '';
-    const render = () => { d.textContent = val; d.classList.toggle('empty', !val); if (d.classList.contains('focused')) { const c = document.createElement('span'); c.className = 'caret'; d.append(c); } d.scrollTop = d.scrollHeight; };
-    Object.defineProperty(d, 'value', { get: () => val, set: v => { val = v || ''; render(); } });
-    Object.defineProperty(d, 'selectionStart', { get: () => val.length });
-    Object.defineProperty(d, 'selectionEnd', { get: () => val.length });
-    d.setRangeText = (t, s, e) => { val = val.slice(0, s) + t + val.slice(e); render(); };
+    let val = '', pos = 0, tB = null, tA = null, cs = null;
+    const render = () => {
+      d.textContent = ''; d.classList.toggle('empty', !val);
+      const f = d.classList.contains('focused');
+      tB = document.createTextNode(f ? val.slice(0, pos) : val); d.append(tB);
+      tA = cs = null;
+      if (f) { cs = document.createElement('span'); cs.className = 'caret'; tA = document.createTextNode(val.slice(pos)); d.append(cs, tA); }
+      if (pos >= val.length) d.scrollTop = d.scrollHeight;
+    };
+    Object.defineProperty(d, 'value', { get: () => val, set: v => { val = v || ''; pos = val.length; render(); } });
+    Object.defineProperty(d, 'selectionStart', { get: () => pos });
+    Object.defineProperty(d, 'selectionEnd', { get: () => pos });
+    d.setRangeText = (t, s, e) => { val = val.slice(0, s) + t + val.slice(e); pos = s + t.length; render(); };
     d.focus = () => { document.querySelectorAll('.pad.focused').forEach(x => { if (x !== d) x.blur(); }); if (d.classList.contains('focused')) return; d.classList.add('focused'); render(); d.dispatchEvent(new Event('focus')); };
     d.blur = () => { if (!d.classList.contains('focused')) return; d.classList.remove('focused'); render(); d.dispatchEvent(new Event('blur')); };
-    d.addEventListener('click', () => d.focus());
+    const idxAt = ev => {
+      let c = null, o = 0;
+      if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(ev.clientX, ev.clientY); if (r) { c = r.startContainer; o = r.startOffset; } }
+      else if (document.caretPositionFromPoint) { const r = document.caretPositionFromPoint(ev.clientX, ev.clientY); if (r) { c = r.offsetNode; o = r.offset; } }
+      if (c === tB) return Math.min(o, val.length);
+      if (c === tA) return Math.min(pos + o, val.length);
+      if (c === cs || (cs && cs.contains(c))) return pos;
+      return val.length;
+    };
+    d.addEventListener('click', ev => { const idx = idxAt(ev); d.focus(); pos = idx; render(); });
     d.classList.add('empty');
     return d;
   };
