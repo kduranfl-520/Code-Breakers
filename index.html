@@ -1791,8 +1791,8 @@ const FL_ITEMS = [
 ];
 MODULES.push({
   id: 'lastlines', name: 'Famous Last Lines', badge: '“ ”',
-  desc: 'Finish the closing line of a classic',
-  how: 'Each line is the ending of a famous classic, with its last word missing. The title is your clue. Type the missing word. On Easy the first letter is given.',
+  desc: 'Finish the closing line of a themed story',
+  how: 'Each line is the ending of a story in the puzzle theme, with its last word missing. The hint in brackets gives the first letter and length. Type the missing word.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [4, 4, 5, 5][diff];
@@ -2163,6 +2163,13 @@ function applyThemeData(id) {
   const setIn = (arr, items) => arr.splice(0, arr.length, ...items);
   const pad = (items, orig, n) => { const out = items.slice(); for (const o of orig) { if (out.length >= n) break; if (!out.includes(o)) out.push(o); } return out; };
   setIn(QUOTES, F.flatMap(f => f.quotes));
+  { const T = ['And so the story ended, with everyone gathered around the ____.','In the final scene, the hero quietly picked up the ____ and walked home.','Nobody ever found out who left the ____ by the door.','The very last page showed a single ____ glowing in the dark.','They closed the book, still thinking about the missing ____.','As the curtain fell, the crowd cheered for the ____.','At sunrise, all that remained was the old ____.','She smiled, tucked the ____ in her pocket, and said goodbye.','The mystery was solved the moment someone mentioned the ____.','Years later, they still talked about the ____.','The last line read simply: remember the ____.','And that, dear reader, is how the ____ saved the day.'];
+    const TT = ['The Secret of the','Chronicles of the','The Last','Tales from the','The Great','Mystery of the'];
+    const pool = uniq(W.filter(w => w.length >= 4 && w.length <= 8)); const rr = rngFrom(12345);
+    const sh = shuffle(pool, rr); const tl = shuffle(T, rr);
+    const lab = F.length === 1 ? F[0].label : 'Adventure';
+    setIn(FL_ITEMS, sh.slice(0, 12).map((w, i) => [TT[i % TT.length] + ' ' + lab, tl[i % tl.length].replace('____', '____ (' + w[0] + ', ' + w.length + ' letters)'), w]));
+  }
   setIn(PC_WORDS, pad(W.filter(w => w.length === 5), ORIG.pc, 30));
   const sets = [];
   for (const l of 'STRNLDEAOIMPCGHB') { const ws = W.filter(w => w.length >= 5 && w.length <= 9 && w.split(l).length === 2); if (ws.length >= 7) sets.push({ l, w: ws }); }
