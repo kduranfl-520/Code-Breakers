@@ -278,16 +278,16 @@ html[data-cat] .panel{border:1px solid var(--acc);box-shadow:0 3px 0 #0005}
 html[data-cat] .panel h3{color:var(--acc2)}
 .card.tile .cname{font-size:12px;padding:5px 20px 5px 4px}
 
-.kbarea{display:grid;flex:none;width:100%;max-width:560px;margin:0 auto;background:linear-gradient(#1b2230,#131822);border-top:2px solid var(--acc2,#4a80cf);padding-bottom:env(safe-area-inset-bottom);z-index:6}
-.kbarea>*{grid-area:1/1}
-.kbarea .keypad{background:none;border:0;align-self:center;max-width:none;box-shadow:none}
-.padkeys{visibility:hidden;pointer-events:none;padding:6px 4px;background:none}
-.padkeys .krow{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
-.padkeys .key{min-height:40px;max-width:40px;font-size:16px;padding:0}
-.padkeys .key.wide{max-width:64px}.padkeys .key.wide2{max-width:120px;flex:3}.padkeys .key.done{background:var(--brass);color:#241c0c;font-weight:800;font-size:13px;max-width:58px}
-#app.padmode .keypad{visibility:hidden;pointer-events:none}
-#app.padmode .padkeys{visibility:visible;pointer-events:auto}
-.padkeys.always{visibility:visible;pointer-events:auto}
+.kbd{padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#1b2230,#131822);border-top:2px solid var(--acc2,#4a80cf)}
+.kbd .krow{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
+.kbd .key{flex:1;min-width:0;max-width:44px;min-height:40px;font-size:16px;padding:0}
+.kbd .key.wide{max-width:62px}.kbd .key.wide2{max-width:96px;flex:2;font-size:13px}
+.kbd .key.padtog{background:var(--brass);color:#241c0c;font-weight:800}
+.kbd .key.off{opacity:.28}
+.kbd .key.padonly{opacity:.28}
+#app.padmode .kbd .key.off:not(.pen){opacity:1}#app.padmode .kbd .key.padonly{opacity:1}#app.padmode .kbd .key.pen{opacity:.28}
+#app.padmode .kbd .key.padtog:after{content:''}
+.kbd.always .key.off:not(.pen){opacity:1}.kbd.always .key.padonly{opacity:1}.kbd.always .key.padtog{display:none}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2344,7 +2344,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '21 · Nov 28';
+const APP_VERSION = '22 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2505,11 +2505,11 @@ function setupScribble() {
     if (changed) refit();
   };
   const req = () => { if (!raf) raf = requestAnimationFrame(sync); };
-  const enter = () => { if (on) return; on = true; app.classList.add('padmode'); };
-  const leave = () => { if (!on) return; on = false; app.classList.remove('padmode'); };
+  const enter = () => { if (on) return; on = true; app.classList.add('padmode'); const t = app.querySelector('.padtog'); if (t) t.textContent = 'Done'; };
+  const leave = () => { if (!on) return; on = false; app.classList.remove('padmode'); const t = app.querySelector('.padtog'); if (t) t.textContent = '✎ Pad'; };
   app.querySelectorAll('.pad').forEach(pd => { pd.addEventListener('focus', enter); pd.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== pd) leave(); }, 120)); });
   if (vv) { vv.addEventListener('resize', req); vv.addEventListener('scroll', req); }
-  const pdown = ev => { if (on && ev.target.tagName !== 'TEXTAREA' && !(ev.target.closest && ev.target.closest('.padkeys'))) { const ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA') ae.blur(); } };
+  const pdown = ev => { if (on && ev.target.tagName !== 'TEXTAREA' && !(ev.target.closest && ev.target.closest('.kbd'))) { const ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA') ae.blur(); } };
   app.addEventListener('pointerdown', pdown);
   scribbleCleanup = () => { if (vv) { vv.removeEventListener('resize', req); vv.removeEventListener('scroll', req); } app.removeEventListener('pointerdown', pdown); app.classList.remove('scribbling'); app.classList.remove('padmode'); app.style.height = ''; app.style.transform = ''; };
 }
@@ -2570,46 +2570,50 @@ function startPuzzle(m, opts) {
   const fitbox = h('div', { class: 'fitbox' }, pwrap, side || !hasPad ? null : mkPad());
   const main = h('main', {}, fitbox, actions);
   let kp = null;
-  if (p.keys) {
-    kp = h('div', { class: 'keypad' });
-    p.keys.rows.forEach(row => {
+  let lastPad = null;
+  const allowed = new Set(); (p.keys ? p.keys.rows : []).forEach(r => r.forEach(k => allowed.add(typeof k === 'string' ? k : k.key)));
+  const always = !p.keys && hasPad; // tap-only puzzles: the keyboard always types into the scribble pad
+  const typeIn = k => {
+    const ta = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('pad')) ? document.activeElement : lastPad;
+    if (!ta) return;
+    if (k === 'DONE') { ta.blur(); return; }
+    ta.focus();
+    let s = ta.selectionStart, e = ta.selectionEnd;
+    if (k === 'BACK') { if (s === e && s > 0) s--; ta.setRangeText('', s, e, 'end'); }
+    else ta.setRangeText(k === 'ENTER' ? '\n' : k === 'SPACE' ? ' ' : k, s, e, 'end');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const padOn = () => always || $app().classList.contains('padmode');
+  const tap = key => {
+    if (key === 'PAD') { if ($app().classList.contains('padmode')) typeIn('DONE'); else if (lastPad) lastPad.focus(); return; }
+    if (padOn()) { if (key !== 'PENCIL') typeIn(key); return; }
+    if (allowed.has(key)) press(key);
+  };
+  if (p.keys || hasPad) {
+    kp = h('div', { class: 'keypad kbd' + (always ? ' always' : '') });
+    const L = r => r.split('');
+    [L('1234567890'), L('QWERTYUIOP'), L('ASDFGHJKL'), L('ZXCVBNM').concat([{ l: '⌫', k: 'BACK', c: 'wide' }]),
+     ['+', '-', '=', { l: '✎ Pencil', k: 'PENCIL', c: 'wide2 pen' }, { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: '✎ Pad', k: 'PAD', c: 'wide2 padtog' }]].forEach(row => {
       const rr = h('div', { class: 'krow' });
-      row.forEach(k => { const key = typeof k === 'string' ? k : k.key; rr.append(h('button', { class: 'key' + (k.cls ? ' ' + k.cls : ''), 'data-k': key, text: typeof k === 'string' ? k : k.label, onclick: () => press(key) })); });
+      row.forEach(x => {
+        const key = typeof x === 'string' ? x : x.k, label = typeof x === 'string' ? x : x.l;
+        const off = key === 'PAD' ? !hasPad || always : key === 'ENTER' || '+-='.includes(key) ? true : !allowed.has(key);
+        const b = h('button', { class: 'key' + (x.c ? ' ' + x.c : '') + (off ? ' off' : '') + ('+-='.includes(key) || key === 'ENTER' ? ' padonly' : ''), 'data-k': key, text: label, onclick: () => tap(key) });
+        ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+        rr.append(b);
+      });
       kp.append(rr);
     });
     cur.kp = kp;
   }
   setScreen(top, main, kp, true);
   paper.addEventListener('click', ev => { if (replaying || ev.target.tagName === 'TEXTAREA' || (ev.target.closest && ev.target.closest('.nolog'))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
-  // On-screen keys for the scribble pad (so the phone's own keyboard never covers the puzzle)
-  const padkeys = h('div', { class: 'padkeys' });
-  const typeIn = k => {
-    const ta = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('pad')) ? document.activeElement : lastPad;
-    if (!ta) return;
-    ta.focus();
-    let s = ta.selectionStart, e = ta.selectionEnd;
-    if (k === 'DONE') { ta.blur(); return; }
-    if (k === 'BACK') { if (s === e && s > 0) s--; ta.setRangeText('', s, e, 'end'); }
-    else ta.setRangeText(k === 'ENTER' ? '\n' : k === 'SPACE' ? ' ' : k, s, e, 'end');
-    ta.dispatchEvent(new Event('input', { bubbles: true }));
-  };
-  [['1','2','3','4','5','6','7','8','9','0'], 'QWERTYUIOP'.split(''), 'ASDFGHJKL'.split(''), 'ZXCVBNM'.split('').concat([{ l: '⌫', k: 'BACK', c: 'wide' }]),
-   ['+', '-', '=', '/', { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: 'Done', k: 'DONE', c: 'wide done' }]].forEach(row => {
-    const rr = h('div', { class: 'krow' });
-    row.forEach(x => { const key = typeof x === 'string' ? x : x.k, b = h('button', { class: 'key' + (x.c ? ' ' + x.c : ''), text: typeof x === 'string' ? x : x.l, onclick: () => typeIn(key) }); ['pointerdown', 'mousedown', 'touchstart'].forEach(ev => b.addEventListener(ev, e => e.preventDefault(), { passive: false })); rr.append(b); });
-    padkeys.append(rr);
-  });
-  if (hasPad) {
-    const area = h('div', { class: 'kbarea' });
-    if (kp) { kp.replaceWith(area); area.append(kp); } else $app().append(area);
-    area.append(padkeys); $app().classList.add('haskp'); if (!kp) padkeys.classList.add('always');
-  }
-  let lastPad = document.querySelector('.pad');
+  lastPad = document.querySelector('.pad');
   document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('focus', () => { lastPad = pd; }));
   setupScribble();
   paper.parentNode && document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('input', saveSoon));
   if (!p.scrolls) fitSetup(paper, fitbox, pwrap, side || !hasPad);
-  if (p.keys) ctx.markKeys(new Set());
+  if (kp) ctx.markKeys(new Set());
   cur.timerEl = timerEl;
   if (opts.replay && opts.replay.length) {
     replaying = true;
