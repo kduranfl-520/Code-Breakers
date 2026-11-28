@@ -288,6 +288,12 @@ html[data-cat] .panel h3{color:var(--acc2)}
 #app.padmode .kbd .key.off:not(.pen){opacity:1}#app.padmode .kbd .key.padonly{opacity:1}#app.padmode .kbd .key.pen{opacity:.28}
 #app.padmode .kbd .key.padtog:after{content:''}
 .kbd.always .key.off:not(.pen){opacity:1}.kbd.always .key.padonly{opacity:1}.kbd.always .key.padtog{display:none}
+
+div.pad{white-space:pre-wrap;word-break:break-word;overflow-y:auto;-webkit-user-select:none;user-select:none;cursor:text;-webkit-tap-highlight-color:transparent}
+div.pad.empty:before{content:attr(data-ph);color:#9a8c6f;font-style:italic}
+div.pad.focused{outline:2px solid var(--brass)}
+div.pad .caret{display:inline-block;width:2px;height:1.1em;background:#2a2118;vertical-align:text-bottom;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2344,7 +2350,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '22 · Nov 28';
+const APP_VERSION = '23 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -2507,9 +2513,9 @@ function setupScribble() {
   const req = () => { if (!raf) raf = requestAnimationFrame(sync); };
   const enter = () => { if (on) return; on = true; app.classList.add('padmode'); const t = app.querySelector('.padtog'); if (t) t.textContent = 'Done'; };
   const leave = () => { if (!on) return; on = false; app.classList.remove('padmode'); const t = app.querySelector('.padtog'); if (t) t.textContent = '✎ Pad'; };
-  app.querySelectorAll('.pad').forEach(pd => { pd.addEventListener('focus', enter); pd.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== pd) leave(); }, 120)); });
+  app.querySelectorAll('.pad').forEach(pd => { pd.addEventListener('focus', enter); pd.addEventListener('blur', () => setTimeout(() => { if (!document.querySelector('.pad.focused')) leave(); }, 60)); });
   if (vv) { vv.addEventListener('resize', req); vv.addEventListener('scroll', req); }
-  const pdown = ev => { if (on && ev.target.tagName !== 'TEXTAREA' && !(ev.target.closest && ev.target.closest('.kbd'))) { const ae = document.activeElement; if (ae && ae.tagName === 'TEXTAREA') ae.blur(); } };
+  const pdown = ev => { if (on && !(ev.target.closest && (ev.target.closest('.kbd') || ev.target.closest('.pad')))) { const ae = document.querySelector('.pad.focused'); if (ae) ae.blur(); } };
   app.addEventListener('pointerdown', pdown);
   scribbleCleanup = () => { if (vv) { vv.removeEventListener('resize', req); vv.removeEventListener('scroll', req); } app.removeEventListener('pointerdown', pdown); app.classList.remove('scribbling'); app.classList.remove('padmode'); app.style.height = ''; app.style.transform = ''; };
 }
@@ -2563,7 +2569,21 @@ function startPuzzle(m, opts) {
   cur.undoBtn = undoBtn;
   const actions = h('div', { class: 'actions' }, undoBtn, hintBtn, checkBtn, newBtn);
   const side = !!p.sidePad;
-  const mkPad = () => h('textarea', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), placeholder: 'Scribble pad: jot notes or work out sums here', spellcheck: false, autocomplete: 'off', autocapitalize: 'off', inputmode: 'none' });
+  const mkPad = () => {
+    // A plain div instead of a textarea: focusing a real text field makes iOS scroll and blink the screen
+    const d = h('div', { class: 'pad' + (side ? ' side' : '') + (p.scrolls ? ' fixed' : ''), 'data-ph': 'Scribble pad: jot notes or work out sums here' });
+    let val = '';
+    const render = () => { d.textContent = val; d.classList.toggle('empty', !val); if (d.classList.contains('focused')) { const c = document.createElement('span'); c.className = 'caret'; d.append(c); } d.scrollTop = d.scrollHeight; };
+    Object.defineProperty(d, 'value', { get: () => val, set: v => { val = v || ''; render(); } });
+    Object.defineProperty(d, 'selectionStart', { get: () => val.length });
+    Object.defineProperty(d, 'selectionEnd', { get: () => val.length });
+    d.setRangeText = (t, s, e) => { val = val.slice(0, s) + t + val.slice(e); render(); };
+    d.focus = () => { document.querySelectorAll('.pad.focused').forEach(x => { if (x !== d) x.blur(); }); if (d.classList.contains('focused')) return; d.classList.add('focused'); render(); d.dispatchEvent(new Event('focus')); };
+    d.blur = () => { if (!d.classList.contains('focused')) return; d.classList.remove('focused'); render(); d.dispatchEvent(new Event('blur')); };
+    d.addEventListener('click', () => d.focus());
+    d.classList.add('empty');
+    return d;
+  };
   const paper = h('div', { class: 'paper' }, side && !p.noPad ? h('div', { class: 'sidewrap' }, h('div', { class: 'sidemain' }, p.node), mkPad()) : p.node);
   const pwrap = h('div', { class: 'pwrap' + (p.scrolls ? ' scrolls' : '') }, paper);
   const hasPad = !p.noPad;
@@ -2574,7 +2594,7 @@ function startPuzzle(m, opts) {
   const allowed = new Set(); (p.keys ? p.keys.rows : []).forEach(r => r.forEach(k => allowed.add(typeof k === 'string' ? k : k.key)));
   const always = !p.keys && hasPad; // tap-only puzzles: the keyboard always types into the scribble pad
   const typeIn = k => {
-    const ta = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('pad')) ? document.activeElement : lastPad;
+    const ta = document.querySelector('.pad.focused') || lastPad;
     if (!ta) return;
     if (k === 'DONE') { ta.blur(); return; }
     ta.focus();
@@ -2607,7 +2627,7 @@ function startPuzzle(m, opts) {
     cur.kp = kp;
   }
   setScreen(top, main, kp, true);
-  paper.addEventListener('click', ev => { if (replaying || ev.target.tagName === 'TEXTAREA' || (ev.target.closest && ev.target.closest('.nolog'))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
+  paper.addEventListener('click', ev => { if (replaying || (ev.target.closest && (ev.target.closest('.pad') || ev.target.closest('.nolog')))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
   lastPad = document.querySelector('.pad');
   document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('focus', () => { lastPad = pd; }));
   setupScribble();
@@ -2615,6 +2635,7 @@ function startPuzzle(m, opts) {
   if (!p.scrolls) fitSetup(paper, fitbox, pwrap, side || !hasPad);
   if (kp) ctx.markKeys(new Set());
   cur.timerEl = timerEl;
+  { const pd0 = document.querySelector('.pad'); if (pd0 && opts.pad) pd0.value = opts.pad; }
   if (opts.replay && opts.replay.length) {
     replaying = true;
     const st = window.setTimeout, ct = window.clearTimeout;
@@ -2632,7 +2653,6 @@ function startPuzzle(m, opts) {
     cur.actions = opts.replay.slice();
     if (undoBtn) undoBtn.disabled = !cur.actions.length;
     if (cur.hints) hintBtn && (hintBtn.textContent = 'Hint (' + cur.hints + ')');
-    const pd = document.querySelector('.pad'); if (pd && opts.pad) pd.value = opts.pad;
     pwrap.scrollTop = opts.scroll || 0;
     timerEl.textContent = fmt(cur.t);
   }
