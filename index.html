@@ -472,6 +472,10 @@ html.dark .wcgrid .xc.blk{background:#fff}
 .wlc{width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:6px;font:800 22px ui-monospace,Menlo,monospace;color:#1f3a73}
 .wlrow.fix .wlc{background:#d8cfb8;color:#2a2118}.wlc.chg{border-color:#c28a1b;box-shadow:inset 0 -4px 0 #c28a1b}
 .wlarr{font:700 14px/1 sans-serif;color:#8b7a5a;height:14px}
+
+.cchart{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin:0 auto 8px;max-width:440px}
+.cchart.pad{grid-template-columns:repeat(4,1fr)}
+.cch{background:#fffaf0;border:1px solid #cdbf9c;border-radius:5px;padding:2px 0;text-align:center;font:700 12px/1.2 ui-monospace,Menlo,monospace;color:#2a2118}.cch b{display:block;color:#8b3a1a;font-size:14px}.cch span{display:block;letter-spacing:1px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1894,6 +1898,46 @@ MODULES.push({
       solve() { for (let i = 1; i < n - 1; i++) val[i] = path[i].split(''); render(); check(); },
     };
   },
+});
+
+/* ===== Morse Decoder and Phone Pad Code ===== */
+const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+const PHONE = { A: '2', B: '22', C: '222', D: '3', E: '33', F: '333', G: '4', H: '44', I: '444', J: '5', K: '55', L: '555', M: '6', N: '66', O: '666', P: '7', Q: '77', R: '777', S: '7777', T: '8', U: '88', V: '888', W: '9', X: '99', Y: '999', Z: '9999' };
+function codeWords(r, n, lo, hi) {
+  const pool = [...new Set(CW_WORDS.concat(PC_WORDS, WC_W[4], WC_W[5]).map(w => w.toUpperCase().replace(/[^A-Z]/g, '')))].filter(w => w.length >= lo && w.length <= hi);
+  return shuffle(pool, r).slice(0, n);
+}
+function codeRows(words, enc, diff) {
+  return words.map((w, i) => ({ label: (i + 1) + '.', clue: [...w].map(enc).join('   '), prose: true, len: w.length, answer: w, free: diff >= 2, prefill: diff === 0 ? w[0] : null }));
+}
+function codeModule(o) {
+  MODULES.push({
+    id: o.id, name: o.name, badge: o.badge, desc: o.desc, how: o.how,
+    create(seed, level, ctx, diff) {
+      const r = rngFrom(seed);
+      const n = [4, 5, 6, 7, 8][diff], rg = [[3, 4], [4, 5], [5, 6], [6, 7], [7, 9]][diff];
+      const words = codeWords(r, n, rg[0], rg[1]);
+      const wr = WordRows(codeRows(words, o.enc, diff), ctx);
+      const head = h('div', { class: 'theme', text: o.head[Math.min(diff, 2)] });
+      return Object.assign(wr, { node: h('div', {}, head, diff <= 1 ? o.chart() : null, wr.node), keys: ALPHA_KEYS });
+    },
+  });
+}
+codeModule({
+  id: 'morse', name: 'Morse Decoder', badge: '• –',
+  desc: 'Turn dots and dashes back into words',
+  how: 'Each line is a word sent in Morse code. A dot is a short signal and a dash is a long one, and wide gaps separate the letters. Decode every word and type it in. Easy and Medium show a chart of the code. Harder levels do not.',
+  head: ['Each word is in Morse code. The chart below lists every letter. The first letter is filled in.', 'Each word is in Morse code. Use the chart to decode it.', 'Each word is in Morse code, and the chart is gone. Decode them from memory.'],
+  enc: c => MORSE[c].replace(/\./g, '•').replace(/-/g, '–'),
+  chart: () => h('div', { class: 'cchart' }, Object.keys(MORSE).map(c => h('div', { class: 'cch' }, h('b', { text: c }), h('span', { text: MORSE[c].replace(/\./g, '•').replace(/-/g, '–') })))),
+});
+codeModule({
+  id: 'phonepad', name: 'Phone Pad Code', badge: '2=A',
+  desc: 'Decode words typed on an old phone keypad',
+  how: 'Each word was typed on an old phone keypad. One digit is the first letter on that key, two of the same digit is the second letter, and so on. A gap separates one letter from the next. Decode every word and type it in. Easy and Medium show the keypad. Harder levels do not.',
+  head: ['Each word was typed on a phone keypad: the digit shows the key and how many times it repeats picks the letter. The first letter is filled in.', 'Each word was typed on a phone keypad. Use the keypad below.', 'Each word was typed on a phone keypad, and the keypad is hidden. Decode them from memory.'],
+  enc: c => PHONE[c],
+  chart: () => h('div', { class: 'cchart pad' }, [['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ']].map(([d, l]) => h('div', { class: 'cch' }, h('b', { text: d }), h('span', { text: l.split('').join(' ') })))),
 });
 
 /* ===== shared crossword-style layout generator ===== */
@@ -3319,6 +3363,8 @@ const PV = (() => {
     anagramquote: () => svg(card(t('TAG SHIRT', 50, 34, 13, K, 700) + `<line x1="18" y1="46" x2="82" y2="46" stroke="${K}" stroke-width="2"/>` + t('STRAIGHT', 50, 70, 13, B, 800) + `<line x1="18" y1="76" x2="82" y2="76" stroke="${K}" stroke-width="1"/>`)),
     hiddenword: () => svg(card(['ABUJA','BUDAPEST','ACCRA'].map((w,i)=>t(w,50,30+i*20,13,K,700)).join('') + t('B U C', 50, 92, 11, R, 800))),
     wordladder: () => svg(grid(['COLD', 'CORD', 'WORD', 'WARD', 'WARM'])),
+    morse: () => svg(card(t('• – • •', 50, 42, 22, K, 800) + t('– – •', 50, 74, 22, B, 800))),
+    phonepad: () => svg(card([['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL']].map(([d,l],i)=>t(d,28+(i%2)*44,34+Math.floor(i/2)*34,18,K,800)+t(l,28+(i%2)*44,46+Math.floor(i/2)*34,8,B,700)).join(''))),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
     cryptoku: () => svg(grid(['A#B#', 'CD#A', '#AC#', 'BD#C'], { ink: A })),
@@ -3335,7 +3381,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '91 · Nov 28';
+const APP_VERSION = '92 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -3403,7 +3449,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind'],['logic','killer','boxcode','codedoku']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -3430,7 +3476,7 @@ function showHome() {
   };
   const CATS = [
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
-    { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword'] },
+    { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind'] },
     { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku'] },
   ];
