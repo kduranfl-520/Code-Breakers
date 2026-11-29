@@ -2923,6 +2923,11 @@ MODULES.push({
         if (!val[i] && notes[i].size) e.append(h('div', { class: 'nt' }, ex$(n).map(k => h('i', { text: notes[i].has(String(k + 1)) ? String(k + 1) : '' }))));
       });
     }
+    function prune(i) {   // a correct number clears itself from the pencil marks in its row and column
+      if (val[i] !== String(flat[i])) return;
+      const r0 = (i / n) | 0, c0 = i % n;
+      ex$(n).forEach(k => { notes[r0 * n + k].delete(val[i]); notes[k * n + c0].delete(val[i]); });
+    }
     function candidates(i) {
       const r0 = (i / n) | 0, c0 = i % n, bad = new Set();
       ex$(n).forEach(k => { if (val[r0 * n + k]) bad.add(val[r0 * n + k]); if (val[k * n + c0]) bad.add(val[k * n + c0]); });
@@ -2949,10 +2954,10 @@ MODULES.push({
         if (k === 'PENCILALL') { ex$(n * n).forEach(i => { if (given.has(i) || val[i]) notes[i].clear(); else notes[i] = new Set(candidates(i)); }); render(); return; }
         if (sel == null || given.has(sel)) return;
         if (k === 'BACK') { val[sel] = ''; notes[sel].clear(); }
-        else if (/^[1-9]$/.test(k) && +k <= n) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = k; notes[sel].clear(); } }
+        else if (/^[1-9]$/.test(k) && +k <= n) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = k; notes[sel].clear(); prune(sel); } }
         render(); check();
       },
-      hint() { const t = sel != null && !given.has(sel) && val[sel] !== String(flat[sel]) ? sel : ex$(n * n).find(i => val[i] !== String(flat[i])); if (t == null) return false; val[t] = String(flat[t]); notes[t].clear(); given.add(t); render(); check(); return true; },
+      hint() { const t = sel != null && !given.has(sel) && val[sel] !== String(flat[sel]) ? sel : ex$(n * n).find(i => val[i] !== String(flat[i])); if (t == null) return false; val[t] = String(flat[t]); notes[t].clear(); prune(t); given.add(t); render(); check(); return true; },
       check() { showBad = true; render(); },
       solve() { ex$(n * n).forEach(i => { val[i] = String(flat[i]); notes[i].clear(); }); render(); check(); },
     };
@@ -4423,7 +4428,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '141 · Nov 28';
+const APP_VERSION = '142 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
