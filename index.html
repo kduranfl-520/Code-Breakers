@@ -545,6 +545,10 @@ html.dark .figrid .xc.blk{background:#fff}
 .wladlist.twoc .wlc{width:30px;height:34px;font-size:18px}
 .ws .wc{transition:none}
 .resetbtn{display:block;margin:18px auto 4px;background:none;border:1px dashed #8b7a5a;color:#8b7a5a;border-radius:10px;padding:8px 14px;font:600 13px Georgia,serif;cursor:pointer}
+#app.padmode .kbd .key.pall{display:none}.kbd .key.pall{background:var(--brass);color:#241c0c;border-color:var(--brass);font-weight:800}
+.reward{margin:8px 0;padding:8px 10px;border:1px solid var(--brass);border-radius:10px;background:rgba(200,160,60,.12);display:flex;flex-direction:column;gap:2px}
+.reward b{font-size:22px;color:var(--brass)}
+.reward small{opacity:.85}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1382,13 +1386,22 @@ MODULES.push({
     function check() {
       if (val.every((v, i) => v === G.sol[i])) { word.textContent = 'Hidden ' + (G.gapAt > 0 ? 'phrase: ' : 'word: ') + G.phrase; grid.classList.add('solved'); ctx.win({ note: 'The shaded row spells ' + G.phrase + '.' }); }
     }
-    const keys = { rows: [G.letters.slice(0, 5), G.letters.slice(5).concat([{ label: '⌫', key: 'BACK', cls: 'wide' }]), [{ label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] };
+    const keys = { rows: [G.letters.slice(0, 5), G.letters.slice(5).concat([{ label: '⌫', key: 'BACK', cls: 'wide' }]), [{ label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }, { label: '✎ Pencil all', key: 'PENCILALL', cls: 'wide2' }]] };
     render();
     return {
       node: h('div', {}, grid, word), keys, noPad: true,
       onKey(k) {
         showBad = live();
         if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (k === 'PENCILALL') {
+          for (let i = 0; i < 81; i++) {
+            if (G.given[i] || val[i]) { notes[i].clear(); continue; }
+            const r0 = (i / 9) | 0, c0 = i % 9, used = new Set();
+            for (let j = 0; j < 81; j++) { const r1 = (j / 9) | 0, c1 = j % 9; if (val[j] && (r1 === r0 || c1 === c0 || ((r1 / 3) | 0) === ((r0 / 3) | 0) && ((c1 / 3) | 0) === ((c0 / 3) | 0))) used.add(val[j]); }
+            notes[i] = new Set(G.letters.filter(d => !used.has(d)));
+          }
+          render(); return;
+        }
         if (sel < 0 || G.given[sel]) return;
         if (k === 'BACK') { val[sel] = ''; notes[sel].clear(); }
         else if (G.letters.includes(k)) {
@@ -1670,7 +1683,7 @@ MODULES.push({
     return {
       noPad: true,
       node: h('div', {}, grid, h('div', { class: 'mmhead', text: 'Key' }), keyEl, wslots, out),
-      keys: { rows: [['1', '2', '3', '4', '5', '6'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] },
+      keys: { rows: [['1', '2', '3', '4', '5', '6'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }, { label: '✎ Pencil all', key: 'PENCILALL', cls: 'wide2' }]] },
       onKey(k) {
         showBad = live();
         if (gridDone()) {
@@ -1678,6 +1691,15 @@ MODULES.push({
           render(); check(); return;
         }
         if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (k === 'PENCILALL') {
+          for (let i = 0; i < 36; i++) {
+            if (G.given[i] || val[i]) { notes[i].clear(); continue; }
+            const r0 = (i / 6) | 0, c0 = i % 6, used = new Set();
+            for (let j = 0; j < 36; j++) { const r1 = (j / 6) | 0, c1 = j % 6; if (val[j] && (r1 === r0 || c1 === c0 || ((r1 / 2) | 0) === ((r0 / 2) | 0) && ((c1 / 3) | 0) === ((c0 / 3) | 0))) used.add(String(val[j])); }
+            notes[i] = new Set(['1', '2', '3', '4', '5', '6'].filter(d => !used.has(d)));
+          }
+          render(); return;
+        }
         if (k === 'LEFT') sel = Math.max(0, sel - 1); else if (k === 'RIGHT') sel = Math.min(35, sel + 1);
         else if (k === 'UP') sel = Math.max(0, sel - 6); else if (k === 'DOWN') sel = Math.min(35, sel + 6);
         else if (sel >= 0 && !G.given[sel]) { if (k === 'BACK') { val[sel] = 0; notes[sel].clear(); } else if (/^[1-6]$/.test(k)) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = +k; notes[sel].clear(); const r0 = (sel / 6) | 0, c0 = sel % 6; for (let j = 0; j < 36; j++) { const r1 = (j / 6) | 0, c1 = j % 6; if (r1 === r0 || c1 === c0 || ((r1 / 2) | 0) === ((r0 / 2) | 0) && ((c1 / 3) | 0) === ((c0 / 3) | 0)) notes[j].delete(k); } } } }
@@ -3084,10 +3106,15 @@ MODULES.push({
     return {
       node: grid,
       noPad: true,
-      keys: { rows: [['1','2','3','4','5'], ['6','7','8','9'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }]] },
+      keys: { rows: [['1','2','3','4','5'], ['6','7','8','9'], [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }, { label: '✎ Pencil all', key: 'PENCILALL', cls: 'wide2' }]] },
       onKey(k) {
         showBad = live();
         if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (k === 'PENCILALL') {
+          const sets = c => { const o = []; G.runs.forEach(run => { if (run.cells.includes(c)) { const fixed = run.cells.map(x => val[x]).filter(Boolean), len = run.cells.length, ok = new Set(); const rec = (start, cnt, sum, ch) => { if (cnt === len) { if (sum === run.sum && fixed.every(f => ch.includes(f))) ch.forEach(d => ok.add(d)); return; } for (let d = start; d <= 9; d++) { if (sum + d > run.sum) break; rec(d + 1, cnt + 1, sum + d, ch.concat(d)); } }; rec(1, 0, 0, []); o.push({ ok, fixed }); } }); return o; };
+          G.order.forEach(i => { if (G.given[i] || val[i] || !G.white[i]) { if (notes[i]) notes[i].clear(); return; } let cand = [1,2,3,4,5,6,7,8,9]; sets(i).forEach(s => { cand = cand.filter(d => !s.fixed.includes(d) && (s.ok.size ? s.ok.has(d) : true)); }); notes[i] = new Set(cand.map(String)); });
+          render(); return;
+        }
         if (/^(UP|DOWN|LEFT|RIGHT)$/.test(k)) sel = xwMoveSel(sel, k, N, N, G.white.map(x => x ? 'x' : ''));
         else if (sel >= 0 && !G.given[sel]) { if (k === 'BACK') { val[sel] = 0; notes[sel].clear(); } else if (/^[1-9]$/.test(k)) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = +k; notes[sel].clear(); } } }
         render(); check();
@@ -4133,7 +4160,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '110 · Nov 28';
+const APP_VERSION = '111 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4214,7 +4241,7 @@ function showHome() {
   const total = Object.values(save.solved).reduce((a, b) => a + b, 0);
   const top = h('header', { class: 'top home' },
     h('div', { class: 'brand' }, h('h1', { text: 'Code Breakers' }), h('p', { text: 'Endless puzzles. Works offline.' })),
-    h('div', { class: 'toprt' }, h('div', { class: 'tally', text: total + ' solved' }), themeBtn()));
+    h('div', { class: 'toprt' }, h('div', { class: 'tally', text: total + ' solved · ★ ' + (save.pts || 0) + ' pts' }), themeBtn()));
   if (!save.favs) save.favs = {};
   const cardFor = m => h('div', { class: 'cardwrap' }, cardBtn(m),
     h('button', { class: 'favbtn' + (save.favs[m.id] ? ' on' : ''), title: 'Favorite', text: save.favs[m.id] ? '★' : '☆', onclick: ev => { ev.stopPropagation(); if (save.favs[m.id]) delete save.favs[m.id]; else save.favs[m.id] = 1; persist(); const y = window.scrollY; showHome(); window.scrollTo(0, y); } }));
@@ -4263,7 +4290,7 @@ function showHome() {
       h('span', { class: 'ipn', text: m.name }), h('span', { class: 'ipd', text: DIFFS[c.diff] + ' · ' + fmt(c.t) + ' · ' + ago(c.ts) }), h('span', { class: 'cgo', text: '›' })); })) : null;
   const resetBtn = h('button', { class: 'resetbtn', text: 'Reset solved and in-progress puzzles', onclick: () => {
     if (!confirm('Reset all solved counts, streaks, best times and in-progress puzzles? Your settings stay.')) return;
-    save.solved = {}; save.streak = {}; save.best = {}; save.cases = []; persist(); showHome();
+    save.pts = 0; save.solved = {}; save.streak = {}; save.best = {}; save.cases = []; persist(); showHome();
   } });
   const grid = h('div', {}, inkRow, secs, resetBtn, h('div', { class: 'verline', text: 'Version ' + APP_VERSION }));
   setScreen(top, h('main', {}, grid));
@@ -4373,7 +4400,7 @@ function startPuzzle(m, opts) {
   try { p = m.create(seed, 0, ctx, diff); }
   catch (e) { console.error(e); p = m.create(seed + 1, 0, ctx, diff); }
   cur.puzzle = p;
-  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = 'Hint (' + cur.hints + ')'; rec({ h: 1 }); } } });
+  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint', title: 'Costs points', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = 'Hint (' + cur.hints + ')'; rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
   const newBtn = h('button', { class: 'btn alt', text: 'New puzzle', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
@@ -4434,7 +4461,7 @@ function startPuzzle(m, opts) {
   const padOn = () => always || $app().classList.contains('padmode');
   const tap = key => {
     if (key === 'PAD') { if ($app().classList.contains('padmode')) typeIn('DONE'); else if (lastPad) lastPad.focus(); return; }
-    if (padOn()) { if (key !== 'PENCIL') typeIn(key); return; }
+    if (padOn()) { if (key !== 'PENCIL' && key !== 'PENCILALL') typeIn(key); return; }
     if (allowed.has(key)) press(key);
   };
   if (p.keys || hasPad) {
@@ -4442,7 +4469,7 @@ function startPuzzle(m, opts) {
     kp = h('div', { class: 'keypad kbd' + (always ? ' always' : '') + (!always && p.keys && hasD && !hasL ? ' numonly' : '') + (!always && p.keys && hasL && !hasD ? ' alphaonly' : '') });
     const L = r => r.split('');
     [L('1234567890'), L('QWERTYUIOP'), L('ASDFGHJKL'), L('ZXCVBNM').concat([{ l: '⌫', k: 'BACK', c: 'wide' }]),
-     ['+', '-', '=', { l: '✎ Pencil', k: 'PENCIL', c: 'wide2 pen' }, { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: '✎ Pad', k: 'PAD', c: 'wide2 padtog' }]].forEach(row => {
+     ['+', '-', '=', { l: '✎ Pencil', k: 'PENCIL', c: 'wide2 pen' }, { l: '✎ All', k: 'PENCILALL', c: 'wide2 pall' }, { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: '✎ Pad', k: 'PAD', c: 'wide2 padtog' }]].forEach(row => {
       const rr = h('div', { class: 'krow r' + kp.children.length });
       row.forEach(x => {
         const key = typeof x === 'string' ? x : x.k, label = typeof x === 'string' ? x : x.l;
@@ -4565,12 +4592,21 @@ function win(extra) {
   save.solved[id] = (save.solved[id] || 0) + 1;
   save.streak[id] = (save.streak[id] || 0) + 1;
   if (!save.best[id] || cur.t < save.best[id]) save.best[id] = cur.t;
+  const base = [10, 20, 35, 55, 80][cur.diff] || 10;
+  const fills = (cur.actions || []).filter(a => a.k === 'PENCILALL').length;
+  const hp = Math.round(base * 0.3) * (cur.hints || 0), fp = Math.round(base * 0.2) * fills;
+  const bonus = !cur.hints && !fills ? Math.round(base * 0.25) : 0;
+  const earned = Math.max(Math.round(base * 0.1), base - hp - fp) + bonus;
+  save.pts = (save.pts || 0) + earned;
   persist(); saveCase();
   const m = cur.m;
   const ov = h('div', { class: 'overlay', id: 'ov' },
     h('div', { class: 'modal' },
       h('h2', { text: 'Puzzle solved!' }),
       extra && extra.note ? h('p', { text: extra.note }) : null,
+      h('div', { class: 'reward' }, h('b', { text: '+' + earned + ' pts' }),
+        h('small', { text: 'Base ' + base + (bonus ? ' · +' + bonus + ' no-help bonus' : '') + (hp ? ' · −' + hp + ' for ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : '') + (fp ? ' · −' + fp + ' for Pencil All' + (fills > 1 ? ' ×' + fills : '') : '') }),
+        h('small', { text: 'Total: ' + save.pts + ' pts' })),
       h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') }),
       h('button', { class: 'btn big', text: 'Next puzzle', onclick: () => { ov.remove(); startPuzzle(m); } }),
       h('button', { class: 'btn alt', text: 'Review the board', onclick: () => ov.remove() }),
