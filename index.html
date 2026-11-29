@@ -4160,7 +4160,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '111 · Nov 28';
+const APP_VERSION = '112 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4400,7 +4400,9 @@ function startPuzzle(m, opts) {
   try { p = m.create(seed, 0, ctx, diff); }
   catch (e) { console.error(e); p = m.create(seed + 1, 0, ctx, diff); }
   cur.puzzle = p;
-  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint', title: 'Costs points', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = 'Hint (' + cur.hints + ')'; rec({ h: 1 }); } } });
+  const baseP = [10, 20, 35, 55, 80][cur.diff] || 10, hintCost = Math.round(baseP * 0.3), fillCost = Math.round(baseP * 0.2);
+  const hintLbl = () => 'Hint' + (cur.hints ? ' (' + cur.hints + ')' : '') + ' −' + hintCost;
+  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint −' + hintCost, title: 'Costs points', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
   const newBtn = h('button', { class: 'btn alt', text: 'New puzzle', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
@@ -4469,7 +4471,7 @@ function startPuzzle(m, opts) {
     kp = h('div', { class: 'keypad kbd' + (always ? ' always' : '') + (!always && p.keys && hasD && !hasL ? ' numonly' : '') + (!always && p.keys && hasL && !hasD ? ' alphaonly' : '') });
     const L = r => r.split('');
     [L('1234567890'), L('QWERTYUIOP'), L('ASDFGHJKL'), L('ZXCVBNM').concat([{ l: '⌫', k: 'BACK', c: 'wide' }]),
-     ['+', '-', '=', { l: '✎ Pencil', k: 'PENCIL', c: 'wide2 pen' }, { l: '✎ All', k: 'PENCILALL', c: 'wide2 pall' }, { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: '✎ Pad', k: 'PAD', c: 'wide2 padtog' }]].forEach(row => {
+     ['+', '-', '=', { l: '✎ Pencil', k: 'PENCIL', c: 'wide2 pen' }, { l: '✎ All −' + fillCost, k: 'PENCILALL', c: 'wide2 pall' }, { l: 'space', k: 'SPACE', c: 'wide2' }, { l: '↵', k: 'ENTER', c: 'wide' }, { l: '✎ Pad', k: 'PAD', c: 'wide2 padtog' }]].forEach(row => {
       const rr = h('div', { class: 'krow r' + kp.children.length });
       row.forEach(x => {
         const key = typeof x === 'string' ? x : x.k, label = typeof x === 'string' ? x : x.l;
@@ -4514,7 +4516,7 @@ function startPuzzle(m, opts) {
     replaying = false;
     cur.actions = opts.replay.slice();
     if (undoBtn) undoBtn.disabled = !cur.actions.length;
-    if (cur.hints) hintBtn && (hintBtn.textContent = 'Hint (' + cur.hints + ')');
+    if (cur.hints) hintBtn && (hintBtn.textContent = hintLbl());
     pwrap.scrollTop = opts.scroll || 0;
     timerEl.textContent = fmt(cur.t);
   }
