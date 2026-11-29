@@ -1598,8 +1598,8 @@ function genCL(seed, diff) {
   for (const Z of order.slice(1)) {
     const strong = [], weak = [];
     for (const X of known) {
-      if (2 * v[X] === v[Z]) strong.push(`${Z} = 2${X}`);
-      if (2 * v[Z] === v[X] && diff > 0) strong.push(`2${Z} = ${X}`);
+      if (2 * v[X] === v[Z]) strong.push(`${Z} = 2 × ${X}`);
+      if (2 * v[Z] === v[X] && diff > 0) strong.push(`2 × ${Z} = ${X}`);
       for (const Y of known) if (X < Y) {
         if (v[X] + v[Y] === v[Z]) strong.push(`${X} + ${Y} = ${Z}`);
       }
@@ -1618,7 +1618,7 @@ function genCL(seed, diff) {
 MODULES.push({
   id: 'cryptologic', name: 'Crypto-Logic', badge: '5=E',
   desc: 'Do the sums to decode a hidden word',
-  how: 'Every letter in the clues stands for a number from 1 to 9. Work out each letter\'s value, then type the numbers in. The row of digits turns into a secret word once the values are right.',
+  how: 'Every letter in the clues stands for a number from 1 to 9. Work out each letter\'s value, then type the numbers in. A clue like M = 2 × O means M is double O. The row of digits turns into a secret word once the values are right.',
   create(seed, level, ctx, diff) {
     const G = genCL(seed, diff);
     const val = {}; let sel = G.letters[0], showBad = live();
@@ -4447,7 +4447,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '148 · Nov 29';
+const APP_VERSION = '149 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
