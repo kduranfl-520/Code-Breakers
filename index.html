@@ -4451,7 +4451,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '151 · Nov 29';
+const APP_VERSION = '152 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4465,9 +4465,9 @@ function toggleLive() {
   }
 }
 function isDark() { return save.dark == null ? !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) : !!save.dark; }
-function applyTheme() { document.documentElement.classList.toggle('dark', isDark()); document.querySelectorAll('.themebtn').forEach(b => b.textContent = isDark() ? '☀' : '☾'); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#12161d'; }
+function applyTheme() { document.documentElement.classList.toggle('dark', isDark()); document.querySelectorAll('.themebtn').forEach(b => b.textContent = isDark() ? '☾' : '☀'); const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.content = '#12161d'; }
 function toggleTheme() { save.dark = !isDark(); persist(); applyTheme(); }
-function themeBtn() { return h('button', { class: 'themebtn', title: 'Dark mode', text: isDark() ? '☀' : '☾', onclick: toggleTheme }); }
+function themeBtn() { return h('button', { class: 'themebtn', title: 'Dark mode', text: isDark() ? '☾' : '☀', onclick: toggleTheme }); }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 const DIFFS = ['Easy', 'Medium', 'Hard', 'Expert', 'Master'];
