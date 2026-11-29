@@ -3309,10 +3309,10 @@ function genBX(seed, diff) {
 MODULES.push({
   id: 'boxcode', name: 'Box Code', badge: '1-26',
   desc: 'Place the alphabet into 26 numbered boxes',
-  how: 'Each of the 26 boxes holds a different letter of the alphabet. Each name is spelled out in box numbers, one number for each letter in order, so a letter that repeats shows the same box number each time. On easier levels the unused letters are already placed for you. Work out every box. When you are finished, the shaded boxes spell another name from the theme. Tip: compare two names that share all but one letter.',
+  how: 'Each of the 26 boxes holds a different letter of the alphabet. Each name lists one box number for every letter in it, so a letter that repeats shows the same box number each time. On Easy and Medium the numbers follow the spelling of the name. On harder levels they are mixed up. On easier levels the unused letters are already placed for you. Work out every box. When you are finished, the shaded boxes spell another name from the theme. Tip: compare two names that share all but one letter.',
   create(seed, level, ctx, diff) {
     const G = genBX(seed, diff);
-    G.words.forEach((wd, wi) => { wd.disp = [...wd.w].filter(c => /[A-Z]/.test(c)).map(c => G.boxes.indexOf(c) + 1).join(', '); });
+    G.words.forEach((wd, wi) => { { const nums = [...wd.w].filter(c => /[A-Z]/.test(c)).map(c => G.boxes.indexOf(c) + 1); wd.disp = (diff >= 2 ? shuffle(nums, rngFrom(seed + wi * 7 + 3)) : nums).join(', '); } });
     const val = Array(26).fill(''); const given = new Set(G.given);
     G.given.forEach(i => val[i] = G.boxes[i]);
     {   // harder levels place fewer of the unused letters for you
@@ -3353,7 +3353,7 @@ MODULES.push({
     function check() { if (val.every((v, i) => v === G.boxes[i])) ctx.win({ note: 'The shaded boxes spell ' + G.H + '.' }); }
     render();
     const unused = h('div', { class: 'bxun', text: zShown.length === G.Z.length ? 'Unused letters: ' + G.Z.join(', ') + ' (placed for you).' : zShown.length ? 'Some letters are unused. Placed for you: ' + zShown.join(', ') + '.' : 'Some letters are not in any name. Work them out too.' });
-    const bxLeft = h('div', { class: 'bxleft' }, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), unused, h('div', { class: 'mmhead', text: 'The words in code' }), list);
+    const bxLeft = h('div', { class: 'bxleft' }, h('div', { class: 'theme', text: 'Theme: ' + G.theme }), unused, h('div', { class: 'mmhead', text: diff >= 2 ? 'Where the letters are' : 'The words in code' }), list);
     let lastW = -1;
     function fitText() {   // the clues grow until they fill the column from top to bottom, level with the grid
       if (!bxLeft.isConnected) return;
@@ -4133,7 +4133,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '108 · Nov 28';
+const APP_VERSION = '109 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
