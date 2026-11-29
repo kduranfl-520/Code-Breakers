@@ -4170,7 +4170,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '117 · Nov 28';
+const APP_VERSION = '118 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4411,7 +4411,7 @@ function startPuzzle(m, opts) {
   try { p = m.create(seed, 0, ctx, diff); }
   catch (e) { console.error(e); p = m.create(seed + 1, 0, ctx, diff); }
   cur.puzzle = p;
-  const baseP = [10, 20, 35, 55, 80][cur.diff] || 10, hintCost = Math.round(baseP * 0.3), fillCost = Math.round(baseP * 0.2);
+  const baseP = [10, 20, 35, 55, 80][cur.diff] || 10, hintCost = Math.round(baseP * 0.5), fillCost = Math.round(baseP * 0.35);
   const hintLbl = () => 'Hint' + (cur.hints ? ' (' + cur.hints + ')' : '') + ' −' + hintCost;
   const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint −' + hintCost, title: 'Costs points', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); showReward(); rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
@@ -4601,11 +4601,11 @@ function press(k) { if (cur && !cur.won && cur.puzzle && cur.puzzle.onKey) { rec
 function calcReward() {
   const base = [10, 20, 35, 55, 80][cur.diff] || 10;
   const fills = (cur.actions || []).filter(a => a.k === 'PENCILALL').length;
-  const hp = Math.round(base * 0.3) * (cur.hints || 0), fp = Math.round(base * 0.2) * fills;
+  const hp = Math.round(base * 0.5) * (cur.hints || 0), fp = Math.round(base * 0.35) * fills;
   const bonus = !cur.hints && !fills ? Math.round(base * 0.25) : 0;
-  return { base, fills, hp, fp, bonus, earned: Math.max(Math.round(base * 0.1), base - hp - fp) + bonus };
+  return { base, fills, hp, fp, bonus, earned: base - hp - fp + bonus };
 }
-function showReward() { if (cur && cur.rewEl) cur.rewEl.textContent = '★ +' + calcReward().earned; }
+function showReward() { if (cur && cur.rewEl) { const e = calcReward().earned; cur.rewEl.textContent = '★ ' + (e >= 0 ? '+' : '−') + Math.abs(e); }; }
 
 function win(extra) {
   if (!cur || cur.won) return;
@@ -4615,14 +4615,14 @@ function win(extra) {
   save.streak[id] = (save.streak[id] || 0) + 1;
   if (!save.best[id] || cur.t < save.best[id]) save.best[id] = cur.t;
   const { base, fills, hp, fp, bonus, earned } = calcReward();
-  save.pts = (save.pts || 0) + earned;
+  save.pts = Math.max(0, (save.pts || 0) + earned);
   persist(); saveCase();
   const m = cur.m;
   const ov = h('div', { class: 'overlay', id: 'ov' },
     h('div', { class: 'modal' },
       h('h2', { text: 'Puzzle solved!' }),
       extra && extra.note ? h('p', { text: extra.note }) : null,
-      h('div', { class: 'reward' }, h('b', { text: '+' + earned + ' pts' }),
+      h('div', { class: 'reward' }, h('b', { text: (earned >= 0 ? '+' : '−') + Math.abs(earned) + ' pts' }),
         h('small', { text: 'Base ' + base + (bonus ? ' · +' + bonus + ' no-help bonus' : '') + (hp ? ' · −' + hp + ' for ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : '') + (fp ? ' · −' + fp + ' for Pencil All' + (fills > 1 ? ' ×' + fills : '') : '') }),
         h('small', { text: 'Total: ' + save.pts + ' pts' })),
       h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') }),
