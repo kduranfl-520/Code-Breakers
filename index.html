@@ -553,6 +553,9 @@ html.dark .figrid .xc.blk{background:#fff}
 .lsc{position:relative}.lsc.hintring{outline:5px solid #2b1a00;outline-offset:-5px;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff;animation:lshp 1s ease-in-out infinite;z-index:1}.lsc.hintring::after{content:'TAP';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#2b1a00}@keyframes lshp{50%{transform:scale(.92)}}
 .nggrid{--ngs:clamp(32px,10vw,54px);width:max-content;max-width:100%;gap:2px;margin:8px auto;justify-content:center}.nggrid .ngc{width:var(--ngs);height:var(--ngs);aspect-ratio:auto}.ngcc,.ngrc{font-size:clamp(13px,3.4vw,18px)}
 #app.play .actions:last-child{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.ngmodes{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
+.ngmode{font:700 15px system-ui,sans-serif;padding:9px 14px;border-radius:10px;border:2px solid #8b7a5a;background:#fffaf0;color:#2a2118;min-width:110px}
+.ngmode.on{background:#2a2118;color:#fff;border-color:#2a2118}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2600,7 +2603,7 @@ function ngSolvable(g, n) {
 MODULES.push({
   id: 'nonogram', name: 'Nonogram', badge: '▨',
   desc: 'Number clues reveal a hidden picture',
-  how: 'The numbers beside each row and above each column tell you the lengths of the runs of filled squares in that line, in order, with at least one empty square between runs. Tap a square to fill it. Tap again to mark it as empty with an X, and again to clear it. A clue turns green when its line matches. Fill the whole grid to reveal the picture.',
+  how: 'The numbers beside each row and above each column tell you the lengths of the runs of filled squares in that line, in order, with at least one empty square between runs. Pick Fill or Mark empty (✕) above the grid, then tap squares to place that mark. Tap a marked square again to clear it. A clue turns green when its line matches. Fill the whole grid to reveal the picture.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [5, 5, 7, 8, 10][diff];
@@ -2612,8 +2615,10 @@ MODULES.push({
     }
     if (!g) throw new Error('no nonogram');
     const rows = g.map(ngClue), cols = ex$(n).map(c => ngClue(g.map(row => row[c])));
-    const st = ex$(n * n).map(() => 0), given = new Set(); let showBad = live();
-    const cells = ex$(n * n).map(i => h('div', { class: 'ngc', onclick: () => { if (given.has(i)) return; st[i] = (st[i] + 1) % 3; showBad = live() || showBad; render(); check(); } }));
+    const st = ex$(n * n).map(() => 0), given = new Set(); let showBad = live(), mode = 1;
+    const mFill = h('button', { class: 'ngmode on', text: '■ Fill', onclick: () => { mode = 1; setMode(); } }), mX = h('button', { class: 'ngmode', text: '✕ Mark empty', onclick: () => { mode = 2; setMode(); } });
+    function setMode() { mFill.classList.toggle('on', mode === 1); mX.classList.toggle('on', mode === 2); }
+    const cells = ex$(n * n).map(i => h('div', { class: 'ngc', onclick: () => { if (given.has(i)) return; st[i] = st[i] === mode ? 0 : mode; showBad = live() || showBad; render(); check(); } }));
     const rc = rows.map(c => h('div', { class: 'ngrc', text: c.length ? c.join(' ') : '0' })), cc = cols.map(c => h('div', { class: 'ngcc' }, (c.length ? c : [0]).map(v => h('span', { text: String(v) }))));
     const grid = h('div', { class: 'nggrid', style: 'grid-template-columns:auto repeat(' + n + ',var(--ngs))' }, [h('div'), ...cc]);
     ex$(n).forEach(i => { grid.append(rc[i]); ex$(n).forEach(j => grid.append(cells[i * n + j])); });
@@ -2625,7 +2630,7 @@ MODULES.push({
     function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: 'The picture is complete.' }); }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Numbers give the runs of filled squares in each line.' }), grid),
+      node: h('div', {}, h('div', { class: 'theme', text: 'Numbers give the runs of filled squares in each line.' }), h('div', { class: 'ngmodes' }, mFill, mX), grid),
       keys: null, noPad: true, onKey() {},
       hint() { const i = ex$(n * n).find(q => !given.has(q) && ((g[(q / n) | 0][q % n] ? 1 : 0) !== (st[q] === 1 ? 1 : 0))); if (i == null) return false; st[i] = g[(i / n) | 0][i % n] ? 1 : 2; given.add(i); render(); check(); return true; },
       check() { showBad = true; render(); },
@@ -4165,7 +4170,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '116 · Nov 28';
+const APP_VERSION = '117 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
