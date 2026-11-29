@@ -557,6 +557,11 @@ html.dark .figrid .xc.blk{background:#fff}
 .ngmode{font:700 15px system-ui,sans-serif;padding:9px 14px;border-radius:10px;border:2px solid #8b7a5a;background:#fffaf0;color:#2a2118;min-width:110px}
 .ngmode.on{background:#2a2118;color:#fff;border-color:#2a2118}
 .rewbadge{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.1}.rewbadge b{font-size:14px}.rewbadge small{font-size:11px;font-weight:700;opacity:.85}
+.ngsw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid #0006}
+.ngpill{border-radius:5px;padding:0 4px;margin:1px 0}
+.ngrc .ngpill{margin:0 1px}
+.ngmodes{flex-wrap:wrap}
+.ngmode{min-width:0}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2617,43 +2622,102 @@ function ngPic(n, r) {
   }
   return null;
 }
+
+/* color nonogram helpers: clue = [[len,color],...]; same-color runs need a gap */
+function ngcClue(line) { const o = []; let c = 0, col = 0; line.forEach(v => { if (v && v === col) c++; else { if (c) o.push([c, col]); c = v ? 1 : 0; col = v; } }); if (c) o.push([c, col]); return o; }
+function ngcLineSolve(known, clue) {
+  const n = known.length, out = Array(n).fill(null); let any = false;
+  const suf = Array(clue.length + 1).fill(0);
+  for (let k = clue.length - 1; k >= 0; k--) suf[k] = clue[k][0] + (k + 1 < clue.length && clue[k + 1][1] === clue[k][1] ? 1 : 0) + suf[k + 1];
+  const rec = (i, ci, cur) => {
+    if (ci === clue.length) { for (let j = i; j < n; j++) if (known[j] > 0) return; const full = cur.concat(Array(n - i).fill(0)); full.forEach((v, j) => { out[j] = out[j] === null ? v : (out[j] === v ? v : -1); }); any = true; return; }
+    const len = clue[ci][0], col = clue[ci][1], gap = ci > 0 && clue[ci - 1][1] === col ? 1 : 0;
+    for (let s = i + gap; s + suf[ci] <= n; s++) {
+      let ok = true;
+      for (let j = i; j < s; j++) if (known[j] > 0) { ok = false; break; }
+      if (!ok) break;
+      for (let j = s; j < s + len; j++) if (known[j] >= 0 && known[j] !== col) { ok = false; break; }
+      if (!ok) continue;
+      rec(s + len, ci + 1, cur.concat(Array(s - i).fill(0), Array(len).fill(col)));
+    }
+  };
+  rec(0, 0, []); if (!any) return null; return out.map(v => v === null ? -1 : v);
+}
+function ngcSolvable(g, n) {
+  const rows = g.map(ngcClue), cols = ex$(n).map(c => ngcClue(g.map(r => r[c])));
+  const kn = ex$(n).map(() => Array(n).fill(-1));
+  for (let ch = true; ch;) {
+    ch = false;
+    for (let i = 0; i < n; i++) {
+      const rr = ngcLineSolve(kn[i], rows[i]); if (!rr) return false;
+      rr.forEach((v, j) => { if (v >= 0 && kn[i][j] < 0) { kn[i][j] = v; ch = true; } });
+      const cc = ngcLineSolve(kn.map(r => r[i]), cols[i]); if (!cc) return false;
+      cc.forEach((v, j) => { if (v >= 0 && kn[j][i] < 0) { kn[j][i] = v; ch = true; } });
+    }
+  }
+  return kn.every(r => r.every(v => v >= 0));
+}
+const NG_COL = { R: ['Red', '#d64541', '#fff'], G: ['Green', '#2e9e4f', '#fff'], B: ['Blue', '#2f6fd6', '#fff'], Y: ['Yellow', '#f2c230', '#2a2118'], N: ['Brown', '#8a5a2b', '#fff'] };
+const NG_CPICS = {
+  5: [['Flower', '.RRR.|RRYRR|.RRR.|..G..|.GGG.'], ['Tree', '.GGG.|GGGGG|.GGG.|..N..|..N..'], ['Apple', '..NG.|.RRR.|RRRRR|RRRRR|.RRR.'], ['House', '..R..|.RRR.|BBBBB|BYBYB|BBNBB']],
+  7: [['Flower', '..RRR..|.RRYRR.|..RRR..|...G...|.G.G.G.|..GGG..|...G...'], ['Tree', '..GGG..|.GGGGG.|GGGGGGG|.GGGGG.|...N...|...N...|..NNN..'], ['Apple', '....NG.|..RRRR.|.RRRRRR|RRRRRRR|RRRRRRR|.RRRRR.|..RRR..'], ['House', '...R...|..RRR..|.RRRRR.|BBBBBBB|BYBBBYB|BBBNBBB|BBBNBBB'], ['Rocket', '...R...|..RRR..|..BBB..|..BBB..|.RBBBR.|.R.Y.R.|...Y...']],
+  8: [['Tree', '...GG...|..GGGG..|.GGGGGG.|GGGGGGGG|.GGGGGG.|..GGGG..|...NN...|...NN...'], ['House', '...RR...|..RRRR..|.RRRRRR.|RRRRRRRR|BBBBBBBB|BYYBBYYB|BYYBBYYB|BBBNNBBB'], ['Flower', '..RRRR..|.RRYYRR.|.RRYYRR.|..RRRR..|...GG...|.G.GG.G.|..GGGG..|...GG...'], ['Apple', '....NG..|...NGG..|..RRRRR.|.RRRRRRR|.RRRRRRR|.RRRRRRR|..RRRRR.|...RRR..']],
+  10: [['Tree', '....GG....|...GGGG...|..GGGGGG..|.GGGGGGGG.|GGGGGGGGGG|.GGGGGGGG.|..GGGGGG..|...GGGG...|....NN....|....NN....'], ['House', '....RR....|...RRRR...|..RRRRRR..|.RRRRRRRR.|BBBBBBBBBB|BYYBBBBYYB|BYYBBBBYYB|BBBBNNBBBB|BBBBNNBBBB|BBBBNNBBBB'], ['Flower', '...RRRR...|..RRYYRR..|..RYYYYR..|..RRYYRR..|...RRRR...|....GG....|.GG.GG.GG.|..GGGGGG..|....GG....|....GG....']]
+};
+function ngColorPic(n, r) {
+  const list = shuffle((NG_CPICS[n] || []).slice(), r);
+  for (const [name, art] of list) {
+    const rowsA = art.split('|');
+    if (rowsA.length !== n || rowsA.some(x => x.length !== n)) continue;
+    const letters = 'RGBYN'.split('').filter(c => art.includes(c));
+    const g = rowsA.map(x => x.split('').map(c => c === '.' ? 0 : letters.indexOf(c) + 1));
+    if (ngcSolvable(g, n)) return { name, g, cols: letters.map(c => NG_COL[c]) };
+  }
+  return null;
+}
 MODULES.push({
   id: 'nonogram', name: 'Nonogram', badge: '▨',
   desc: 'Number clues reveal a hidden picture',
-  how: 'The numbers beside each row and above each column tell you the lengths of the runs of filled squares in that line, in order, with at least one empty square between runs. Pick Fill or Mark empty (✕) above the grid, then tap squares to place that mark. Tap a marked square again to clear it. A clue turns green when its line matches. Fill the whole grid to reveal the picture.',
+  how: 'The numbers beside each row and above each column tell you the lengths of the runs of filled squares in that line, in order. Pick a color (or ✕ to mark a square empty) above the grid, then tap squares to place it. Tap a marked square again to clear it. In color puzzles each number is colored: two runs of the same color need at least one empty square between them, but runs of different colors can touch. A clue turns green when its line matches. Fill the whole grid to reveal the picture.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [5, 5, 7, 8, 10][diff];
-    let g = null, picName = null;
-    const pic = ngPic(n, r);
-    if (pic) { g = pic.g; picName = pic.name; }
+    let g = null, picName = null, palette = [['Fill', '#2a2118', '#fff']];
+    const wantColor = diff >= 1 && r() < 0.5;
+    const cp = wantColor ? ngColorPic(n, r) : null;
+    if (cp) { g = cp.g; picName = cp.name; palette = cp.cols; }
+    else { const pic = ngPic(n, r); if (pic) { g = pic.g; picName = pic.name; } }
     for (let t = 0; !g && t < 400; t++) {
       const cand = ex$(n).map(() => ex$(n).map(() => r() < 0.58 ? 1 : 0));
       if (cand.some(row => !row.some(v => v)) || ex$(n).some(c => !cand.some(row => row[c]))) continue;
       if (ngSolvable(cand, n)) { g = cand; break; }
     }
     if (!g) throw new Error('no nonogram');
-    const rows = g.map(ngClue), cols = ex$(n).map(c => ngClue(g.map(row => row[c])));
+    const K = palette.length, X = K + 1, isCol = K > 1;
+    const rows = g.map(ngcClue), cols = ex$(n).map(c => ngcClue(g.map(row => row[c])));
     const st = ex$(n * n).map(() => 0), given = new Set(); let showBad = live(), mode = 1;
-    const mFill = h('button', { class: 'ngmode on', text: '■ Fill', onclick: () => { mode = 1; setMode(); } }), mX = h('button', { class: 'ngmode', text: '✕ Mark empty', onclick: () => { mode = 2; setMode(); } });
-    function setMode() { mFill.classList.toggle('on', mode === 1); mX.classList.toggle('on', mode === 2); }
+    const modeBtns = palette.map((p, k) => h('button', { class: 'ngmode' + (k === 0 ? ' on' : ''), onclick: () => { mode = k + 1; setMode(); } }, h('i', { class: 'ngsw', style: 'background:' + p[1] }), isCol ? p[0] : '■ Fill'));
+    const mX = h('button', { class: 'ngmode', text: '✕ Mark empty', onclick: () => { mode = X; setMode(); } });
+    function setMode() { modeBtns.forEach((b, k) => b.classList.toggle('on', mode === k + 1)); mX.classList.toggle('on', mode === X); }
     const cells = ex$(n * n).map(i => h('div', { class: 'ngc', onclick: () => { if (given.has(i)) return; st[i] = st[i] === mode ? 0 : mode; showBad = live() || showBad; render(); check(); } }));
-    const rc = rows.map(c => h('div', { class: 'ngrc', text: c.length ? c.join(' ') : '0' })), cc = cols.map(c => h('div', { class: 'ngcc' }, (c.length ? c : [0]).map(v => h('span', { text: String(v) }))));
+    const pill = ([len, c]) => h('span', isCol ? { text: String(len), class: 'ngpill', style: 'background:' + palette[c - 1][1] + ';color:' + palette[c - 1][2] } : { text: String(len) });
+    const rc = rows.map(c => h('div', { class: 'ngrc' }, c.length ? c.map(pill) : [h('span', { text: '0' })])), cc = cols.map(c => h('div', { class: 'ngcc' }, c.length ? c.map(pill) : [h('span', { text: '0' })]));
     const grid = h('div', { class: 'nggrid', style: 'grid-template-columns:auto repeat(' + n + ',var(--ngs))' }, [h('div'), ...cc]);
     ex$(n).forEach(i => { grid.append(rc[i]); ex$(n).forEach(j => grid.append(cells[i * n + j])); });
-    const rowOK = i => ngClue(ex$(n).map(j => st[i * n + j] === 1 ? 1 : 0)).join() === rows[i].join(), colOK = j => ngClue(ex$(n).map(i => st[i * n + j] === 1 ? 1 : 0)).join() === cols[j].join();
+    const lineOf = q => q.map(v => v >= 1 && v <= K ? v : 0);
+    const rowOK = i => JSON.stringify(ngcClue(lineOf(ex$(n).map(j => st[i * n + j])))) === JSON.stringify(rows[i]), colOK = j => JSON.stringify(ngcClue(lineOf(ex$(n).map(i => st[i * n + j])))) === JSON.stringify(cols[j]);
     function render() {
-      cells.forEach((e, i) => { const v = st[i]; e.className = 'ngc' + (v === 1 ? ' f' : '') + (v === 2 ? ' x' : '') + (given.has(i) ? ' given' : '') + (showBad && v === 1 && !g[(i / n) | 0][i % n] ? ' bad' : ''); e.textContent = v === 2 ? '✕' : ''; });
+      cells.forEach((e, i) => { const v = st[i], fl = v >= 1 && v <= K; e.className = 'ngc' + (fl ? ' f' : '') + (v === X ? ' x' : '') + (given.has(i) ? ' given' : '') + (showBad && fl && v !== g[(i / n) | 0][i % n] ? ' bad' : ''); e.style.background = fl && isCol && !e.className.includes('bad') ? palette[v - 1][1] : ''; e.textContent = v === X ? '✕' : ''; });
       rc.forEach((e, i) => e.className = 'ngrc' + (rowOK(i) ? ' ok' : '')); cc.forEach((e, j) => e.className = 'ngcc' + (colOK(j) ? ' ok' : ''));
     }
     function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: picName ? 'The picture is ' + (/^[AEIOU]/.test(picName) ? 'an ' : 'a ') + picName.toLowerCase() + '!' : 'The picture is complete.' }); }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Numbers give the runs of filled squares in each line.' }), h('div', { class: 'ngmodes' }, mFill, mX), grid),
+      node: h('div', {}, h('div', { class: 'theme', text: isCol ? 'Numbers give the runs in each line. Colors matter!' : 'Numbers give the runs of filled squares in each line.' }), h('div', { class: 'ngmodes' }, modeBtns, mX), grid),
       keys: null, noPad: true, onKey() {},
-      hint() { const i = ex$(n * n).find(q => !given.has(q) && ((g[(q / n) | 0][q % n] ? 1 : 0) !== (st[q] === 1 ? 1 : 0))); if (i == null) return false; st[i] = g[(i / n) | 0][i % n] ? 1 : 2; given.add(i); render(); check(); return true; },
+      hint() { const want = q => g[(q / n) | 0][q % n], have = q => st[q] >= 1 && st[q] <= K ? st[q] : 0; const i = ex$(n * n).find(q => !given.has(q) && want(q) !== have(q)); if (i == null) return false; st[i] = want(i) || X; given.add(i); render(); check(); return true; },
       check() { showBad = true; render(); },
-      solve() { ex$(n * n).forEach(i => st[i] = g[(i / n) | 0][i % n] ? 1 : 2); render(); check(); },
+      solve() { ex$(n * n).forEach(i => st[i] = g[(i / n) | 0][i % n] || X); render(); check(); },
     };
   },
 });
@@ -4189,7 +4253,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '121 · Nov 28';
+const APP_VERSION = '122 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
