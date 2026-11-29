@@ -2229,6 +2229,13 @@ const CF_ROLE_THEMES = ['potter', 'marvel', 'trek', 'wars', 'fantasy'];
 const CF_GEN_PLACES = 'Wedding Carnival Ballroom Library Lighthouse Greenhouse Museum Harbor Bakery Theater Observatory Marketplace Courtyard Aquarium Festival Picnic Banquet Bonfire Rooftop Gallery';
 const CF_GEN_ITEMS = 'umbrella briefcase camera lantern newspaper telescope compass suitcase bouquet trophy teapot violin candle basket mirror kite journal flashlight scarf';
 const CF_GEN_ROLES = 'baker pilot tailor florist waiter diver detective gardener sailor painter chef librarian magician pianist farmer mechanic';
+const CF_FULLNAMES = {
+  potter: ['Harry Potter', 'Hermione Granger', 'Ron Weasley', 'Albus Dumbledore', 'Severus Snape', 'Minerva McGonagall', 'Rubeus Hagrid', 'Draco Malfoy', 'Neville Longbottom', 'Luna Lovegood', 'Ginny Weasley', 'Sirius Black', 'Remus Lupin', 'Cedric Diggory', 'Lucius Malfoy', 'Fred Weasley', 'George Weasley', 'Cho Chang', 'Viktor Krum', 'Fleur Delacour', 'Tom Riddle', 'Dobby', 'Hedwig', 'Crookshanks', 'Buckbeak', 'Dolores Umbridge'],
+  marvel: ['Tony Stark', 'Steve Rogers', 'Thor', 'Loki', 'Natasha Romanoff', 'Bruce Banner', 'Clint Barton', 'Wanda Maximoff', 'Sam Wilson', 'Bucky Barnes', 'Peter Parker', 'Stephen Strange', 'Carol Danvers', 'Scott Lang', 'Nick Fury', 'Thanos', 'Gamora', 'Rocket', 'Groot', 'Star-Lord', 'Shuri', 'Okoye', 'Wolverine', 'Deadpool', 'Daredevil', 'Pepper Potts', 'Maria Hill', 'Phil Coulson', 'Kingpin', 'Jessica Jones', 'Luke Cage'],
+  trek: ['James Kirk', 'Spock', 'Leonard McCoy', 'Nyota Uhura', 'Hikaru Sulu', 'Pavel Chekov', 'Jean-Luc Picard', 'William Riker', 'Data', 'Worf', 'Deanna Troi', 'Beverly Crusher', 'Geordi La Forge', 'Benjamin Sisko', 'Kira Nerys', 'Odo', 'Quark', 'Julian Bashir', 'Kathryn Janeway', 'Chakotay', 'Tuvok', 'Neelix', 'Seven of Nine', 'Jonathan Archer', 'Michael Burnham', 'Christopher Pike', 'Khan', 'Garak', 'Guinan'],
+  wars: ['Luke Skywalker', 'Leia Organa', 'Han Solo', 'Chewbacca', 'Yoda', 'Obi-Wan Kenobi', 'Anakin Skywalker', 'Darth Vader', 'Padme Amidala', 'Darth Maul', 'Count Dooku', 'Ahsoka Tano', 'Rey', 'Finn', 'Poe Dameron', 'Kylo Ren', 'Lando Calrissian', 'Boba Fett', 'Jabba the Hutt', 'Mace Windu', 'Qui-Gon Jinn', 'Admiral Ackbar', 'Mon Mothma', 'Jyn Erso', 'Cassian Andor', 'Grogu', 'Cara Dune', 'R2-D2', 'C-3PO'],
+  disney: ['Mickey Mouse', 'Minnie Mouse', 'Donald Duck', 'Daisy Duck', 'Goofy', 'Pluto', 'Simba', 'Nala', 'Mufasa', 'Scar', 'Timon', 'Pumbaa', 'Aladdin', 'Jasmine', 'Genie', 'Jafar', 'Elsa', 'Anna', 'Olaf', 'Kristoff', 'Moana', 'Maui', 'Belle', 'Gaston', 'Ariel', 'Ursula', 'Cinderella', 'Aurora', 'Rapunzel', 'Mulan', 'Tiana', 'Merida', 'Woody', 'Buzz Lightyear', 'Nemo', 'Dory', 'Stitch', 'Baloo', 'Mowgli', 'Peter Pan', 'Tinker Bell', 'Captain Hook', 'Tigger', 'Eeyore']
+};
 const CF_FULL = { Leaky: 'Leaky Cauldron', Diagon: 'Diagon Alley', Privet: 'Privet Drive', Knockturn: 'Knockturn Alley', Forbidden: 'Forbidden Forest', Platform: 'Platform Nine', Godrics: "Godric's Hollow", Grimmauld: 'Grimmauld Place', Shrieking: 'Shrieking Shack', Astronomy: 'Astronomy Tower', Chamber: 'Chamber of Secrets', Ministry: 'Ministry of Magic', Zonkos: "Zonko's Shop", Stark: 'Stark Tower', Avengers: 'Avengers Compound', Hellskitchen: "Hell's Kitchen", Savage: 'Savage Land', Sanctum: 'Sanctum Sanctorum', Kamartaj: 'Kamar-Taj', Deepspace: 'Deep Space Nine', Alpha: 'Alpha Centauri', Ceti: 'Ceti Alpha Five', Kobayashi: 'Kobayashi Maru', Utopia: 'Utopia Planitia', Mon: 'Mon Cala', Death: 'Death Star', Cloud: 'Cloud City', Ahchto: 'Ahch-To' };
 const CF_DROP = new Set(['Hollow', 'Tower', 'Compound', 'Land', 'Centauri', 'Maru', 'Planitia', 'Cala', 'Star', 'City']);
 function cfFandomTheme(fid, r) {
@@ -2250,7 +2257,9 @@ function cfFandomTheme(fid, r) {
   };
   const src = k => SUIT[k].includes(fid) && r() < 0.5 ? fid : pick(SUIT[k], r);
   const sa = src('a'), sb = src('b'), sc = src('c'), sd = src('d');
-  const a = take(FANDOMS[sa].names, false);
+  let a = null;
+  if (CF_FULLNAMES[sa]) { const pool = shuffle(CF_FULLNAMES[sa].filter(x => x.length <= 18), r).slice(0, 6); if (pool.length === 6) { a = pool; pool.forEach(x => used.add(x.toLowerCase())); } }
+  else a = take(FANDOMS[sa].names, false);
   const b = take(sb === 'gen' ? CF_GEN_PLACES : FANDOMS[sb].places, false, true);
   const c = take(sc === 'gen' ? CF_GEN_ITEMS : CF_ITEM_NAMES.includes(sc) ? FANDOMS[sc].names : FANDOMS[sc].terms, true);
   const d = take(sd === 'gen' ? CF_GEN_ROLES : FANDOMS[sd].roles, true);
@@ -4341,7 +4350,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '131 · Nov 28';
+const APP_VERSION = '132 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
