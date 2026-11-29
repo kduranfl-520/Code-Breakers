@@ -1152,7 +1152,7 @@ MODULES.push({
         const a = !m && auto(rc, ri, cc, ci);
         let bad = false;
         if (showBad) bad = (m === 2 && !truth(rc, ri, cc, ci)) || (m === 1 && truth(rc, ri, cc, ci));
-        td.className = 'c' + (ci === 0 ? ' gl' : '') + (m === 1 ? ' x' : '') + (m === 2 ? ' d' : '') + (a ? ' ax' : '') + (bad ? ' bad' : (showBad && m ? ' ok' : ''));
+        td.className = 'c' + (ci === 0 ? ' gl' : '') + (m === 1 ? ' x' : '') + (m === 2 ? ' d' : '') + (a ? ' ax' : '') + (bad ? ' bad' : (showBad && m === 2 ? ' ok' : ''));
         td.textContent = m === 2 ? '●' : (m === 1 || a) ? '✕' : '';
       });
     }
@@ -1250,7 +1250,7 @@ MODULES.push({
         const m = marks[k_(i, j)] || 0, a = !m && ax(i, j);
         const truth = G.val[i] === j;
         const bad = showBad && ((m === 2 && !truth) || (m === 1 && truth));
-        td.className = 'c' + (m === 1 ? ' x' : '') + (m === 2 ? ' d' : '') + (a ? ' ax' : '') + (bad ? ' bad' : (showBad && m ? ' ok' : ''));
+        td.className = 'c' + (m === 1 ? ' x' : '') + (m === 2 ? ' d' : '') + (a ? ' ax' : '') + (bad ? ' bad' : (showBad && m === 2 ? ' ok' : ''));
         td.textContent = m === 2 ? '●' : (m === 1 || a) ? '✕' : '';
       });
     }
@@ -4423,7 +4423,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '140 · Nov 28';
+const APP_VERSION = '141 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
