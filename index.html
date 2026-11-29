@@ -570,6 +570,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .fuc{position:relative}.fuc .nt{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;font:700 clamp(8px,2.4vw,11px)/1 ui-monospace,Menlo,monospace;color:#6b5d3e;pointer-events:none}.fuc .nt i{font-style:normal;display:flex;align-items:center;justify-content:center}
 .bxhw{display:flex;gap:4px;margin:2px 0}.bxhs{width:1.6em;height:1.8em;display:flex;align-items:center;justify-content:center;background:#e9dfc6;border:2px solid #8b7a5a;border-radius:6px;font:800 16px Georgia,serif;color:#1f3a73}.bxhs.ok{border-color:#2e9e4f}.bxhs.bad{background:#f4b8b0}.bxhc{font-size:12px;color:#5a4a30}
 .bxhs.cur{border-color:#d58a00;background:#fff1c9}
+.cfchip{white-space:nowrap;max-width:100%;overflow:hidden}.cfslot{overflow:hidden;word-break:normal;overflow-wrap:anywhere}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2364,6 +2365,12 @@ MODULES.push({
     const head = h('div', { class: 'cfhead', style: '--m:' + m }, [h('span', {}), ...CA.slice(0, m).map(A => h('span', { class: 'cfh', style: 'background:' + A.col, text: A.ic + ' ' + A.h }))]);
     const bank = h('div', { class: 'wlist cfbank' });
     const clues = G.clues.map(c => h('li', { text: txt(c), onclick: ev => ev.currentTarget.classList.toggle('done') }));
+    function cfFit(el, lines) {   // shrink long names until they fit their box
+      el.style.fontSize = ''; if (!el.isConnected) return;
+      let fs = parseFloat(getComputedStyle(el).fontSize) || 14;
+      while (fs > 8 && (el.scrollWidth > el.clientWidth + 1 || (lines && el.scrollHeight > fs * 1.15 * lines + 12))) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+    }
+    function fitAll() { slotEls.forEach(e => cfFit(e, 2)); bank.querySelectorAll('.cfchip').forEach(e => cfFit(e, 0)); }
     function render() {
       for (let a = 0; a < m; a++) for (let d = 0; d < n; d++) {
         const e = slotEls[d * m + a], v = val[a][d], g = given.has(a * n + d);
@@ -2386,6 +2393,7 @@ MODULES.push({
         } })));
         bank.append(h('span', { class: 'chip fchip erase', text: '⌫ Clear', onclick: () => { if (!given.has(sel.a * n + sel.d)) val[sel.a][sel.d] = -1; sel = null; render(); } }));
       } else bank.append(h('span', { class: 'cfhint', text: 'Tap a slot to fill it.' }));
+      fitAll(); [0, 120, 500].forEach(t => setTimeout(fitAll, t));
     }
     function check() { if (val.every((row, a) => row.every((v, d) => v === want[a][d]))) ctx.win({ note: 'Case closed.' }); }
     render();
@@ -4350,7 +4358,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '132 · Nov 28';
+const APP_VERSION = '133 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
