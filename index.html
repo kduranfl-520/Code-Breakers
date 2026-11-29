@@ -4428,7 +4428,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '142 · Nov 28';
+const APP_VERSION = '143 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4634,6 +4634,12 @@ function undo() {
   const pad = document.querySelector('.pad'), sc = document.querySelector('.pwrap');
   startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, replay: acts, pad: pad ? pad.value : '', scroll: sc ? sc.scrollTop : 0 });
 }
+function clearAll() {
+  if (!cur || cur.won || !cur.actions.length) return;
+  if (!window.confirm('Clear everything and start this puzzle over? Points already spent stay spent.')) return;
+  const c = cur;
+  startPuzzle(c.m, { seed: c.seed, diff: c.diff, theme: c.theme, caseId: c.caseId, t: c.t, hints: c.hints, replay: [], pad: '', scroll: 0 });
+}
 function startPuzzle(m, opts) {
   opts = opts || {};
   if (onHome()) homeY = window.scrollY;
@@ -4677,7 +4683,8 @@ function startPuzzle(m, opts) {
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
   if (undoBtn) undoBtn.disabled = true;
   cur.undoBtn = undoBtn;
-  const actions = h('div', { class: 'actions' }, undoBtn, hintBtn, checkBtn, newBtn);
+  const clearBtn = h('button', { class: 'btn alt', text: 'Clear all', onclick: clearAll });
+  const actions = h('div', { class: 'actions' }, undoBtn, clearBtn, hintBtn, checkBtn, newBtn);
   const side = !!p.sidePad;
   const mkPad = () => {
     // A plain div instead of a textarea: focusing a real text field makes iOS scroll and blink the screen
