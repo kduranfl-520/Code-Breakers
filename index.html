@@ -2238,15 +2238,21 @@ function cfFandomTheme(fid, r) {
     for (const w of shuffle(toks, r)) { const k = w.toLowerCase(); if (used.has(k)) continue; used.add(k); out.push(lower ? k : w); if (out.length === 6) break; }
     return out.length === 6 ? out : null;
   };
-  const isChar = CF_CHAR_FANDOMS.includes(fid);
-  // each category only takes words that really belong in it; missing ones come from general lists or another theme
-  const cf = CF_CHAR_FANDOMS.includes(fid) || CF_ANIMAL_THEMES.includes(fid) ? F : FANDOMS[pick(CF_CHAR_FANDOMS, r)];
-  const a = take(cf.names, false);
-  const b = take(isChar || CF_PLACE_TERMS.includes(fid) ? F.places : CF_GEN_PLACES, false);
-  const c = take(CF_ITEM_NAMES.includes(fid) ? F.names : CF_ITEM_TERMS.includes(fid) ? F.terms : CF_GEN_ITEMS, true);
-  const d = take(CF_ROLE_THEMES.includes(fid) ? F.roles : CF_GEN_ROLES, true);
+  // every category draws from any theme that really has words of its kind; the chosen theme is just the favorite
+  const SUIT = {
+    a: CF_CHAR_FANDOMS.concat(CF_ANIMAL_THEMES),
+    b: CF_CHAR_FANDOMS.concat(CF_PLACE_TERMS, ['gen', 'gen', 'gen']),
+    c: CF_ITEM_NAMES.concat(CF_ITEM_TERMS, ['gen', 'gen', 'gen']),
+    d: CF_ROLE_THEMES.concat(['gen', 'gen', 'gen'])
+  };
+  const src = k => SUIT[k].includes(fid) && r() < 0.5 ? fid : pick(SUIT[k], r);
+  const sa = src('a'), sb = src('b'), sc = src('c'), sd = src('d');
+  const a = take(FANDOMS[sa].names, false);
+  const b = take(sb === 'gen' ? CF_GEN_PLACES : FANDOMS[sb].places, false);
+  const c = take(sc === 'gen' ? CF_GEN_ITEMS : CF_ITEM_NAMES.includes(sc) ? FANDOMS[sc].names : FANDOMS[sc].terms, true);
+  const d = take(sd === 'gen' ? CF_GEN_ROLES : FANDOMS[sd].roles, true);
   if (!a || !b || !c || !d) return null;
-  return { name: F.label, unit: 'seat', attrs: [
+  return { name: F.label + ' mix-up', unit: 'seat', attrs: [
     { h: 'CHARACTER', v: a, t: v => v },
     { h: 'PLACE', v: b, t: v => 'the one at the ' + v },
     { h: 'ITEM', v: c.map(x => x), t: v => 'whoever holds the ' + v.toLowerCase() },
@@ -4332,7 +4338,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '129 · Nov 28';
+const APP_VERSION = '130 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
