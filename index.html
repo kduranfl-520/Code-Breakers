@@ -544,6 +544,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .wladlist.twoc .wlcol{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
 .wladlist.twoc .wlc{width:30px;height:34px;font-size:18px}
 .ws .wc{transition:none}
+.resetbtn{display:block;margin:18px auto 4px;background:none;border:1px dashed #8b7a5a;color:#8b7a5a;border-radius:10px;padding:8px 14px;font:600 13px Georgia,serif;cursor:pointer}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4131,7 +4132,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '105 · Nov 28';
+const APP_VERSION = '106 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4259,7 +4260,11 @@ function showHome() {
   const inProg = pendAll.length ? h('section', { class: 'inprog' }, h('div', { class: 'ipHead' }, h('b', { text: 'In progress' }), h('span', { text: pendAll.length > 4 ? '4 of ' + pendAll.length : '' })),
     pendAll.slice(0, 4).map(c => { const m = MODULES.find(x => x.id === c.m); return h('button', { class: 'iprow', onclick: () => resumeCase(c) },
       h('span', { class: 'ipn', text: m.name }), h('span', { class: 'ipd', text: DIFFS[c.diff] + ' · ' + fmt(c.t) + ' · ' + ago(c.ts) }), h('span', { class: 'cgo', text: '›' })); })) : null;
-  const grid = h('div', {}, inkRow, secs, h('div', { class: 'verline', text: 'Version ' + APP_VERSION }));
+  const resetBtn = h('button', { class: 'resetbtn', text: 'Reset solved and in-progress puzzles', onclick: () => {
+    if (!confirm('Reset all solved counts, streaks, best times and in-progress puzzles? Your settings stay.')) return;
+    save.solved = {}; save.streak = {}; save.best = {}; save.cases = []; persist(); showHome();
+  } });
+  const grid = h('div', {}, inkRow, secs, resetBtn, h('div', { class: 'verline', text: 'Version ' + APP_VERSION }));
   setScreen(top, h('main', {}, grid));
   window.scrollTo(0, homeY);
 }
