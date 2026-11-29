@@ -2923,8 +2923,7 @@ MODULES.push({
         if (!val[i] && notes[i].size) e.append(h('div', { class: 'nt' }, ex$(n).map(k => h('i', { text: notes[i].has(String(k + 1)) ? String(k + 1) : '' }))));
       });
     }
-    function prune(i) {   // a correct number clears itself from the pencil marks in its row and column
-      if (val[i] !== String(flat[i])) return;
+    function prune(i) {   // any number placed clears itself from the pencil marks in its row and column
       const r0 = (i / n) | 0, c0 = i % n;
       ex$(n).forEach(k => { notes[r0 * n + k].delete(val[i]); notes[k * n + c0].delete(val[i]); });
     }
@@ -4428,7 +4427,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '143 · Nov 28';
+const APP_VERSION = '144 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
