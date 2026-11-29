@@ -567,6 +567,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .fuc{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;font:800 clamp(20px,5.5vw,28px) Georgia,serif;color:#1f3a73;cursor:pointer}
 .fuc.given{background:#e9dfc6;color:#2a2118}.fuc.sel{outline:3px solid #d58a00;background:#fff1c9}.fuc.bad{background:#f4b8b0}
 .fus{font:900 clamp(13px,3.6vw,18px) system-ui,sans-serif;color:#8b3a1a;line-height:1}
+.fuc{position:relative}.fuc .nt{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;font:700 clamp(8px,2.4vw,11px)/1 ui-monospace,Menlo,monospace;color:#6b5d3e;pointer-events:none}.fuc .nt i{font-style:normal;display:flex;align-items:center;justify-content:center}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2782,7 +2783,7 @@ MODULES.push({
   how: 'Fill every square with a number from 1 up to the size of the grid, so no number repeats in any row or column. The little signs between squares tell you which neighbor is bigger. The open side of a sign always faces the bigger number: 2 < 5 and 5 > 2. Tap a square and type a number. Higher levels have bigger grids and fewer signs.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 4, 5, 5, 6][diff], keepSigns = [14, 10, 24, 15, 24][diff], ng = [2, 0, 2, 0, 0][diff];
+    const n = [4, 4, 5, 5, 6][diff], keepSigns = [14, 10, 24, 15, 32][diff], ng = [2, 0, 2, 0, 3][diff];
     const sol = twLatin(n, r), flat = sol.flat();
     const H = ex$(n).map(i => ex$(n - 1).map(j => sol[i][j] < sol[i][j + 1] ? 1 : 2));
     const V = ex$(n - 1).map(i => ex$(n).map(j => sol[i][j] < sol[i + 1][j] ? 1 : 2));
@@ -2795,7 +2796,8 @@ MODULES.push({
       const A = t === 'H' ? H : V, keep = A[i][j]; A[i][j] = 0;
       if (fuCount(n, H, V, givens, 2) === 1) left--; else A[i][j] = keep;
     }
-    const val = givens.map(v => v ? String(v) : ''); let sel = ex$(n * n).find(i => !given.has(i)), showBad = live();
+    const val = givens.map(v => v ? String(v) : ''); let sel = ex$(n * n).find(i => !given.has(i)), showBad = live(), pencil = false;
+    const notes = ex$(n * n).map(() => new Set());
     const cells = ex$(n * n).map(i => h('div', { class: 'fuc', onclick: () => { if (!given.has(i)) { sel = i; render(); } } }));
     const W = 2 * n - 1;
     const grid = h('div', { class: 'fugrid', style: 'grid-template-columns:' + ex$(W).map(k => k % 2 ? 'var(--fus)' : 'var(--fuc)').join(' ') + ';grid-template-rows:' + ex$(W).map(k => k % 2 ? 'var(--fus)' : 'var(--fuc)').join(' ') });
@@ -2806,16 +2808,45 @@ MODULES.push({
       else if (C % 2 === 0) grid.append(sg(V[(R - 1) / 2][C / 2], true));
       else grid.append(h('div'));
     }));
-    function render() { cells.forEach((e, i) => { e.className = 'fuc' + (given.has(i) ? ' given' : '') + (i === sel ? ' sel' : '') + (showBad && val[i] && !given.has(i) && val[i] !== String(flat[i]) ? ' bad' : ''); e.textContent = val[i]; }); }
+    function render() {
+      cells.forEach((e, i) => {
+        e.className = 'fuc' + (given.has(i) ? ' given' : '') + (i === sel ? ' sel' : '') + (showBad && val[i] && !given.has(i) && val[i] !== String(flat[i]) ? ' bad' : '');
+        e.textContent = val[i];
+        if (!val[i] && notes[i].size) e.append(h('div', { class: 'nt' }, ex$(n).map(k => h('i', { text: notes[i].has(String(k + 1)) ? String(k + 1) : '' }))));
+      });
+    }
+    function candidates(i) {
+      const r0 = (i / n) | 0, c0 = i % n, bad = new Set();
+      ex$(n).forEach(k => { if (val[r0 * n + k]) bad.add(val[r0 * n + k]); if (val[k * n + c0]) bad.add(val[k * n + c0]); });
+      const out = [];
+      for (let d = 1; d <= n; d++) {
+        if (bad.has(String(d))) continue;
+        const lim = (nb, sign, mineIsFirst) => { if (!sign || !val[nb]) return true; const o = +val[nb]; return (sign === 1) === mineIsFirst ? d < o : d > o; };
+        if (c0 > 0 && !lim(i - 1, H[r0][c0 - 1], false)) continue;
+        if (c0 < n - 1 && !lim(i + 1, H[r0][c0], true)) continue;
+        if (r0 > 0 && !lim(i - n, V[r0 - 1][c0], false)) continue;
+        if (r0 < n - 1 && !lim(i + n, V[r0][c0], true)) continue;
+        out.push(String(d));
+      }
+      return out;
+    }
     function check() { if (val.every((v, i) => v === String(flat[i]))) ctx.win({ note: 'Every sign checks out.' }); }
     render();
-    const keys = { rows: [ex$(n).map(i => String(i + 1)), [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }]] };
+    const keys = { rows: [ex$(n).map(i => String(i + 1)), [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }, { label: '✎ Pencil', key: 'PENCIL', cls: 'wide2' }, { label: '✎ Pencil all', key: 'PENCILALL', cls: 'wide2' }]] };
     return {
       node: h('div', {}, h('div', { class: 'theme', text: 'The open side of a sign faces the bigger number. No repeats in a row or column.' }), grid), keys, noPad: true,
-      onKey(k) { showBad = live(); if (sel == null || given.has(sel)) return; if (k === 'BACK') val[sel] = ''; else if (/^[1-9]$/.test(k) && +k <= n) val[sel] = k; render(); check(); },
-      hint() { const t = sel != null && !given.has(sel) && val[sel] !== String(flat[sel]) ? sel : ex$(n * n).find(i => val[i] !== String(flat[i])); if (t == null) return false; val[t] = String(flat[t]); given.add(t); render(); check(); return true; },
+      onKey(k) {
+        showBad = live();
+        if (k === 'PENCIL') { pencil = !pencil; ctx.setKeyState('PENCIL', pencil); return; }
+        if (k === 'PENCILALL') { ex$(n * n).forEach(i => { if (given.has(i) || val[i]) notes[i].clear(); else notes[i] = new Set(candidates(i)); }); render(); return; }
+        if (sel == null || given.has(sel)) return;
+        if (k === 'BACK') { val[sel] = ''; notes[sel].clear(); }
+        else if (/^[1-9]$/.test(k) && +k <= n) { if (pencil) { if (!val[sel]) { notes[sel].has(k) ? notes[sel].delete(k) : notes[sel].add(k); } } else { val[sel] = k; notes[sel].clear(); } }
+        render(); check();
+      },
+      hint() { const t = sel != null && !given.has(sel) && val[sel] !== String(flat[sel]) ? sel : ex$(n * n).find(i => val[i] !== String(flat[i])); if (t == null) return false; val[t] = String(flat[t]); notes[t].clear(); given.add(t); render(); check(); return true; },
       check() { showBad = true; render(); },
-      solve() { ex$(n * n).forEach(i => val[i] = String(flat[i])); render(); check(); },
+      solve() { ex$(n * n).forEach(i => { val[i] = String(flat[i]); notes[i].clear(); }); render(); check(); },
     };
   },
 });
@@ -4277,7 +4308,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '124 · Nov 28';
+const APP_VERSION = '125 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
