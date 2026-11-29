@@ -563,6 +563,10 @@ html.dark .figrid .xc.blk{background:#fff}
 .ngmodes{flex-wrap:wrap}
 .ngmode{min-width:0}
 .lgstory{font-size:13px;line-height:1.35;background:rgba(200,160,60,.14);border:1px solid #b9a06a;border-radius:10px;padding:6px 9px;margin-bottom:8px;color:#4a3a1e}.lgstory b{color:#7a4a10;font-family:Georgia,serif}
+.fugrid{--fuc:clamp(38px,10.5vw,54px);--fus:clamp(14px,3.6vw,20px);display:grid;width:max-content;max-width:100%;margin:10px auto;align-items:center;justify-items:center}
+.fuc{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fffaf0;border:2px solid #8b7a5a;border-radius:8px;font:800 clamp(20px,5.5vw,28px) Georgia,serif;color:#1f3a73;cursor:pointer}
+.fuc.given{background:#e9dfc6;color:#2a2118}.fuc.sel{outline:3px solid #d58a00;background:#fff1c9}.fuc.bad{background:#f4b8b0}
+.fus{font:900 clamp(13px,3.6vw,18px) system-ui,sans-serif;color:#8b3a1a;line-height:1}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2741,8 +2745,7 @@ MODULES.push({
   },
 });
 
-/* ---- Towers ---- */
-function twVis(a) { let m = 0, c = 0; a.forEach(v => { if (v > m) { m = v; c++; } }); return c; }
+/* ---- Greater or Less (Futoshiki) ---- */
 function twLatin(n, r) {
   const g = ex$(n).map(() => Array(n).fill(0));
   const rec = i => {
@@ -2756,10 +2759,9 @@ function twLatin(n, r) {
   };
   rec(0); return g;
 }
-function twCount(n, clues, givens, cap) {
+
+function fuCount(n, H, V, givens, cap) {
   const g = ex$(n).map(() => Array(n).fill(0)); let cnt = 0;
-  const rowOK = rr => { const a = g[rr]; if (clues.L[rr] && twVis(a) !== clues.L[rr]) return false; if (clues.R[rr] && twVis(a.slice().reverse()) !== clues.R[rr]) return false; return true; };
-  const colOK = cc => { const a = g.map(row => row[cc]); if (clues.T[cc] && twVis(a) !== clues.T[cc]) return false; if (clues.B[cc] && twVis(a.slice().reverse()) !== clues.B[cc]) return false; return true; };
   const rec = i => {
     if (cnt >= cap) return;
     if (i === n * n) { cnt++; return; }
@@ -2767,47 +2769,49 @@ function twCount(n, clues, givens, cap) {
     const opts = givens[i] ? [givens[i]] : ex$(n).map(x => x + 1);
     for (const v of opts) {
       if (g[rr].includes(v) || ex$(rr).some(q => g[q][cc] === v)) continue;
-      g[rr][cc] = v;
-      if (clues.L[rr] && twVis(g[rr].slice(0, cc + 1)) > clues.L[rr]) { g[rr][cc] = 0; continue; }
-      if (clues.T[cc] && twVis(ex$(rr + 1).map(q => g[q][cc])) > clues.T[cc]) { g[rr][cc] = 0; continue; }
-      if ((cc < n - 1 || rowOK(rr)) && (rr < n - 1 || colOK(cc))) rec(i + 1);
-      g[rr][cc] = 0; if (cnt >= cap) return;
+      if (cc > 0 && H[rr][cc - 1]) { const a = g[rr][cc - 1]; if (H[rr][cc - 1] === 1 ? !(a < v) : !(a > v)) continue; }
+      if (rr > 0 && V[rr - 1][cc]) { const a = g[rr - 1][cc]; if (V[rr - 1][cc] === 1 ? !(a < v) : !(a > v)) continue; }
+      g[rr][cc] = v; rec(i + 1); g[rr][cc] = 0; if (cnt >= cap) return;
     }
   };
   rec(0); return cnt;
 }
 MODULES.push({
-  id: 'towers', name: 'Towers', badge: '▥',
-  desc: 'Fill in building heights from the skyline clues',
-  how: 'Every square holds a tower, and its number is its height. Each row and column uses every height once. The numbers around the edge say how many towers you can see looking along that line from that side. A tall tower hides every shorter one behind it. Tap a square and type a number. Higher levels have bigger grids and fewer clues.',
+  id: 'futoshiki', name: 'Greater or Less', badge: '< >',
+  desc: 'Fill the grid using the greater-than and less-than signs',
+  how: 'Fill every square with a number from 1 up to the size of the grid, so no number repeats in any row or column. The little signs between squares tell you which neighbor is bigger. The open side of a sign always faces the bigger number: 2 < 5 and 5 > 2. Tap a square and type a number. Higher levels have bigger grids and fewer signs.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [4, 4, 5, 5, 5][diff], tc = [4 * n, 12, 4 * n, 15, 11][diff], ng = [4, 0, 3, 0, 0][diff];
+    const n = [4, 4, 5, 5, 6][diff], keepSigns = [14, 10, 24, 15, 24][diff], ng = [2, 0, 2, 0, 0][diff];
     const sol = twLatin(n, r), flat = sol.flat();
-    const all = { L: sol.map(row => twVis(row)), R: sol.map(row => twVis(row.slice().reverse())), T: ex$(n).map(c => twVis(sol.map(row => row[c]))), B: ex$(n).map(c => twVis(sol.map(row => row[c]).reverse())) };
-    const clues = { L: all.L.slice(), R: all.R.slice(), T: all.T.slice(), B: all.B.slice() };
+    const H = ex$(n).map(i => ex$(n - 1).map(j => sol[i][j] < sol[i][j + 1] ? 1 : 2));
+    const V = ex$(n - 1).map(i => ex$(n).map(j => sol[i][j] < sol[i + 1][j] ? 1 : 2));
     const givens = Array(n * n).fill(0), given = new Set();
     shuffle(ex$(n * n), r).slice(0, ng).forEach(i => { givens[i] = flat[i]; given.add(i); });
-    let guard = 0; while (twCount(n, clues, givens, 2) !== 1 && guard++ < 30) { const i = ex$(n * n).find(q => !givens[q]); if (i == null) break; givens[i] = flat[i]; given.add(i); }
-    let left = 4 * n;
-    for (const [s, i] of shuffle(['L', 'R', 'T', 'B'].flatMap(s => ex$(n).map(i => [s, i])), r)) {
-      if (left <= tc) break;
-      const keep = clues[s][i]; clues[s][i] = 0;
-      if (twCount(n, clues, givens, 2) === 1) left--; else clues[s][i] = keep;
+    let guard = 0; while (fuCount(n, H, V, givens, 2) !== 1 && guard++ < 30) { const i = ex$(n * n).find(q => !givens[q]); if (i == null) break; givens[i] = flat[i]; given.add(i); }
+    let left = n * (n - 1) * 2;
+    for (const [t, i, j] of shuffle(ex$(n).flatMap(i => ex$(n - 1).flatMap(j => [['H', i, j], ['V', j, i]])), r)) {
+      if (left <= keepSigns) break;
+      const A = t === 'H' ? H : V, keep = A[i][j]; A[i][j] = 0;
+      if (fuCount(n, H, V, givens, 2) === 1) left--; else A[i][j] = keep;
     }
     const val = givens.map(v => v ? String(v) : ''); let sel = ex$(n * n).find(i => !given.has(i)), showBad = live();
-    const cells = ex$(n * n).map(i => h('div', { class: 'twc', onclick: () => { if (!given.has(i)) { sel = i; render(); } } }));
-    const W = n + 2, grid = h('div', { class: 'twgrid', style: 'grid-template-columns:repeat(' + W + ',1fr)' });
-    const edge = t => h('div', { class: 'twe', text: t ? String(t) : '' });
-    grid.append(edge(0)); clues.T.forEach(t => grid.append(edge(t))); grid.append(edge(0));
-    ex$(n).forEach(i => { grid.append(edge(clues.L[i])); ex$(n).forEach(j => grid.append(cells[i * n + j])); grid.append(edge(clues.R[i])); });
-    grid.append(edge(0)); clues.B.forEach(t => grid.append(edge(t))); grid.append(edge(0));
-    function render() { cells.forEach((e, i) => { e.className = 'twc' + (given.has(i) ? ' given' : '') + (i === sel ? ' sel' : '') + (showBad && val[i] && !given.has(i) && val[i] !== String(flat[i]) ? ' bad' : ''); e.textContent = val[i]; }); }
-    function check() { if (val.every((v, i) => v === String(flat[i]))) ctx.win({ note: 'The skyline is complete.' }); }
+    const cells = ex$(n * n).map(i => h('div', { class: 'fuc', onclick: () => { if (!given.has(i)) { sel = i; render(); } } }));
+    const W = 2 * n - 1;
+    const grid = h('div', { class: 'fugrid', style: 'grid-template-columns:' + ex$(W).map(k => k % 2 ? 'var(--fus)' : 'var(--fuc)').join(' ') + ';grid-template-rows:' + ex$(W).map(k => k % 2 ? 'var(--fus)' : 'var(--fuc)').join(' ') });
+    const sg = (v, vert) => h('div', { class: 'fus', text: v ? (vert ? (v === 1 ? '∧' : '∨') : (v === 1 ? '<' : '>')) : '' });
+    ex$(W).forEach(R => ex$(W).forEach(C => {
+      if (R % 2 === 0 && C % 2 === 0) grid.append(cells[(R / 2) * n + C / 2]);
+      else if (R % 2 === 0) grid.append(sg(H[R / 2][(C - 1) / 2], false));
+      else if (C % 2 === 0) grid.append(sg(V[(R - 1) / 2][C / 2], true));
+      else grid.append(h('div'));
+    }));
+    function render() { cells.forEach((e, i) => { e.className = 'fuc' + (given.has(i) ? ' given' : '') + (i === sel ? ' sel' : '') + (showBad && val[i] && !given.has(i) && val[i] !== String(flat[i]) ? ' bad' : ''); e.textContent = val[i]; }); }
+    function check() { if (val.every((v, i) => v === String(flat[i]))) ctx.win({ note: 'Every sign checks out.' }); }
     render();
     const keys = { rows: [ex$(n).map(i => String(i + 1)), [{ label: '⌫ Clear', key: 'BACK', cls: 'wide' }]] };
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Edge numbers count the towers you can see. Taller towers hide shorter ones.' }), grid), keys, noPad: true,
+      node: h('div', {}, h('div', { class: 'theme', text: 'The open side of a sign faces the bigger number. No repeats in a row or column.' }), grid), keys, noPad: true,
       onKey(k) { showBad = live(); if (sel == null || given.has(sel)) return; if (k === 'BACK') val[sel] = ''; else if (/^[1-9]$/.test(k) && +k <= n) val[sel] = k; render(); check(); },
       hint() { const t = sel != null && !given.has(sel) && val[sel] !== String(flat[sel]) ? sel : ex$(n * n).find(i => val[i] !== String(flat[i])); if (t == null) return false; val[t] = String(flat[t]); given.add(t); render(); check(); return true; },
       check() { showBad = true; render(); },
@@ -4254,7 +4258,7 @@ const PV = (() => {
     signs: () => svg(card(t('6 + 3', 50, 40, 18, K, 800) + t('× 2 = 24', 50, 66, 14, B, 800) + t('?', 50, 90, 14, R, 800))),
     lights: () => svg(card([0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${14+(i%3)*25}" y="${14+Math.floor(i/3)*25}" width="22" height="22" rx="5" fill="${[1,3,4,5,7].includes(i)?'#f6c93b':'#d9d1bd'}" stroke="#8b7a5a" stroke-width="1.5"/>`).join(''))),
     nonogram: () => svg(card([[1,0,1],[1,1,1],[0,1,0]].map((rw,y)=>rw.map((v,x)=>`<rect x="${30+x*20}" y="${30+y*20}" width="19" height="19" fill="${v?'#2a2118':'#fffaf0'}" stroke="#8b7a5a"/>`).join('')).join('') + t('1 1', 20, 44, 9, K, 800) + t('3', 20, 64, 9, K, 800) + t('1', 20, 84, 9, K, 800))),
-    towers: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${24+y*22}" width="20" height="20" rx="3" fill="#fffaf0" stroke="#8b7a5a"/>`+t(String(((x+y)%3)+1),34+x*22,39+y*22,13,B,800)).join('')).join('') + t('2', 12, 40, 11, R, 800) + t('3', 50, 14, 11, R, 800))),
+    futoshiki: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${24+y*22}" width="20" height="20" rx="3" fill="#fffaf0" stroke="#8b7a5a"/>`+t(String(((x+y)%3)+1),34+x*22,39+y*22,13,B,800)).join('')).join('') + t('<', 56, 38, 12, R, 800) + t('>', 78, 82, 12, R, 800) + t('∨', 34, 62, 11, R, 800))),
     numfill: () => svg(grid(['4821', '7.0.', '3915', '.6..'])),
     wordcount: () => svg(grid(['CAT~', 'ARE.', 'TEN.']) + t('A=1', 50, 96, 9, K, 800)),
     crosscount: () => svg(card(`<rect x="12" y="12" width="76" height="76" fill="${K}"/>` + [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]].map(([y, x]) => `<rect x="${24 + x * 22}" y="${24 + y * 22}" width="20" height="20" fill="${P}"/>`).join('') + t('6', 31, 22, 8, '#fff') + t('9', 17, 40, 8, '#fff') + t('7', 17, 62, 8, '#fff'))),
@@ -4272,7 +4276,8 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '123 · Nov 28';
+save.cases = (save.cases || []).filter(c => c.m !== 'towers');
+const APP_VERSION = '124 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4340,7 +4345,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill','pyramid','magic','signs'],['logic','killer','boxcode','codedoku','liars','casefile','lights','nonogram','towers']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill','pyramid','magic','signs'],['logic','killer','boxcode','codedoku','liars','casefile','lights','nonogram','futoshiki']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -4369,7 +4374,7 @@ function showHome() {
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill', 'pyramid', 'magic', 'signs'] },
-    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile', 'lights', 'nonogram', 'towers'] },
+    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile', 'lights', 'nonogram', 'futoshiki'] },
   ];
   const seen = new Set(), secs = [];
   const byName = (x, y) => x.name.localeCompare(y.name);
@@ -4488,7 +4493,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'lights', 'nonogram', 'towers'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'lights', 'nonogram', 'futoshiki'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
