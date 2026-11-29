@@ -549,6 +549,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .reward{margin:8px 0;padding:8px 10px;border:1px solid var(--brass);border-radius:10px;background:rgba(200,160,60,.12);display:flex;flex-direction:column;gap:2px}
 .reward b{font-size:22px;color:var(--brass)}
 .reward small{opacity:.85}
+.rewbadge{font-weight:800;font-size:13px;color:var(--brass);margin-right:6px;white-space:nowrap}html[data-cat] .top:not(.home) .rewbadge{color:#ffe08a}#app.scribbling .top .rewbadge{display:none}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4160,7 +4161,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '112 · Nov 28';
+const APP_VERSION = '113 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4384,9 +4385,10 @@ function startPuzzle(m, opts) {
   const themeName = m.id === 'namesong' ? songTheme(seed).label : theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
   cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
   const timerEl = h('span', { class: 'timer', text: '0:00' });
+  const rewEl = h('span', { class: 'rewbadge', title: 'Points you will earn for solving this puzzle' });
   const top = h('header', { class: 'top' },
     h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
-    h('h2', {}, m.name, themeName ? h('span', { class: 'tsub', text: 'Theme: ' + themeName }) : null), timerEl,
+    h('h2', {}, m.name, themeName ? h('span', { class: 'tsub', text: 'Theme: ' + themeName }) : null), rewEl, timerEl,
     liveBtn(), themeBtn(),
     h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
   const ctx = {
@@ -4402,7 +4404,7 @@ function startPuzzle(m, opts) {
   cur.puzzle = p;
   const baseP = [10, 20, 35, 55, 80][cur.diff] || 10, hintCost = Math.round(baseP * 0.3), fillCost = Math.round(baseP * 0.2);
   const hintLbl = () => 'Hint' + (cur.hints ? ' (' + cur.hints + ')' : '') + ' −' + hintCost;
-  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint −' + hintCost, title: 'Costs points', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); rec({ h: 1 }); } } });
+  const hintBtn = p.noHint ? null : h('button', { class: 'btn alt', text: 'Hint −' + hintCost, title: 'Costs points', onclick: () => { if (cur.won) return; if (p.hint && p.hint()) { cur.hints++; hintBtn.textContent = hintLbl(); showReward(); rec({ h: 1 }); } } });
   const checkBtn = p.noCheck ? null : h('button', { class: 'btn alt', text: 'Check', onclick: () => { if (!cur.won && p.check) p.check(); } });
   const newBtn = h('button', { class: 'btn alt', text: 'New puzzle', onclick: () => { saveCase(); if (cur.won || confirm_skip()) startPuzzle(m); } });
   const undoBtn = p.noUndo ? null : h('button', { class: 'btn alt', text: '↶ Undo', onclick: undo });
@@ -4498,7 +4500,7 @@ function startPuzzle(m, opts) {
   paper.parentNode && document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('input', saveSoon));
   if (!p.scrolls) fitSetup(paper, fitbox, pwrap, side || !hasPad);
   if (kp) ctx.markKeys(new Set());
-  cur.timerEl = timerEl;
+  cur.timerEl = timerEl; cur.rewEl = rewEl; showReward();
   { const pd0 = document.querySelector('.pad'); if (pd0 && opts.pad) pd0.value = opts.pad; }
   if (opts.replay && opts.replay.length) {
     replaying = true;
@@ -4585,7 +4587,16 @@ function showRules(m) {
 }
 function confirm_skip() { return true; }
 
-function press(k) { if (cur && !cur.won && cur.puzzle && cur.puzzle.onKey) { rec({ k }); cur.puzzle.onKey(k); } }
+function press(k) { if (cur && !cur.won && cur.puzzle && cur.puzzle.onKey) { rec({ k }); cur.puzzle.onKey(k); if (k === 'PENCILALL') showReward(); } }
+
+function calcReward() {
+  const base = [10, 20, 35, 55, 80][cur.diff] || 10;
+  const fills = (cur.actions || []).filter(a => a.k === 'PENCILALL').length;
+  const hp = Math.round(base * 0.3) * (cur.hints || 0), fp = Math.round(base * 0.2) * fills;
+  const bonus = !cur.hints && !fills ? Math.round(base * 0.25) : 0;
+  return { base, fills, hp, fp, bonus, earned: Math.max(Math.round(base * 0.1), base - hp - fp) + bonus };
+}
+function showReward() { if (cur && cur.rewEl) cur.rewEl.textContent = '★ +' + calcReward().earned; }
 
 function win(extra) {
   if (!cur || cur.won) return;
@@ -4594,11 +4605,7 @@ function win(extra) {
   save.solved[id] = (save.solved[id] || 0) + 1;
   save.streak[id] = (save.streak[id] || 0) + 1;
   if (!save.best[id] || cur.t < save.best[id]) save.best[id] = cur.t;
-  const base = [10, 20, 35, 55, 80][cur.diff] || 10;
-  const fills = (cur.actions || []).filter(a => a.k === 'PENCILALL').length;
-  const hp = Math.round(base * 0.3) * (cur.hints || 0), fp = Math.round(base * 0.2) * fills;
-  const bonus = !cur.hints && !fills ? Math.round(base * 0.25) : 0;
-  const earned = Math.max(Math.round(base * 0.1), base - hp - fp) + bonus;
+  const { base, fills, hp, fp, bonus, earned } = calcReward();
   save.pts = (save.pts || 0) + earned;
   persist(); saveCase();
   const m = cur.m;
