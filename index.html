@@ -2221,9 +2221,15 @@ const CF_THEMES = [
     { h: 'DESSERT', v: ['trifle', 'tart', 'pudding', 'sorbet', 'cake', 'custard'], t: v => 'whoever ordered the ' + v }] },
 ];
 const CF_CHAR_FANDOMS = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-const CF_ROLE_OVERRIDE = { disney: 'princess prince villain sidekick fairy genie captain sorcerer' };
+const CF_ANIMAL_THEMES = ['zoo', 'birds', 'dogs', 'dinos', 'ocean'];
+const CF_PLACE_TERMS = ['states', 'countries', 'space', 'mountains'];
+const CF_ITEM_NAMES = ['fruits', 'desserts', 'gems', 'food', 'music', 'flowers'];
+const CF_ITEM_TERMS = ['potter', 'marvel', 'trek', 'wars', 'states', 'countries', 'dogs', 'ocean', 'space', 'sports', 'colors', 'holidays', 'birds', 'dinos'];
+const CF_ROLE_THEMES = ['potter', 'marvel', 'trek', 'wars', 'fantasy'];
+const CF_GEN_PLACES = 'Wedding Carnival Ballroom Library Lighthouse Greenhouse Museum Harbor Bakery Theater Observatory Marketplace Courtyard Aquarium Festival Picnic Banquet Bonfire Rooftop Gallery';
+const CF_GEN_ITEMS = 'umbrella briefcase camera lantern newspaper telescope compass suitcase bouquet trophy teapot violin candle basket mirror kite journal flashlight scarf';
+const CF_GEN_ROLES = 'baker pilot tailor florist waiter diver detective gardener sailor painter chef librarian magician pianist farmer mechanic';
 function cfFandomTheme(fid, r) {
-  if (!CF_CHAR_FANDOMS.includes(fid)) return null;   // only themes that really have characters; others use the plain story themes
   const F = FANDOMS[fid]; if (!F) return null;
   const used = new Set();
   const take = (str, lower) => {
@@ -2232,11 +2238,17 @@ function cfFandomTheme(fid, r) {
     for (const w of shuffle(toks, r)) { const k = w.toLowerCase(); if (used.has(k)) continue; used.add(k); out.push(lower ? k : w); if (out.length === 6) break; }
     return out.length === 6 ? out : null;
   };
-  const a = take(F.names, false), b = take(F.places, false), c = take(F.terms, true), d = take(CF_ROLE_OVERRIDE[fid] || F.roles, true);
+  const isChar = CF_CHAR_FANDOMS.includes(fid);
+  // each category only takes words that really belong in it; missing ones come from general lists or another theme
+  const cf = CF_CHAR_FANDOMS.includes(fid) || CF_ANIMAL_THEMES.includes(fid) ? F : FANDOMS[pick(CF_CHAR_FANDOMS, r)];
+  const a = take(cf.names, false);
+  const b = take(isChar || CF_PLACE_TERMS.includes(fid) ? F.places : CF_GEN_PLACES, false);
+  const c = take(CF_ITEM_NAMES.includes(fid) ? F.names : CF_ITEM_TERMS.includes(fid) ? F.terms : CF_GEN_ITEMS, true);
+  const d = take(CF_ROLE_THEMES.includes(fid) ? F.roles : CF_GEN_ROLES, true);
   if (!a || !b || !c || !d) return null;
   return { name: F.label, unit: 'seat', attrs: [
     { h: 'CHARACTER', v: a, t: v => v },
-    { h: 'PLACE', v: b, t: v => 'the one from ' + v },
+    { h: 'PLACE', v: b, t: v => 'the one at the ' + v },
     { h: 'ITEM', v: c.map(x => x), t: v => 'whoever holds the ' + v.toLowerCase() },
     { h: 'ROLE', v: d, t: v => 'the ' + v }] };
 }
@@ -4320,7 +4332,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '128 · Nov 28';
+const APP_VERSION = '129 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
