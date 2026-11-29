@@ -571,6 +571,13 @@ html.dark .figrid .xc.blk{background:#fff}
 .bxhw{display:flex;gap:4px;margin:2px 0}.bxhs{width:1.6em;height:1.8em;display:flex;align-items:center;justify-content:center;background:#e9dfc6;border:2px solid #8b7a5a;border-radius:6px;font:800 16px Georgia,serif;color:#1f3a73}.bxhs.ok{border-color:#2e9e4f}.bxhs.bad{background:#f4b8b0}.bxhc{font-size:12px;color:#5a4a30}
 .bxhs.cur{border-color:#d58a00;background:#fff1c9}
 .cfchip{white-space:nowrap;max-width:100%;overflow:hidden}.cfslot{overflow:hidden;word-break:normal;overflow-wrap:anywhere}
+.mfgrid{--mfs:clamp(30px,9.5vw,46px);display:grid;gap:3px;width:max-content;max-width:100%;margin:10px auto}
+.mfc{width:var(--mfs);height:var(--mfs);display:flex;align-items:center;justify-content:center;border-radius:7px;background:#b9ad8c;border:2px solid #8b7a5a;font:800 clamp(16px,4.6vw,22px) Georgia,serif;cursor:pointer;color:#8b3a1a;position:relative}
+.mfc.open{background:#fffaf0;border-color:#d8cba8;cursor:default}
+.mfc.flag{background:#e2c9a0}
+.mfc.n1{color:#2f6fd6}.mfc.n2{color:#2e9e4f}.mfc.n3{color:#d64541}.mfc.n4{color:#6b3fa0}.mfc.n5{color:#8a5a2b}.mfc.n6{color:#1a8a8a}.mfc.n7{color:#222}.mfc.n8{color:#777}
+.mfc.hintring{outline:5px solid #2b1a00;outline-offset:-5px;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff;animation:lshp 1s ease-in-out infinite;z-index:1}
+.mfinfo{text-align:center;font:italic 15px Georgia,serif;color:#5a4a30;min-height:22px;margin-top:4px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2599,42 +2606,107 @@ MODULES.push({
   },
 });
 
-/* ---- Light Switch (Lights Out) ---- */
-function loSolve(n, st) {
-  const N = n * n, A = [];
-  for (let i = 0; i < N; i++) { const row = Array(N + 1).fill(0), r0 = (i / n) | 0, c0 = i % n; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r0 + dr, cc = c0 + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) row[rr * n + cc] = 1; }); row[N] = st[i] ? 1 : 0; A.push(row); }
-  const piv = []; let rk = 0;
-  for (let c = 0; c < N && rk < N; c++) {
-    let p = -1; for (let i = rk; i < N; i++) if (A[i][c]) { p = i; break; }
-    if (p < 0) continue; [A[rk], A[p]] = [A[p], A[rk]];
-    for (let i = 0; i < N; i++) if (i !== rk && A[i][c]) for (let j = c; j <= N; j++) A[i][j] ^= A[rk][j];
-    piv.push(c); rk++;
+/* ---- Mine Field (minesweeper with a logical solution) ---- */
+function mfBuild(n, mines, r) {
+  const N = n * n, nb = i => { const o = [], r0 = (i / n) | 0, c0 = i % n; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const rr = r0 + dr, cc = c0 + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) o.push(rr * n + cc); } return o; };
+  const NB = ex$(N).map(nb);
+  for (let t = 0; t < 600; t++) {
+    const mine = Array(N).fill(false); shuffle(ex$(N), r).slice(0, mines).forEach(i => mine[i] = true);
+    const num = ex$(N).map(i => NB[i].filter(j => mine[j]).length);
+    const zeros = ex$(N).filter(i => !mine[i] && num[i] === 0); if (!zeros.length) continue;
+    const start = zeros[Math.floor(r() * zeros.length)];
+    const rev = flood(new Set(), start, NB, mine, num);
+    const d = mfDeduce(N, NB, mine, num, rev, true);
+    if (d.done) return { mine, num, NB, rev0: [...flood(new Set(), start, NB, mine, num)] };
   }
-  for (let i = rk; i < N; i++) if (A[i][N]) return null;
-  const x = Array(N).fill(0); piv.forEach((c, i) => x[c] = A[i][N]); return x;
+  return null;
+}
+function flood(rev, s, NB, mine, num) {
+  const st = [s];
+  while (st.length) { const i = st.pop(); if (rev.has(i) || mine[i]) continue; rev.add(i); if (num[i] === 0) NB[i].forEach(j => st.push(j)); }
+  return rev;
+}
+function mfDeduce(N, NB, mine, num, revIn, full) {
+  const rev = new Set(revIn), known = new Set();   // known = deduced mines
+  let ch = true; const safe = new Set();
+  while (ch) {
+    ch = false;
+    for (const i of rev) {
+      if (num[i] === 0) { NB[i].forEach(j => { if (!rev.has(j)) { if (full) rev.add(j); else safe.add(j); ch = ch || full; } }); }
+    }
+    const cons = [];
+    for (const i of rev) {
+      const unk = NB[i].filter(j => !rev.has(j) && !known.has(j) && !safe.has(j)), left = num[i] - NB[i].filter(j => known.has(j)).length;
+      if (!unk.length) continue;
+      if (left === 0) { unk.forEach(j => { if (full) rev.add(j); else safe.add(j); }); ch = true; }
+      else if (left === unk.length) { unk.forEach(j => known.add(j)); ch = true; }
+      else cons.push({ unk, left });
+    }
+    if (!ch) {
+      for (const A of cons) for (const B of cons) {
+        if (A === B || A.unk.length >= B.unk.length || !A.unk.every(j => B.unk.includes(j))) continue;
+        const diff = B.unk.filter(j => !A.unk.includes(j)), dl = B.left - A.left;
+        if (dl === 0) { diff.forEach(j => { if (full) rev.add(j); else safe.add(j); }); ch = true; }
+        else if (dl === diff.length) { diff.forEach(j => known.add(j)); ch = true; }
+      }
+    }
+    if (full) { rev.forEach(i => { if (mine[i]) rev.delete(i); }); }
+  }
+  const done = ex$(N).every(i => mine[i] ? known.has(i) || true : rev.has(i));
+  return { done: ex$(N).every(i => mine[i] || rev.has(i)), safe, known };
 }
 MODULES.push({
-  id: 'lights', name: 'Light Switch', badge: '◉',
-  desc: 'Switch every light off',
-  how: 'Tap a light to flip it and the lights directly above, below, left and right of it. Turn every light off to win. Plan your taps, because each one changes its neighbors. Higher levels have bigger grids and more lights on. Hint circles a light that is part of a solution; tap it yourself.',
+  id: 'minefield', name: 'Mine Field', badge: '⚑',
+  desc: 'Find every mine using the number clues',
+  how: 'Some squares hide mines. A number tells you how many of the eight squares touching it hold a mine. Pick Reveal or Flag above the grid, then tap squares. Reveal every safe square to win. Every puzzle can be solved by logic alone, so you never need to guess. If you tap a mine by accident it is flagged for you and the puzzle goes on. Hint circles a square that is certainly safe, or certainly a mine.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
-    const n = [3, 4, 5, 5, 6][diff], N = n * n, presses = [3, 5, 8, 12, 16][diff];
-    const st = Array(N).fill(false);
-    const flip = i => { const r0 = (i / n) | 0, c0 = i % n; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r0 + dr, cc = c0 + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) st[rr * n + cc] = !st[rr * n + cc]; }); };
-    do { st.fill(false); shuffle(ex$(N), r).slice(0, presses).forEach(flip); } while (st.every(v => !v));
-    const cells = ex$(N).map(i => h('div', { class: 'lsc', onclick: () => { hintAt = -1; flip(i); render(); check(); } }));
-    let hintAt = -1;
-    const cnt = h('div', { class: 'lscount' });
-    function render() { cells.forEach((e, i) => e.className = 'lsc' + (st[i] ? ' on' : '') + (i === hintAt ? ' hintring' : '')); cnt.textContent = 'Lights on: ' + st.filter(Boolean).length; }
-    function check() { if (st.every(v => !v)) ctx.win({ note: 'All lights are off.' }); }
+    const n = [5, 6, 7, 8, 9][diff], mines = [4, 6, 9, 12, 15][diff];
+    let G = mfBuild(n, mines, r), t2 = 0;
+    while (!G && t2++ < 5) G = mfBuild(n, Math.max(3, mines - 2), r);
+    if (!G) throw new Error('no minefield');
+    const N = n * n, { mine, num, NB } = G;
+    const rev = new Set(G.rev0), flag = new Set(); let mode = 'rev', hintAt = -1, msg = '';
+    const cells = ex$(N).map(i => h('div', { class: 'mfc', onclick: () => tap(i) }));
+    const grid = h('div', { class: 'mfgrid', style: 'grid-template-columns:repeat(' + n + ',var(--mfs))' }, cells);
+    const info = h('div', { class: 'mfinfo' });
+    const bRev = h('button', { class: 'ngmode on', text: '◼ Reveal', onclick: () => { mode = 'rev'; setMode(); } }), bFlag = h('button', { class: 'ngmode', text: '⚑ Flag a mine', onclick: () => { mode = 'flag'; setMode(); } });
+    function setMode() { bRev.classList.toggle('on', mode === 'rev'); bFlag.classList.toggle('on', mode === 'flag'); }
+    function tap(i) {
+      hintAt = -1; msg = '';
+      if (rev.has(i)) { render(); return; }
+      if (mode === 'flag') { if (flag.has(i)) flag.delete(i); else flag.add(i); }
+      else {
+        if (flag.has(i)) { flag.delete(i); }
+        else if (mine[i]) { flag.add(i); msg = 'That was a mine, so it is flagged for you. Keep going!'; }
+        else flood(rev, i, NB, mine, num);
+      }
+      render(); check();
+    }
+    function render() {
+      cells.forEach((e, i) => {
+        const rv = rev.has(i), fl = flag.has(i);
+        e.className = 'mfc' + (rv ? ' open n' + num[i] : '') + (fl ? ' flag' : '') + (i === hintAt ? ' hintring' : '') + (fl && mine[i] ? ' okf' : '');
+        e.textContent = rv ? (num[i] || '') : fl ? '⚑' : '';
+      });
+      info.textContent = msg || ('Mines left to flag: ' + (mines - flag.size));
+    }
+    function check() { if (ex$(N).every(i => mine[i] || rev.has(i))) { ex$(N).forEach(i => { if (mine[i]) flag.add(i); }); render(); ctx.win({ note: 'All ' + mines + ' mines found.' }); } }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: 'Tap a light to flip it and its four neighbors. Turn them all off.' }), h('div', { class: 'lsgrid', style: 'grid-template-columns:repeat(' + n + ',1fr)' }, cells), cnt),
+      node: h('div', {}, h('div', { class: 'theme', text: 'Numbers count the mines touching a square. No guessing needed.' }), h('div', { class: 'ngmodes' }, bRev, bFlag), grid, info),
       keys: null, noPad: true, onKey() {},
-      hint() { const x = loSolve(n, st); if (!x) return false; const i = x.findIndex(v => v); if (i < 0) return false; hintAt = i; render(); return true; },
-      check() { cnt.classList.add('flash'); setTimeout(() => cnt.classList.remove('flash'), 600); },
-      solve() { hintAt = -1; const x = loSolve(n, st); if (x) x.forEach((v, i) => { if (v) flip(i); }); render(); check(); },
+      hint() {
+        const d = mfDeduce(N, NB, mine, num, rev, false);
+        const s = [...d.safe].filter(i => !rev.has(i) && !mine[i] && !flag.has(i));
+        const s2 = [...d.safe].filter(i => !rev.has(i) && !mine[i]);
+        const m = [...d.known].filter(i => mine[i] && !flag.has(i));
+        const pick1 = s[0] != null ? s[0] : m[0] != null ? m[0] : s2[0];
+        if (pick1 == null) return false;
+        hintAt = pick1; msg = mine[pick1] ? 'The circled square is a mine. Flag it.' : 'The circled square is safe. Reveal it.'; render(); return true;
+      },
+      check() { const bad = [...flag].filter(i => !mine[i]); if (bad.length) { bad.forEach(i => flag.delete(i)); msg = bad.length + ' wrong flag' + (bad.length > 1 ? 's' : '') + ' removed.'; } else msg = 'All your flags are right so far.'; render(); },
+      solve() { flood(rev, [...ex$(N)].find(i => !mine[i]), NB, mine, num); ex$(N).forEach(i => { if (!mine[i]) rev.add(i); else flag.add(i); }); render(); check(); },
     };
   },
 });
@@ -4337,7 +4409,7 @@ const PV = (() => {
     pyramid: () => svg(card([[0,1],[1,2],[2,3]].map(([row,cnt])=>[...Array(cnt)].map((_,c)=>`<rect x="${50-cnt*11+c*22+1}" y="${18+row*26}" width="20" height="22" rx="3" fill="#fffaf0" stroke="#6a5a3c" stroke-width="1.5"/>`).join('')).join('') + t('21', 50, 34, 11, B, 800))),
     magic: () => svg(grid(['8.6', '.5.', '4.2'], { ink: B })),
     signs: () => svg(card(t('6 + 3', 50, 40, 18, K, 800) + t('× 2 = 24', 50, 66, 14, B, 800) + t('?', 50, 90, 14, R, 800))),
-    lights: () => svg(card([0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${14+(i%3)*25}" y="${14+Math.floor(i/3)*25}" width="22" height="22" rx="5" fill="${[1,3,4,5,7].includes(i)?'#f6c93b':'#d9d1bd'}" stroke="#8b7a5a" stroke-width="1.5"/>`).join(''))),
+    minefield: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${24+y*22}" width="20" height="20" rx="3" fill="${(x+y)%2?'#c9bf9f':'#fffaf0'}" stroke="#8b7a5a"/>`+((x+y)%2?'':t(String(1+(x+y)%3),34+x*22,39+y*22,13,B,800))).join('')).join('') + t('⚑', 57, 62, 14, R, 800))),
     nonogram: () => svg(card([[1,0,1],[1,1,1],[0,1,0]].map((rw,y)=>rw.map((v,x)=>`<rect x="${30+x*20}" y="${30+y*20}" width="19" height="19" fill="${v?'#2a2118':'#fffaf0'}" stroke="#8b7a5a"/>`).join('')).join('') + t('1 1', 20, 44, 9, K, 800) + t('3', 20, 64, 9, K, 800) + t('1', 20, 84, 9, K, 800))),
     futoshiki: () => svg(card([0,1,2].map(y=>[0,1,2].map(x=>`<rect x="${24+x*22}" y="${24+y*22}" width="20" height="20" rx="3" fill="#fffaf0" stroke="#8b7a5a"/>`+t(String(((x+y)%3)+1),34+x*22,39+y*22,13,B,800)).join('')).join('') + t('<', 56, 38, 12, R, 800) + t('>', 78, 82, 12, R, 800) + t('∨', 34, 62, 11, R, 800))),
     numfill: () => svg(grid(['4821', '7.0.', '3915', '.6..'])),
@@ -4357,8 +4429,8 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '134 · Nov 28';
+save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights');
+const APP_VERSION = '135 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4426,7 +4498,7 @@ function resumeCase(c) {
 function leavePuzzle(fn) { saveCase(); stopTimer(); fn(); }
 function ago(ts) { const s = (Date.now() - ts) / 1000; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; }
 
-const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill','pyramid','magic','signs'],['logic','killer','boxcode','codedoku','liars','casefile','lights','nonogram','futoshiki']];
+const CAT_IDS = [['password','wordsearch','wordcolumns','fillin','wacky','lastlines','namesong','anagramquote','wordladder'],['crypto','plus','interception','spy','codeword','cryptologic','hiddenword','morse','phonepad'],['loginumber','crosscount','wordcount','cryptoku','mastermind','numfill','pyramid','magic','signs'],['logic','killer','boxcode','codedoku','liars','casefile','minefield','nonogram','futoshiki']];
 function setCat(id) { const i = CAT_IDS.findIndex(l => l.includes(id)); if (i >= 0) document.documentElement.dataset.cat = i + 1; else delete document.documentElement.dataset.cat; }
 let homeY = 0;   // where the home page was scrolled to when it was left
 const onHome = () => !!document.querySelector('header.top.home');
@@ -4455,7 +4527,7 @@ function showHome() {
     { n: 'Words', d: 'Letters, names and phrases', ids: ['password', 'wordsearch', 'wordcolumns', 'fillin', 'wacky', 'lastlines', 'namesong', 'anagramquote', 'wordladder'] },
     { n: 'Codes and Ciphers', d: 'Crack the secret messages', ids: ['crypto', 'plus', 'interception', 'spy', 'codeword', 'cryptologic', 'hiddenword', 'morse', 'phonepad'] },
     { n: 'Numbers and Math', d: 'Digits, sums and sudoku', ids: ['loginumber', 'crosscount', 'wordcount', 'cryptoku', 'mastermind', 'numfill', 'pyramid', 'magic', 'signs'] },
-    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile', 'lights', 'nonogram', 'futoshiki'] },
+    { n: 'Logic and Deduction', d: 'Reason your way to the answer', ids: ['logic', 'killer', 'boxcode', 'codedoku', 'liars', 'casefile', 'minefield', 'nonogram', 'futoshiki'] },
   ];
   const seen = new Set(), secs = [];
   const byName = (x, y) => x.name.localeCompare(y.name);
@@ -4574,7 +4646,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'lights', 'nonogram', 'futoshiki'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'minefield', 'nonogram', 'futoshiki'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
