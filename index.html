@@ -587,6 +587,9 @@ html.dark .figrid .xc.blk{background:#fff}
 .lgcol .lggrid.pin{position:sticky;top:0;z-index:3}
 
 .ws{position:relative}.ws .wsov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}.ws .wc{position:relative;z-index:1}html.dark .ws .wsov{opacity:.7}
+
+.eqs li,.vchip,.ct,.cc2 .cb,.mmhead,.keys button{font-variant-numeric:slashed-zero;font-feature-settings:'zero'}
+.eqs li .lt{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.5px}.vchip b,.cc2 .cb{font-family:Georgia,'Times New Roman',serif}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1645,7 +1648,7 @@ MODULES.push({
     function check() { if (G.letters.every(l => val[l] === G.v[l])) { word.classList.add('solved'); ctx.win({ note: 'The word was ' + G.word + '.' }); } }
     render();
     return {
-      node: h('div', {}, h('ul', { class: 'eqs' }, G.clues.map(t => h('li', { text: t }))), chipRow, h('div', { class: 'mmhead', text: 'Decode this' }), word),
+      node: h('div', {}, h('ul', { class: 'eqs' }, G.clues.map(t => h('li', {}, ...[...t].map(ch => /[A-Z]/.test(ch) ? h('span', { class: 'lt', text: ch }) : ch)))), chipRow, h('div', { class: 'mmhead', text: 'Decode this' }), word),
       keys: DIGIT_KEYS,
       onKey(k) {
         showBad = live();
@@ -4447,7 +4450,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '149 · Nov 29';
+const APP_VERSION = '150 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
