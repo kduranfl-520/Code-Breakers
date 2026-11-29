@@ -562,6 +562,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .ngrc .ngpill{margin:0 1px}
 .ngmodes{flex-wrap:wrap}
 .ngmode{min-width:0}
+.lgstory{font-size:13px;line-height:1.35;background:rgba(200,160,60,.14);border:1px solid #b9a06a;border-radius:10px;padding:6px 9px;margin-bottom:8px;color:#4a3a1e}.lgstory b{color:#7a4a10;font-family:Georgia,serif}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -977,6 +978,17 @@ const LG_NAMES = ['Arthur', 'Cedric', 'Desmond', 'Gerald', 'Hugo', 'Julian', 'Ma
 const LG_PROF = ['architect', 'dentist', 'engineer', 'lawyer', 'pilot', 'baker', 'chemist', 'banker', 'florist', 'surgeon', 'tailor', 'jeweler'];
 const LG_TOWN = ['Harlow', 'Ashby', 'Kelso', 'Marlow', 'Dunmore', 'Redhill', 'Staines', 'Ludlow', 'Penrith', 'Wells'];
 
+
+const LG_CASES = [
+  { t: 'The Missing Diamond', intro: 'The Blue Star diamond vanished from its glass case during the charity gala, and the lights only flickered for a moment.', end: 'was seen slipping a velvet pouch into a coat during the toast.' },
+  { t: 'The Stolen Recipe', intro: 'The prize-winning recipe disappeared from the locked kitchen minutes before the village bake-off judging began.', end: 'left flour-dusted fingerprints on the empty recipe box.' },
+  { t: 'The Forged Painting', intro: 'The gallery has just learned that the painting on its wall is a fake, and the real one left the building last night.', end: 'was the only one with a key to the back loading door.' },
+  { t: 'The Silent Alarm', intro: 'The bank vault was emptied over the weekend and the alarm never made a sound.', end: 'was caught on camera disabling the alarm panel.' },
+  { t: 'The Midnight Train', intro: 'A diplomat\'s briefcase was swapped for an identical one somewhere between the second and third stops of the night train.', end: 'carried the matching briefcase off the platform at dawn.' },
+  { t: 'The Locked Library', intro: 'A rare manuscript is missing from the library\'s locked reading room, and the door was bolted from the inside.', end: 'left a torn page tucked inside a coat pocket.' },
+  { t: 'The Vanishing Violin', intro: 'The orchestra\'s priceless violin disappeared during the interval, case and all.', end: 'was spotted carrying a case that was too heavy to be empty.' },
+  { t: 'The Lighthouse Letters', intro: 'Three secret letters were taken from the old lighthouse keeper\'s desk the night the storm knocked out the power.', end: 'was found with wet boots and a fresh wax seal on one sleeve.' }
+];
 function lgPerms(n) {
   const out = [], a = [];
   (function rec(used) {
@@ -1064,7 +1076,7 @@ function genLogic(seed, diff) {
 MODULES.push({
   id: 'logic', name: 'The Suspect List', badge: '✕ ●',
   desc: 'Logic grid: match suspects to clues',
-  how: 'Use the clues to match every suspect to their profession, town (and age). Tap a square once for ✕ (not a match), twice for ● (a match). A ● automatically crosses out the rest of its row and column. Tap a clue to cross it off once you have used it. Fill in every match to close the case.',
+  how: 'Use the clues to match every suspect to their profession, town (and age). Tap a square once for ✕ (not a match), twice for ● (a match). A ● automatically crosses out the rest of its row and column. Tap a clue to cross it off once you have used it. The story at the top has a tip from the inspector: once the grid is solved, it tells you who is guilty. Fill in every match to close the case.',
   create(seed, level, ctx, diff) {
     let G, s = seed;
     for (let k = 0; k < 8; k++) { G = genLogic(s, diff); if (G.ok) break; s += 977; }
@@ -1093,6 +1105,13 @@ MODULES.push({
         table.append(tr);
       }
     }
+    const sr = rngFrom(s * 31 + 7), cs = pick(LG_CASES, sr), cul = Math.floor(sr() * n);
+    const pi = cats.findIndex(c => c.k === 'prof'), ti = cats.findIndex(c => c.k === 'town');
+    const entOf = (c, i) => { const e = sol[0][i]; return cats[c].items[sol[c].indexOf(e)]; };
+    const culProf = entOf(pi, cul), culTown = ti >= 0 ? entOf(ti, cul) : null;
+    const culName = cats[0].items[cul];
+    const story = h('div', { class: 'lgstory' }, h('b', { text: cs.t }), h('span', { text: ' ' + cs.intro + ' ' + n + ' suspects were questioned. The inspector\'s tip: the guilty one is matched with “' + culProf + '”.' }));
+    const winCase = () => ctx.win({ note: 'Case closed! ' + culName + ' (' + culProf + (culTown ? ', ' + culTown : '') + ') ' + cs.end });
     let showBad = live();
     function auto(rc, ri, cc, ci) {
       for (let j = 0; j < n; j++) {
@@ -1115,20 +1134,20 @@ MODULES.push({
     function cycle(rc, ri, cc, ci) {
       showBad = live();
       const k = key(rc, ri, cc, ci); marks[k] = ((marks[k] || 0) + 1) % 3;
-      render(); if (won()) ctx.win();
+      render(); if (won()) winCase();
     }
     render();
     const clueBox = h('ol', { class: 'clues' }, G.clues.map(t => h('li', { text: t, onclick: ev => ev.currentTarget.classList.toggle('done') })));
     const intro = h('div', { class: 'lgintro', text: 'Five minutes to close the case. ' + cats.map(c => c.t.toLowerCase()).join(', ') + '.' });
     return {
-      node: h('div', { class: 'lgwrap' }, clueBox, h('div', { class: 'scrollx' }, table)),
+      node: h('div', { class: 'lgwrap' }, story, clueBox, h('div', { class: 'scrollx' }, table)),
       keys: null,
       hint() {
         const t = cellEls.find(({ rc, ri, cc, ci }) => truth(rc, ri, cc, ci) && marks[key(rc, ri, cc, ci)] !== 2);
-        if (!t) return false; marks[key(t.rc, t.ri, t.cc, t.ci)] = 2; render(); if (won()) ctx.win(); return true;
+        if (!t) return false; marks[key(t.rc, t.ri, t.cc, t.ci)] = 2; render(); if (won()) winCase(); return true;
       },
       check() { showBad = true; render(); },
-      solve() { cellEls.forEach(({ rc, ri, cc, ci }) => marks[key(rc, ri, cc, ci)] = truth(rc, ri, cc, ci) ? 2 : 0); render(); if (won()) ctx.win(); },
+      solve() { cellEls.forEach(({ rc, ri, cc, ci }) => marks[key(rc, ri, cc, ci)] = truth(rc, ri, cc, ci) ? 2 : 0); render(); if (won()) winCase(); },
     };
   },
 });
@@ -4253,7 +4272,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '122 · Nov 28';
+const APP_VERSION = '123 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
