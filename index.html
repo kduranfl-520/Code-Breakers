@@ -2251,31 +2251,76 @@ MODULES.push({
 /* ---- Case File (match agents, covers and items to desks) ---- */
 const CF_ICS = [['●', '#9b4474'], ['▲', '#2f6f7e'], ['◆', '#8a6425'], ['■', '#3f5fa8']];
 const CF_THEMES = [
-  { name: 'Spy Ring', unit: 'desk', attrs: [
-    { h: 'AGENT', v: ['Ace Monroe', 'Blake Hart', 'Cleo Voss', 'Dax Rivera', 'Eve Lindqvist', 'Finn Okoro'], t: v => v },
-    { h: 'COVER', v: ['baker', 'pilot', 'tailor', 'florist', 'waiter', 'diver'], t: v => 'the ' + v },
-    { h: 'CARRIES', v: ['umbrella', 'briefcase', 'camera', 'violin case', 'lantern', 'newspaper'], t: v => 'whoever carries the ' + v },
-    { h: 'DRINK', v: ['tea', 'espresso', 'cocoa', 'lemonade', 'whiskey', 'soda'], t: v => 'whoever is drinking ' + v }] },
-  { name: 'Midnight Casino', unit: 'room', attrs: [
-    { h: 'PLAYER', v: ['Bianca Reymond', 'Cordelia Frost', 'Dmitri Vale', 'Esme Laurent', 'Felix Brandt', 'Gwen Ashby'], t: v => v },
-    { h: 'PLAYING', v: ['poker', 'roulette', 'blackjack', 'baccarat', 'craps', 'keno'], t: v => 'the ' + v + ' player' },
-    { h: 'CHIP COLOR', v: ['ivory', 'silver', 'crimson', 'emerald', 'gold', 'onyx'], t: v => 'whoever stacked the ' + v + ' chips' },
-    { h: 'APERITIF', v: ['negroni', 'martini', 'spritz', 'sherry', 'vermouth', 'campari'], t: v => 'the player drinking the ' + v }] },
-  { name: 'The Late Shift', unit: 'desk', attrs: [
-    { h: 'EMPLOYEE', v: ['Quentin Ash', 'Rosa Delgado', 'Umar Haddad', 'Zoe Park', 'Maya Chen', 'Leo Brandt'], t: v => v },
-    { h: 'DEPARTMENT', v: ['facilities', 'research', 'sales', 'security', 'legal', 'payroll'], t: v => 'the employee from ' + v },
-    { h: 'LUNCH', v: ['sandwich', 'salad', 'soup', 'noodles', 'burrito', 'pizza'], t: v => 'whoever ate the ' + v },
-    { h: 'DRINK', v: ['hot chocolate', 'coffee', 'green tea', 'cola', 'juice', 'water'], t: v => 'the employee with the ' + v }] },
-  { name: 'Night Train', unit: 'compartment', attrs: [
+  { name: 'The Final Curtain at the Lyceum', noun: 'performer', unit: 'dressing room', walk: 'corridor',
+    intro: 'The house lights came up on an empty jewel case and a company of performers who can all cry on cue. Each waited out the search in a separate dressing room. Walk the corridor and place them, door by door.',
+    attrs: [
+    { h: 'PERFORMER', v: ['Serafina Locke', 'Della Fontaine', 'Lucien Beaumont', 'Odette Marsh', 'Rufus Penhallow', 'Tilda Vance'], t: v => v },
+    { h: 'COSTUME', v: ['pirate', 'ghost', 'harlequin', 'jester', 'queen', 'swan'], t: v => 'the performer dressed as the ' + v },
+    { h: 'PROP CARRIED', v: ['ivory comb', 'brass key', 'paper fan', 'candlestick', 'music box', 'silk scarf'], t: v => 'whoever carried the ' + v },
+    { h: 'LAST CUE HEARD', v: ['overture', 'mad scene', 'chorus march', 'curtain call', 'intermission bell', 'finale'], t: v => 'whoever last heard the ' + v }] },
+  { name: 'The Blackwood Manor Affair', noun: 'guest', unit: 'room', walk: 'great hall',
+    intro: 'A storm, a sealed manor, and a missing heirloom. Each guest spent the evening in a different room along the great hall. Work out who was where, and with what.',
+    attrs: [
+    { h: 'GUEST', v: ['Ava Sterling', 'Ivo Blackwood', 'Clara Voss', 'Lavinia Crane', 'Hollis Tate', 'Edmund Pryce'], t: v => v },
+    { h: 'DRINK', v: ['absinthe', 'port', 'earl grey', 'chamomile', 'brandy', 'sherry'], t: v => 'the guest drinking ' + v },
+    { h: 'ITEM', v: ['riding crop', 'silver flask', 'cigar case', 'silk gloves', 'opera glasses', 'pocket watch'], t: v => 'the guest carrying the ' + v },
+    { h: 'MUSIC HEARD', v: ['waltz', 'nocturne', 'sonata', 'minuet', 'polka', 'lullaby'], t: v => 'whoever heard the ' + v }] },
+  { name: 'The Spoiled Vintage at Château Mirabel', noun: 'vintner', unit: 'cellar vault', walk: 'chalk tunnel',
+    intro: 'A cask of the estate\'s finest vintage was drained and switched the night before the auction. Each vintner worked alone in a different cellar vault along the chalk tunnel. Work the tunnel, vault by vault.',
+    attrs: [
+    { h: 'VINTNER', v: ['Marco Bellini', 'Amélie Mirabel', 'Henri Faure', 'Isabeau Roux', 'Teodor Brandt', 'Nina Castellan'], t: v => v },
+    { h: 'BLENDING', v: ['zinfandel', 'riesling', 'merlot', 'malbec', 'syrah', 'pinot noir'], t: v => 'the vintner blending the ' + v },
+    { h: 'USING', v: ['tasting pipette', 'oak funnel', 'copper ladle', 'cork press', 'wax seal', 'brass tap'], t: v => 'the vintner using the ' + v },
+    { h: 'BARREL OF', v: ['chestnut', 'acacia', 'cherry', 'French oak', 'walnut', 'cedar'], t: v => 'whoever worked at the ' + v + ' barrel' }] },
+  { name: 'The Stolen Star Chart at the Observatory', noun: 'astronomer', unit: 'observing dome', walk: 'ridge path',
+    intro: 'The only chart of a newly found comet vanished during a clear, cold night. Each astronomer was alone in a different observing dome along the ridge path. Walk the path and place them dome by dome.',
+    attrs: [
+    { h: 'ASTRONOMER', v: ['Iris Calloway', 'Tobias Venn', 'Mirela Dragan', 'Julian Okafor', 'Petra Lindgren', 'Anselm Ward'], t: v => v },
+    { h: 'WATCHING', v: ['Jupiter', 'the Pleiades', 'a comet', 'Saturn', 'the Orion nebula', 'a meteor shower'], t: v => 'whoever was watching ' + v },
+    { h: 'INSTRUMENT', v: ['refractor', 'reflector', 'spectroscope', 'star globe', 'sextant', 'astrolabe'], t: v => 'whoever used the ' + v },
+    { h: 'HOT DRINK', v: ['cocoa', 'black tea', 'coffee', 'mulled cider', 'chai', 'broth'], t: v => 'whoever sipped ' + v }] },
+  { name: 'The Missing Recipe at Bellamy\'s Bakery', noun: 'baker', unit: 'oven station', walk: 'baking line',
+    intro: 'The family\'s secret brioche recipe disappeared from the flour-dusted counter before dawn. Each baker was busy at a different oven station along the baking line. Work down the line, station by station.',
+    attrs: [
+    { h: 'BAKER', v: ['Gus Bellamy', 'Rosalind Pike', 'Anton Moreau', 'Delphine Aubry', 'Kit Hargrove', 'Pilar Santos'], t: v => v },
+    { h: 'BAKING', v: ['brioche', 'sourdough', 'baguettes', 'eclairs', 'scones', 'pretzels'], t: v => 'the baker making ' + v },
+    { h: 'TOOL', v: ['dough scraper', 'rolling pin', 'piping bag', 'wooden peel', 'sifter', 'whisk'], t: v => 'whoever used the ' + v },
+    { h: 'APRON', v: ['red', 'striped', 'floral', 'navy', 'yellow', 'plaid'], t: v => 'whoever wore the ' + v + ' apron' }] },
+  { name: 'The Silent Alarm at the Museum', noun: 'night guard', unit: 'gallery', walk: 'east wing',
+    intro: 'An alarm that never rang, and a painting that was gone by morning. Each night guard patrolled a different gallery along the east wing. Walk the wing and place them, gallery by gallery.',
+    attrs: [
+    { h: 'GUARD', v: ['Dennis Okoro', 'Marguerite Lowe', 'Stanley Pruitt', 'Yuki Tanabe', 'Beatrix Holm', 'Caleb Ferris'], t: v => v },
+    { h: 'GUARDING', v: ['sculptures', 'armor', 'tapestries', 'fossils', 'portraits', 'coins'], t: v => 'the guard watching over the ' + v },
+    { h: 'CARRYING', v: ['flashlight', 'radio', 'ring of keys', 'thermos', 'clipboard', 'whistle'], t: v => 'whoever carried the ' + v },
+    { h: 'SNACK', v: ['pretzels', 'apples', 'cheese sandwich', 'peanuts', 'shortbread', 'grapes'], t: v => 'whoever snacked on ' + v }] },
+  { name: 'The Poisoned Pen at the Writers\' Retreat', noun: 'writer', unit: 'cabin', walk: 'lakeside path',
+    intro: 'A manuscript turned up with its last chapter torn out, and every writer swears they were typing all night. Each stayed alone in a different cabin along the lakeside path. Walk the path, cabin by cabin.',
+    attrs: [
+    { h: 'WRITER', v: ['Cordelia Finch', 'Maxim Orlov', 'Hazel Underhill', 'Rafael Quill', 'Winifred Ames', 'Barnaby Reed'], t: v => v },
+    { h: 'WRITING', v: ['a mystery', 'a western', 'a romance', 'a ghost story', 'a memoir', 'poetry'], t: v => 'whoever was writing ' + v },
+    { h: 'TYPING ON', v: ['an old Remington', 'a green laptop', 'a pink typewriter', 'a tablet', 'a notebook', 'a fountain pen'], t: v => 'whoever was working with ' + v },
+    { h: 'FUELED BY', v: ['black coffee', 'peppermint tea', 'ginger biscuits', 'dark chocolate', 'toast and jam', 'cold lemonade'], t: v => 'whoever was fueled by ' + v }] },
+  { name: 'The Vanished Violin on the Night Express', noun: 'passenger', unit: 'compartment', walk: 'train corridor',
+    intro: 'A priceless violin was missing from the luggage car when the night express reached the border. Each passenger rode alone in a different compartment along the corridor. Work down the train, compartment by compartment.',
+    attrs: [
     { h: 'PASSENGER', v: ['Ines Calder', 'Jonas Pike', 'Kira Novak', 'Luca Moretti', 'Nora Whitfield', 'Omar Sayed'], t: v => v },
-    { h: 'JOB', v: ['doctor', 'violinist', 'painter', 'banker', 'chef', 'professor'], t: v => 'the ' + v },
-    { h: 'LUGGAGE', v: ['trunk', 'hatbox', 'satchel', 'suitcase', 'crate', 'portfolio'], t: v => 'whoever has the ' + v },
-    { h: 'SNACK', v: ['biscuits', 'oranges', 'chocolate', 'sandwiches', 'pastries', 'almonds'], t: v => 'whoever is eating the ' + v }] },
-  { name: 'Manor Weekend', unit: 'bedroom', attrs: [
-    { h: 'GUEST', v: ['Lady Ashford', 'Major Pryce', 'Doctor Wren', 'Miss Calloway', 'Colonel Thorne', 'Reverend Hale'], t: v => v },
-    { h: 'HOBBY', v: ['chess', 'archery', 'painting', 'birdwatching', 'gardening', 'fencing'], t: v => 'the guest who loves ' + v },
-    { h: 'GIFT', v: ['clock', 'brooch', 'telescope', 'snuffbox', 'vase', 'fan'], t: v => 'whoever brought the ' + v },
-    { h: 'DESSERT', v: ['trifle', 'tart', 'pudding', 'sorbet', 'cake', 'custard'], t: v => 'whoever ordered the ' + v }] },
+    { h: 'TRAVELING AS', v: ['a doctor', 'a painter', 'a banker', 'a chef', 'a professor', 'a magician'], t: v => 'the passenger traveling as ' + v },
+    { h: 'LUGGAGE', v: ['trunk', 'hatbox', 'satchel', 'suitcase', 'crate', 'portfolio'], t: v => 'whoever owned the ' + v },
+    { h: 'BOUND FOR', v: ['Vienna', 'Prague', 'Lisbon', 'Budapest', 'Zurich', 'Venice'], t: v => 'whoever was bound for ' + v }] },
+  { name: 'The Dimmed Lamp at Gull Rock Lighthouse', noun: 'keeper', unit: 'cottage', walk: 'cliff road',
+    intro: 'The great lamp went dark for an hour and a ship nearly struck the rocks. Each keeper was at home in a different cottage along the cliff road. Walk the road and place them, cottage by cottage.',
+    attrs: [
+    { h: 'KEEPER', v: ['Angus Moray', 'Elspeth Gray', 'Tomas Reyes', 'Wilhelmina Boyd', 'Cyrus Hale', 'Maren Dahl'], t: v => v },
+    { h: 'BOAT', v: ['cutter', 'dinghy', 'schooner', 'trawler', 'ferry', 'sloop'], t: v => 'the keeper with the ' + v },
+    { h: 'SUPPER', v: ['fish stew', 'oatcakes', 'crab pie', 'mussels', 'smoked haddock', 'seaweed soup'], t: v => 'whoever ate ' + v },
+    { h: 'SIGNAL FLAG', v: ['red', 'yellow', 'blue', 'green', 'white', 'checkered'], t: v => 'whoever flew the ' + v + ' flag' }] },
+  { name: 'The Wilted Prize at the Botanical Garden', noun: 'botanist', unit: 'glasshouse bay', walk: 'glasshouse',
+    intro: 'The rarest orchid in the collection wilted overnight, and someone tampered with its misting line. Each botanist was working in a different glasshouse bay. Work the length of the glasshouse, bay by bay.',
+    attrs: [
+    { h: 'BOTANIST', v: ['Verity Lang', 'Desmond Achebe', 'Saoirse Quinn', 'Felix Ortega', 'Ottoline Frye', 'Harlan Webb'], t: v => v },
+    { h: 'TENDING', v: ['orchids', 'ferns', 'cacti', 'lilies', 'bonsai', 'orange trees'], t: v => 'the botanist tending the ' + v },
+    { h: 'TOOL', v: ['pruning shears', 'misting can', 'trowel', 'grafting knife', 'seed tray', 'twine'], t: v => 'whoever used the ' + v },
+    { h: 'GLOVES', v: ['yellow', 'green', 'canvas', 'leather', 'white', 'rubber'], t: v => 'whoever wore the ' + v + ' gloves' }] },
 ];
 const CF_CHAR_FANDOMS = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
 const CF_ANIMAL_THEMES = ['zoo', 'birds', 'dogs', 'dinos', 'ocean'];
@@ -2394,11 +2439,11 @@ function cfGen(r, n, m, diff) {
 MODULES.push({
   id: 'casefile', name: 'Case File', badge: '▤',
   desc: 'Match agents, covers and items to desks',
-  how: 'Each numbered card is a spot in a row, and every spot has one value in each column. Every value is used once, and the case themes change from puzzle to puzzle. Use the case notes to work out who sat where. Tap a slot, then tap a value to place it. Tap Clear to empty a slot. Tap a clue to cross it off. There is only one answer that fits every clue. Higher levels have more desks and more indirect clues.',
+  how: 'Each numbered card is a spot in a row, and every spot has one value in each column. Every value is used once, and each puzzle is a new little story. Use the case notes to work out who sat where. Tap a slot, then tap a value to place it. Tap Clear to empty a slot. Tap a clue to cross it off. There is only one answer that fits every clue. Higher levels have more desks and more indirect clues.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [3, 4, 4, 5, 5][diff], m = [2, 3, 3, 3, 4][diff];
-    const th = (typeof cur !== 'undefined' && cur && cfFandomTheme(cur.theme, r)) || pick(CF_THEMES, r), CA = th.attrs.map((A, i) => Object.assign({ ic: CF_ICS[i][0], col: CF_ICS[i][1] }, A)), U = th.unit;
+    const th = pick(CF_THEMES, r), CA = th.attrs.map((A, i) => Object.assign({ ic: CF_ICS[i][0], col: CF_ICS[i][1] }, A)), U = th.unit;
     const G = cfGen(r, n, m, diff);
     const names = CA.slice(0, m).map(A => shuffle(A.v.slice(), r).slice(0, n));
     // sol[a][v] = desk of value index v of attribute a, where value index refers to names[a][v]
@@ -2454,7 +2499,7 @@ MODULES.push({
     function check() { if (val.every((row, a) => row.every((v, d) => v === want[a][d]))) ctx.win({ note: 'Case closed.' }); }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'kstick cfstick' }, h('div', { class: 'theme', text: 'Case: ' + th.name + '. Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank), h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
+      node: h('div', {}, h('div', { class: 'lgstory' }, h('b', { text: th.name + ' — the ' + names[0][0].split(' ').pop() + ' file. ' }), h('span', { text: th.intro + ' The file names ' + n + ' ' + th.noun + 's; ' + names[0][0] + '\'s statement sits on top of the pile.' })), h('div', { class: 'kstick cfstick' }, h('div', { class: 'theme', text: 'Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank), h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
       keys: null, noPad: true, scrolls: true, onKey() {},
       hint() {
         for (let d = 0; d < n; d++) for (let a = 0; a < m; a++) if (val[a][d] !== want[a][d]) {
@@ -2469,15 +2514,16 @@ MODULES.push({
   },
 });
 function cfTextN(c, E, U) {
+  const P = U.endsWith('y') ? U.slice(0, -1) + 'ies' : U + 's';
   switch (c.k) {
     case 'same': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' are the same person.';
     case 'diff': return cfCap(E(c.x)) + ' is not ' + E(c.y) + '.';
-    case 'pos': return cfCap(E(c.x)) + ' was at ' + U + ' ' + (c.p + 1) + '.';
-    case 'imm': return cfCap(E(c.x)) + ' was at the ' + U + ' right before ' + E(c.y) + '.';
-    case 'left': return cfCap(E(c.x)) + ' was somewhere before ' + E(c.y) + ' down the row.';
-    case 'next': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' were at neighboring ' + (U === 'bedroom' ? 'bedrooms' : U + 's') + '.';
-    case 'end': return cfCap(E(c.x)) + ' was at one of the two end ' + (U === 'bedroom' ? 'bedrooms' : U + 's') + '.';
-    case 'ne': return cfCap(E(c.x)) + ' was not at either end.';
+    case 'pos': return cfCap(E(c.x)) + ' was in ' + U + ' ' + (c.p + 1) + '.';
+    case 'imm': return cfCap(E(c.x)) + ' was in the ' + U + ' right before ' + E(c.y) + '.';
+    case 'left': return cfCap(E(c.x)) + ' was somewhere before ' + E(c.y) + ' along the row.';
+    case 'next': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' were in neighboring ' + P + '.';
+    case 'end': return cfCap(E(c.x)) + ' was in one of the two end ' + P + '.';
+    case 'ne': return cfCap(E(c.x)) + ' was not in either end ' + U + '.';
     case 'btw': return cfCap(E(c.x)) + ' was somewhere between ' + E(c.y) + ' and ' + E(c.z) + '.';
   }
 }
@@ -4451,7 +4497,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '152 · Nov 29';
+const APP_VERSION = '153 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4673,7 +4719,7 @@ function startPuzzle(m, opts) {
   setCat(m.id);
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
-  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'mosaic', 'nonogram', 'futoshiki'];
+  const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'mosaic', 'nonogram', 'futoshiki', 'casefile'];
   const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
