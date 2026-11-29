@@ -583,6 +583,8 @@ html.dark .figrid .xc.blk{background:#fff}
 .mzc{width:var(--mfs);height:var(--mfs);display:flex;align-items:center;justify-content:center;border-radius:5px;background:#fffaf0;border:2px solid #8b7a5a;font:800 clamp(15px,4.4vw,22px) Georgia,serif;color:#2a2118;cursor:pointer}
 .mzc.f{background:#2a2118;color:#fff;border-color:#2a2118}.mzc.x{background:#e4dcc6;color:#8b7a5a}
 .mzc.good{color:#1b8a3a;box-shadow:inset 0 0 0 2px #2e9e4f}.mzc.f.good{color:#8dffa8}.mzc.badc{color:#d64541;box-shadow:inset 0 0 0 2px #d64541}.mzc.f.badc{color:#ff9d96}
+.lgcol.lgrow{display:flex;gap:12px;align-items:flex-start}.lgcol.lgrow .lggrid{flex:none;max-width:60%}.lgcol.lgrow .lgside{flex:1;min-width:0}
+.lgcol .lggrid.pin{position:sticky;top:0;z-index:3}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -1159,21 +1161,23 @@ MODULES.push({
     render();
     const clueBox = h('ol', { class: 'clues' }, G.clues.map(t => h('li', { text: t, onclick: ev => ev.currentTarget.classList.toggle('done') })));
     const intro = h('div', { class: 'lgintro', text: 'Five minutes to close the case. ' + cats.map(c => c.t.toLowerCase()).join(', ') + '.' });
-    const gridBox = h('div', { class: 'kstick lggrid' }, h('div', { class: 'scrollx' }, table));
-    const node = h('div', { class: 'lgcol' }, gridBox, story, clueBox);
-    function layout() {   // the grid stays big and pinned at the top; the clues scroll underneath it
+    const gridBox = h('div', { class: 'kstick lggrid pin' }, h('div', { class: 'scrollx' }, table));
+    const side = h('div', { class: 'lgside' }, story, clueBox);
+    const node = h('div', { class: 'lgcol' }, gridBox, side);
+    function layout() {   // the grid is always on screen: beside the clues on wide screens, pinned above them on narrow ones
       const wrap = node.closest('.pwrap'); if (!wrap || !node.isConnected) return;
-      gridBox.style.zoom = 1; gridBox.classList.add('pin');
-      const H = wrap.clientHeight, W = wrap.clientWidth, gh = gridBox.offsetHeight, gw = table.offsetWidth; if (!gh || !gw) return;
-      let z = Math.min((H - 120) / gh, (W - 10) / gw, 1.6);
-      if (z < 0.8) { z = Math.min(0.8, (W - 10) / gw); gridBox.classList.remove('pin'); }   // small screens: no room to pin
-      gridBox.style.zoom = Math.max(0.55, z);
+      gridBox.style.zoom = 1;
+      const H = wrap.clientHeight, W = wrap.clientWidth, wide = W >= 700;
+      node.classList.toggle('lgrow', wide);
+      const gh = gridBox.offsetHeight, gw = table.offsetWidth; if (!gh || !gw) return;
+      let z = wide ? Math.min((H - 12) / gh, (W * 0.56) / gw, 1.6) : Math.min((H * 0.7) / gh, (W - 10) / gw, 1.6);
+      gridBox.style.zoom = Math.max(0.4, z);
     }
     [0, 120, 400, 1000].forEach(t => setTimeout(layout, t));
     if (typeof ResizeObserver !== 'undefined') setTimeout(() => { const w = node.closest('.pwrap'); if (w) new ResizeObserver(() => layout()).observe(w); }, 50);
     return {
       node, scrolls: true,
-      keys: null,
+      keys: { rows: [[]] }, onKey() {},
       hint() {
         const t = cellEls.find(({ rc, ri, cc, ci }) => truth(rc, ri, cc, ci) && marks[key(rc, ri, cc, ci)] !== 2);
         if (!t) return false; marks[key(t.rc, t.ri, t.cc, t.ci)] = 2; render(); if (won()) winCase(); return true;
@@ -4415,7 +4419,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '137 · Nov 28';
+const APP_VERSION = '138 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
