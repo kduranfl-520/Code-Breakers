@@ -2601,6 +2601,22 @@ function ngSolvable(g, n) {
   }
   return kn.every(r => r.every(v => v >= 0));
 }
+
+const NG_PICS = {
+  5: [['Heart', '.#.#.|#####|#####|.###.|..#..'], ['Tree', '..#..|.###.|#####|..#..|..#..'], ['House', '..#..|.###.|#####|#####|##.##'], ['Arrow', '..#..|.###.|#.#.#|..#..|..#..'], ['Cup', '#####|#...#|#...#|.###.|.###.'], ['Fish', '.....|.##.#|#####|.##.#|.....'], ['Plus sign', '..#..|..#..|#####|..#..|..#..'], ['Smiley face', '.#.#.|.#.#.|.....|#...#|.###.'], ['Diamond', '..#..|.###.|#####|.###.|..#..'], ['Sparkle', '#.#.#|.###.|#####|.###.|#.#.#']],
+  7: [['Heart', '.##.##.|#######|#######|#######|.#####.|..###..|...#...'], ['Mushroom', '..###..|.#####.|#######|#######|...#...|...#...|..###..'], ['Pine tree', '...#...|..###..|.#####.|#######|...#...|...#...|...#...'], ['House', '...#...|..###..|.#####.|#######|##.#.##|##.#.##|#######'], ['Cat face', '#.....#|##...##|#######|#.###.#|#######|.#####.|..###..'], ['Star', '...#...|...#...|#######|.#####.|..###..|.##.##.|.#...#.'], ['Umbrella', '.#####.|#######|#..#..#|...#...|...#...|...#...|..##...'], ['Flower', '..#.#..|.#####.|..###..|.#####.|..###..|...#...|...#...']],
+  8: [['Heart', '.##..##.|########|########|########|.######.|..####..|...##...|........'], ['House', '...##...|..####..|.######.|########|########|##.##.##|##.##.##|########'], ['Pine tree', '...##...|..####..|.######.|..####..|.######.|########|...##...|...##...'], ['Smiley face', '.######.|#......#|#.#..#.#|#......#|#.#..#.#|#..##..#|.#....#.|..####..'], ['Rocket', '...##...|..####..|..####..|..####..|.######.|.######.|##.##.##|...##...'], ['Star', '...##...|...##...|########|.######.|..####..|..####..|.##..##.|.#....#.'], ['Cat face', '#......#|##....##|########|#.####.#|########|########|.######.|..####..']],
+  10: [['Heart', '.###..###.|#########.|##########|##########|.########.|..######..|...####...|....##....|..........|..........'], ['Rocket', '....##....|...####...|...####...|...####...|..######..|..######..|.########.|##.####.##|...####...|....##....'], ['Pine tree', '....##....|...####...|..######..|...####...|..######..|.########.|##########|....##....|....##....|....##....'], ['House', '....##....|...####...|..######..|.########.|##########|##########|##.####.##|##.####.##|##.####.##|##########'], ['Star', '....##....|....##....|##########|.########.|..######..|..######..|.###..###.|.##....##.|##......##|#........#']]
+};
+function ngPic(n, r) {
+  const list = shuffle((NG_PICS[n] || []).slice(), r);
+  for (const [name, art] of list) {
+    const g = art.split('|').map(row => row.split('').map(c => c === '#' ? 1 : 0));
+    if (g.length !== n || g.some(row => row.length !== n)) continue;
+    if (ngSolvable(g, n)) return { name, g };
+  }
+  return null;
+}
 MODULES.push({
   id: 'nonogram', name: 'Nonogram', badge: '▨',
   desc: 'Number clues reveal a hidden picture',
@@ -2608,8 +2624,10 @@ MODULES.push({
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [5, 5, 7, 8, 10][diff];
-    let g = null;
-    for (let t = 0; t < 400; t++) {
+    let g = null, picName = null;
+    const pic = ngPic(n, r);
+    if (pic) { g = pic.g; picName = pic.name; }
+    for (let t = 0; !g && t < 400; t++) {
       const cand = ex$(n).map(() => ex$(n).map(() => r() < 0.58 ? 1 : 0));
       if (cand.some(row => !row.some(v => v)) || ex$(n).some(c => !cand.some(row => row[c]))) continue;
       if (ngSolvable(cand, n)) { g = cand; break; }
@@ -2628,7 +2646,7 @@ MODULES.push({
       cells.forEach((e, i) => { const v = st[i]; e.className = 'ngc' + (v === 1 ? ' f' : '') + (v === 2 ? ' x' : '') + (given.has(i) ? ' given' : '') + (showBad && v === 1 && !g[(i / n) | 0][i % n] ? ' bad' : ''); e.textContent = v === 2 ? '✕' : ''; });
       rc.forEach((e, i) => e.className = 'ngrc' + (rowOK(i) ? ' ok' : '')); cc.forEach((e, j) => e.className = 'ngcc' + (colOK(j) ? ' ok' : ''));
     }
-    function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: 'The picture is complete.' }); }
+    function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: picName ? 'The picture is ' + (/^[AEIOU]/.test(picName) ? 'an ' : 'a ') + picName.toLowerCase() + '!' : 'The picture is complete.' }); }
     render();
     return {
       node: h('div', {}, h('div', { class: 'theme', text: 'Numbers give the runs of filled squares in each line.' }), h('div', { class: 'ngmodes' }, mFill, mX), grid),
@@ -4171,7 +4189,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '120 · Nov 28';
+const APP_VERSION = '121 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
