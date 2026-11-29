@@ -4433,7 +4433,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '145 · Nov 28';
+const APP_VERSION = '146 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4893,7 +4893,8 @@ function win(extra) {
         h('small', { text: (hp || fp) ? 'Already taken from your total: ' + [hp ? '−' + hp + ' for ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : '', fp ? '−' + fp + ' for Pencil All' + (fills > 1 ? ' ×' + fills : '') : ''].filter(Boolean).join(', ') : 'No help used' }),
         h('small', { text: 'Total: ' + save.pts + ' pts' })),
       h('p', { class: 'small', text: fmt(cur.t) + (cur.hints ? ' · ' + cur.hints + ' hint' + (cur.hints > 1 ? 's' : '') : ' · no hints') }),
-      h('button', { class: 'btn big', text: 'Next puzzle', onclick: () => { ov.remove(); startPuzzle(m); } }),
+      h('button', { class: 'btn big', text: 'Next puzzle · ' + DIFFS[cur.diff], onclick: () => { ov.remove(); startPuzzle(m); } }),
+      cur.diff < DIFFS.length - 1 ? h('button', { class: 'btn big', text: 'Level up · ' + DIFFS[cur.diff + 1] + ' (+' + (BASEP(cur.diff + 1) - BASEP(cur.diff)) + ' pts)', onclick: () => { ov.remove(); save.diff[m.id] = cur.diff + 1; persist(); startPuzzle(m); } }) : null,
       h('button', { class: 'btn alt', text: 'Review the board', onclick: () => ov.remove() }),
       h('button', { class: 'btn alt', text: 'Back to puzzle list', onclick: () => { ov.remove(); showHome(); } })));
   document.body.append(ov);
