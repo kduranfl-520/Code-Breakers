@@ -2086,7 +2086,13 @@ MODULES.push({
 const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
 const PHONE = { A: '2', B: '22', C: '222', D: '3', E: '33', F: '333', G: '4', H: '44', I: '444', J: '5', K: '55', L: '555', M: '6', N: '66', O: '666', P: '7', Q: '77', R: '777', S: '7777', T: '8', U: '88', V: '888', W: '9', X: '99', Y: '999', Z: '9999' };
 function codeWords(r, n, lo, hi) {
-  const pool = [...new Set(CW_WORDS.concat(PC_WORDS, WC_W[4], WC_W[5]).map(w => w.toUpperCase().replace(/[^A-Z]/g, '')))].filter(w => w.length >= lo && w.length <= hi);
+  const clean = a => [...new Set(a.map(w => w.toUpperCase().replace(/[^A-Z]/g, '')))].filter(w => w.length >= lo && w.length <= hi);
+  let pool = clean(CW_WORDS.concat(PC_WORDS));
+  try {
+    const F = typeof cur !== 'undefined' && cur && FANDOMS[cur.theme];
+    if (F) { const own = clean((F.names + ' ' + F.places + ' ' + F.terms).split(/\s+/)); if (own.length >= n * 3) pool = own; }
+  } catch (e) {}   // themed words only, so the header theme is honest
+  if (pool.length < n * 3) pool = clean(CW_WORDS.concat(PC_WORDS, WC_W[4], WC_W[5]));
   return shuffle(pool, r).slice(0, n);
 }
 function codeRows(words, enc, diff) {
@@ -4433,7 +4439,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '146 · Nov 28';
+const APP_VERSION = '147 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
