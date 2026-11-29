@@ -2096,34 +2096,42 @@ function codeWords(r, n, lo, hi) {
   return shuffle(pool, r).slice(0, n);
 }
 function codeRows(words, enc, diff) {
-  return words.map((w, i) => ({ label: (i + 1) + '.', clue: [...w].map(enc).join('   '), prose: true, len: w.length, answer: w, free: diff >= 2, prefill: diff === 0 ? w[0] : null }));
+  // Hard and up: two words per line. Master: each line is also sent backwards (decode, then type it the right way round)
+  return words.map((w, i) => {
+    const parts = Array.isArray(w) ? w : [w], ans = parts.join('');
+    const enc1 = x => [...x].map(enc);
+    let clue = parts.map(p => enc1(p));
+    if (diff >= 4) clue = clue.slice().reverse().map(c => c.slice().reverse());
+    return { label: (i + 1) + '.', clue: clue.map(c => c.join('   ')).join('   |   '), prose: true, len: ans.length, answer: ans, free: diff >= 2, prefill: diff === 0 ? ans[0] : null };
+  });
 }
 function codeModule(o) {
   MODULES.push({
     id: o.id, name: o.name, badge: o.badge, desc: o.desc, how: o.how,
     create(seed, level, ctx, diff) {
       const r = rngFrom(seed);
-      const n = [4, 5, 6, 7, 8][diff], rg = [[3, 4], [4, 5], [5, 6], [6, 7], [7, 9]][diff];
-      const words = codeWords(r, n, rg[0], rg[1]);
+      const n = [4, 5, 6, 5, 5][diff], rg = [[3, 4], [4, 5], [5, 6], [3, 5], [3, 5]][diff];
+      let words = codeWords(r, diff >= 3 ? n * 2 : n, rg[0], rg[1]);
+      if (diff >= 3) words = Array.from({ length: n }, (_, i) => [words[i * 2], words[i * 2 + 1]]);
       const wr = WordRows(codeRows(words, o.enc, diff), ctx);
-      const head = h('div', { class: 'theme', text: o.head[Math.min(diff, 2)] });
-      return Object.assign(wr, { node: h('div', {}, head, h('div', { class: 'codeside' }, diff <= 1 ? o.chart() : null, diff <= 1 ? wr.node : h('div', { class: 'twocol' }, wr.node))), keys: ALPHA_KEYS });
+      const head = h('div', { class: 'theme', text: o.head[diff] });
+      return Object.assign(wr, { node: h('div', {}, head, h('div', { class: 'codeside' }, o.chart(), wr.node)), keys: ALPHA_KEYS });
     },
   });
 }
 codeModule({
   id: 'morse', name: 'Morse Decoder', badge: '• –',
   desc: 'Turn dots and dashes back into words',
-  how: 'Each line is a word sent in Morse code. A dot is a short signal and a dash is a long one, and wide gaps separate the letters. Decode every word and type it in. Easy and Medium show a chart of the code. Harder levels do not.',
-  head: ['Each word is in Morse code. The chart lists every letter. The first letter is filled in.', 'Each word is in Morse code. Use the chart to decode it.', 'Each word is in Morse code, and the chart is gone. Decode them from memory.'],
+  how: 'Each line is a word sent in Morse code. A dot is a short signal and a dash is a long one, and wide gaps separate the letters. Decode every word and type it in. The chart is always there. Harder levels put two words on a line, and Master sends each line backwards.',
+  head: ['Each word is in Morse code. The chart lists every letter. The first letter is filled in.', 'Each word is in Morse code. Use the chart to decode it.', 'Each word is in Morse code. No letter is filled in for you.', 'Two words on every line, split by a |. Type them together with no gap.', 'Two words on every line, and each line is sent BACKWARDS. Decode it, then type the words the right way round.'],
   enc: c => MORSE[c].replace(/\./g, '•').replace(/-/g, '–'),
   chart: () => h('div', { class: 'cchart' }, Object.keys(MORSE).map(c => h('div', { class: 'cch' }, h('b', { text: c }), h('span', { text: MORSE[c].replace(/\./g, '•').replace(/-/g, '–') })))),
 });
 codeModule({
   id: 'phonepad', name: 'Phone Pad Code', badge: '2=A',
   desc: 'Decode words typed on an old phone keypad',
-  how: 'Each word was typed on an old phone keypad. One digit is the first letter on that key, two of the same digit is the second letter, and so on. A gap separates one letter from the next. Decode every word and type it in. Easy and Medium show the keypad. Harder levels do not.',
-  head: ['Each word was typed on a phone keypad: the digit shows the key and how many times it repeats picks the letter. The first letter is filled in.', 'Each word was typed on a phone keypad. Use the keypad.', 'Each word was typed on a phone keypad, and the keypad is hidden. Decode them from memory.'],
+  how: 'Each word was typed on an old phone keypad. One digit is the first letter on that key, two of the same digit is the second letter, and so on. A gap separates one letter from the next. Decode every word and type it in. The keypad is always there. Harder levels put two words on a line, and Master sends each line backwards.',
+  head: ['Each word was typed on a phone keypad: the digit shows the key and how many times it repeats picks the letter. The first letter is filled in.', 'Each word was typed on a phone keypad. Use the keypad.', 'Each word was typed on a phone keypad. No letter is filled in for you.', 'Two words on every line, split by a |. Type them together with no gap.', 'Two words on every line, and each line was typed BACKWARDS. Decode it, then type the words the right way round.'],
   enc: c => PHONE[c],
   chart: () => h('div', { class: 'cchart kp' }, [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'], ['*', ''], ['0', ''], ['#', '']].map(([d, l]) => h('div', { class: 'cch' }, h('b', { text: d }), h('span', { text: l || '\u00a0' })))),
 });
@@ -4439,7 +4447,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '147 · Nov 29';
+const APP_VERSION = '148 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
