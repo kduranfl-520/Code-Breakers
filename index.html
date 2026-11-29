@@ -2381,7 +2381,7 @@ MODULES.push({
         const c = G.clues[i], ents = [c.x, c.y, c.z].filter(Boolean);
         const loc = val.map((row, a) => names[a].map((_, v) => row.indexOf(v)));
         const known = ents.every(e => loc[e.a][e.v] >= 0);
-        const res = known && showBad ? cfEval(c, loc) : null;
+        const res = known ? cfEval(c, loc) : null;
         li.classList.toggle('ok', res === true); li.classList.toggle('bad', res === false);
       });
       bank.textContent = '';
@@ -4358,7 +4358,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers');
-const APP_VERSION = '133 · Nov 28';
+const APP_VERSION = '134 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
