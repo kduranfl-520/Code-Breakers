@@ -550,6 +550,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .reward b{font-size:22px;color:var(--brass)}
 .reward small{opacity:.85}
 .rewbadge{font-weight:800;font-size:13px;color:var(--brass);margin-right:6px;white-space:nowrap}html[data-cat] .top:not(.home) .rewbadge{color:#ffe08a}#app.scribbling .top .rewbadge{display:none}
+.lsc{position:relative}.lsc.hintring{outline:5px solid #2b1a00;outline-offset:-5px;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff;animation:lshp 1s ease-in-out infinite;z-index:1}.lsc.hintring::after{content:'TAP';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#2b1a00}@keyframes lshp{50%{transform:scale(.92)}}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -2537,24 +2538,25 @@ function loSolve(n, st) {
 MODULES.push({
   id: 'lights', name: 'Light Switch', badge: '◉',
   desc: 'Switch every light off',
-  how: 'Tap a light to flip it and the lights directly above, below, left and right of it. Turn every light off to win. Plan your taps, because each one changes its neighbors. Higher levels have bigger grids and more lights on. Hint taps one light that is part of a solution.',
+  how: 'Tap a light to flip it and the lights directly above, below, left and right of it. Turn every light off to win. Plan your taps, because each one changes its neighbors. Higher levels have bigger grids and more lights on. Hint circles a light that is part of a solution; tap it yourself.',
   create(seed, level, ctx, diff) {
     const r = rngFrom(seed);
     const n = [3, 4, 5, 5, 6][diff], N = n * n, presses = [3, 5, 8, 12, 16][diff];
     const st = Array(N).fill(false);
     const flip = i => { const r0 = (i / n) | 0, c0 = i % n; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => { const rr = r0 + dr, cc = c0 + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) st[rr * n + cc] = !st[rr * n + cc]; }); };
     do { st.fill(false); shuffle(ex$(N), r).slice(0, presses).forEach(flip); } while (st.every(v => !v));
-    const cells = ex$(N).map(i => h('div', { class: 'lsc', onclick: () => { flip(i); render(); check(); } }));
+    const cells = ex$(N).map(i => h('div', { class: 'lsc', onclick: () => { hintAt = -1; flip(i); render(); check(); } }));
+    let hintAt = -1;
     const cnt = h('div', { class: 'lscount' });
-    function render() { cells.forEach((e, i) => e.className = 'lsc' + (st[i] ? ' on' : '')); cnt.textContent = 'Lights on: ' + st.filter(Boolean).length; }
+    function render() { cells.forEach((e, i) => e.className = 'lsc' + (st[i] ? ' on' : '') + (i === hintAt ? ' hintring' : '')); cnt.textContent = 'Lights on: ' + st.filter(Boolean).length; }
     function check() { if (st.every(v => !v)) ctx.win({ note: 'All lights are off.' }); }
     render();
     return {
       node: h('div', {}, h('div', { class: 'theme', text: 'Tap a light to flip it and its four neighbors. Turn them all off.' }), h('div', { class: 'lsgrid', style: 'grid-template-columns:repeat(' + n + ',1fr)' }, cells), cnt),
       keys: null, noPad: true, onKey() {},
-      hint() { const x = loSolve(n, st); if (!x) return false; const i = x.findIndex(v => v); if (i < 0) return false; flip(i); render(); check(); return true; },
+      hint() { const x = loSolve(n, st); if (!x) return false; const i = x.findIndex(v => v); if (i < 0) return false; hintAt = i; render(); return true; },
       check() { cnt.classList.add('flash'); setTimeout(() => cnt.classList.remove('flash'), 600); },
-      solve() { const x = loSolve(n, st); if (x) x.forEach((v, i) => { if (v) flip(i); }); render(); check(); },
+      solve() { hintAt = -1; const x = loSolve(n, st); if (x) x.forEach((v, i) => { if (v) flip(i); }); render(); check(); },
     };
   },
 });
@@ -4161,7 +4163,7 @@ const PV = (() => {
 const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
-const APP_VERSION = '113 · Nov 28';
+const APP_VERSION = '114 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
