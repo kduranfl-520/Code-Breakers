@@ -2251,6 +2251,20 @@ MODULES.push({
 /* ---- Case File (match agents, covers and items to desks) ---- */
 const CF_ICS = [['●', '#9b4474'], ['▲', '#2f6f7e'], ['◆', '#8a6425'], ['■', '#3f5fa8']];
 const CF_THEMES = [
+  { name: 'The Midnight Bank at the Casino Verlaine', noun: 'player', unit: 'private gaming room', walk: 'gaming row', prep: 'in',
+    intro: 'A fake high-value chip worth a fortune slipped through the cashier\'s cage just before the house closed the books. Every suspect sat in a different private gaming room set out in a single long row. Trace the row and unmask the forger.',
+    attrs: [
+    { h: 'PLAYER', v: ['Bianca Reymond', 'Cordelia Frost', 'Dmitri Vale', 'Esme Laurent', 'Felix Brandt', 'Gwen Ashby'], t: v => v },
+    { h: 'PLAYING', v: ['poker', 'roulette', 'blackjack', 'baccarat', 'craps', 'keno'], t: v => 'the ' + v + ' player' },
+    { h: 'CHIP COLOR', v: ['ivory', 'silver', 'crimson', 'emerald', 'gold', 'onyx'], t: v => 'whoever stacked the ' + v + ' chips' },
+    { h: 'APERITIF', v: ['negroni', 'martini', 'spritz', 'sherry', 'vermouth', 'campari'], t: v => 'the player drinking the ' + v }] },
+  { name: 'The Late Shift at Halloran & Co.', noun: 'employee', unit: 'desk', walk: 'office floor', prep: 'at',
+    intro: 'The books don\'t add up: five figures short, one long night. Every employee was at a different desk down the office floor. Figure out who sat where before the auditor arrives.',
+    attrs: [
+    { h: 'EMPLOYEE', v: ['Quentin Ash', 'Rosa Delgado', 'Umar Haddad', 'Zoe Park', 'Maya Chen', 'Leo Brandt'], t: v => v },
+    { h: 'DEPARTMENT', v: ['facilities', 'research', 'sales', 'security', 'legal', 'payroll'], t: v => 'the employee from ' + v },
+    { h: 'LUNCH ORDER', v: ['sandwich', 'salad', 'soup', 'noodles', 'burrito', 'pizza'], t: v => 'whoever ordered the ' + v },
+    { h: 'DRINK', v: ['hot chocolate', 'coffee', 'green tea', 'cola', 'juice', 'water'], t: v => 'the employee with the ' + v }] },
   { name: 'The Final Curtain at the Lyceum', noun: 'performer', unit: 'dressing room', walk: 'corridor',
     intro: 'The house lights came up on an empty jewel case and a company of performers who can all cry on cue. Each waited out the search in a separate dressing room. Walk the corridor and place them, door by door.',
     attrs: [
@@ -2444,7 +2458,7 @@ MODULES.push({
     const r = rngFrom(seed);
     const n = [3, 4, 4, 5, 5][diff], m = [2, 3, 3, 3, 4][diff];
     const th = pick(CF_THEMES, r), CA = th.attrs.map((A, i) => Object.assign({ ic: CF_ICS[i][0], col: CF_ICS[i][1] }, A)), U = th.unit;
-    const G = cfGen(r, n, m, diff);
+    const G = cfGen(r, n, m, diff), PREP = th.prep || 'in';
     const names = CA.slice(0, m).map(A => shuffle(A.v.slice(), r).slice(0, n));
     // sol[a][v] = desk of value index v of attribute a, where value index refers to names[a][v]
     const want = [...Array(m)].map((_, a) => { const w = Array(n); G.sol[a].forEach((desk, v) => w[desk] = v); return w; });
@@ -2452,7 +2466,7 @@ MODULES.push({
     // entity texts use CF_ATTRS values, so map CF value order to this puzzle's names via names[a]
     const txt = c => {
       const E = e => CA[e.a].t(names[e.a][e.v]);
-      return cfTextN(c, E, U);
+      return cfTextN(c, E, U, PREP);
     };
     const slotEls = [], rowEls = [];
     for (let d = 0; d < n; d++) {
@@ -2499,7 +2513,7 @@ MODULES.push({
     function check() { if (val.every((row, a) => row.every((v, d) => v === want[a][d]))) ctx.win({ note: 'Case closed.' }); }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'lgstory' }, h('b', { text: th.name + ' — the ' + names[0][0].split(' ').pop() + ' file. ' }), h('span', { text: th.intro + ' The file names ' + n + ' ' + th.noun + 's; ' + names[0][0] + '\'s statement sits on top of the pile.' })), h('div', { class: 'kstick cfstick' }, h('div', { class: 'theme', text: 'Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank), h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
+      node: h('div', {}, h('div', { class: 'lgstory' }, h('b', { text: th.name + ' — the ' + names[0][0].split(' ').pop() + ' file. ' }), h('span', { text: th.intro + (r() < 0.5 ? ' The file names ' + n + ' ' + th.noun + 's; ' + names[0][0] + '\'s statement sits on top of the pile.' : ' Statements were taken from all ' + n + ' ' + th.noun + 's; ' + names[0][0] + '\'s is the first page.') })), h('div', { class: 'kstick cfstick' }, h('div', { class: 'theme', text: 'Each ' + U + ' holds one of each.' }), head, h('div', { class: 'cfgrid' }, rowEls), bank), h('div', { class: 'mmhead', text: 'Case notes' }), h('ul', { class: 'eqs cfeq' }, clues)),
       keys: null, noPad: true, scrolls: true, onKey() {},
       hint() {
         for (let d = 0; d < n; d++) for (let a = 0; a < m; a++) if (val[a][d] !== want[a][d]) {
@@ -2513,17 +2527,18 @@ MODULES.push({
     };
   },
 });
-function cfTextN(c, E, U) {
+function cfTextN(c, E, U, PR) {
+  PR = PR || 'in';
   const P = U.endsWith('y') ? U.slice(0, -1) + 'ies' : U + 's';
   switch (c.k) {
     case 'same': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' are the same person.';
     case 'diff': return cfCap(E(c.x)) + ' is not ' + E(c.y) + '.';
-    case 'pos': return cfCap(E(c.x)) + ' was in ' + U + ' ' + (c.p + 1) + '.';
-    case 'imm': return cfCap(E(c.x)) + ' was in the ' + U + ' right before ' + E(c.y) + '.';
-    case 'left': return cfCap(E(c.x)) + ' was somewhere before ' + E(c.y) + ' along the row.';
-    case 'next': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' were in neighboring ' + P + '.';
-    case 'end': return cfCap(E(c.x)) + ' was in one of the two end ' + P + '.';
-    case 'ne': return cfCap(E(c.x)) + ' was not in either end ' + U + '.';
+    case 'pos': return cfCap(E(c.x)) + ' was ' + PR + ' ' + U + ' ' + (c.p + 1) + '.';
+    case 'imm': return cfCap(E(c.x)) + ' was ' + PR + ' the ' + U + ' right before ' + E(c.y) + '.';
+    case 'left': return cfCap(E(c.x)) + ' was in a lower-numbered ' + U + ' than ' + E(c.y) + '.';
+    case 'next': return cfCap(E(c.x)) + ' and ' + E(c.y) + ' were ' + PR + ' neighboring ' + P + '.';
+    case 'end': return cfCap(E(c.x)) + ' was ' + PR + ' one of the two end ' + P + '.';
+    case 'ne': return cfCap(E(c.x)) + ' was not ' + PR + ' either end ' + U + '.';
     case 'btw': return cfCap(E(c.x)) + ' was somewhere between ' + E(c.y) + ' and ' + E(c.z) + '.';
   }
 }
@@ -4497,7 +4512,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '153 · Nov 29';
+const APP_VERSION = '154 · Nov 29';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
