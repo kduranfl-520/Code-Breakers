@@ -1011,6 +1011,7 @@ const LG_CASES = [
   { t: 'The Vanishing Violin', intro: 'The orchestra\'s priceless violin disappeared during the interval, case and all.', end: 'was spotted carrying a case that was too heavy to be empty.' },
   { t: 'The Lighthouse Letters', intro: 'Three secret letters were taken from the old lighthouse keeper\'s desk the night the storm knocked out the power.', end: 'was found with wet boots and a fresh wax seal on one sleeve.' }
 ];
+function lgThemeNow() { return typeof cur !== 'undefined' && cur && cur.theme ? cur.theme : null; }
 function lgPerms(n) {
   const out = [], a = [];
   (function rec(used) {
@@ -1021,20 +1022,23 @@ function lgPerms(n) {
 }
 function lgSubj(cat, i) {
   const v = cat.items[i];
-  return { name: v, prof: 'the ' + v, town: 'the suspect from ' + v, age: 'the ' + v + '-year-old' }[cat.k];
+  return { name: v, prof: 'the ' + v, town: cat.at ? 'the suspect at ' + v : 'the suspect from ' + v, age: 'the ' + v + '-year-old' }[cat.k];
 }
 function lgPred(cat, i) {
   const v = cat.items[i];
-  return { name: v, prof: 'the ' + v, town: 'from ' + v, age: v + ' years old' }[cat.k];
+  return { name: v, prof: 'the ' + v, town: cat.at ? 'at ' + v : 'from ' + v, age: v + ' years old' }[cat.k];
 }
 function genLogic(seed, diff) {
   const diffG = diff;
   const r = rngFrom(seed);
   const n = diff >= 3 ? 6 : diff === 2 ? 5 : 4;
-  const names = shuffle(LG_NAMES, r).slice(0, n), prof = shuffle(LG_PROF, r).slice(0, n), town = shuffle(LG_TOWN, r).slice(0, n);
+  let names, prof, town, atMode = false;
+  const thId0 = lgThemeNow(), thId = thId0 && typeof FANDOMS !== 'undefined' ? (FANDOMS[thId0] ? thId0 : pick(Object.keys(FANDOMS), r)) : null, TH = thId ? cfFandomTheme(thId, r) : null;
+  if (TH) { names = TH.attrs[0].v.slice(0, n); town = TH.attrs[1].v.slice(0, n); prof = TH.attrs[3].v.slice(0, n); atMode = true; }   // people, places and jobs that really fit their categories
+  else { names = shuffle(LG_NAMES, r).slice(0, n); prof = shuffle(LG_PROF, r).slice(0, n); town = shuffle(LG_TOWN, r).slice(0, n); }
   const ages = [23, 26, 29, 32, 35, 38, 41, 44].slice(0, n);
   const N = { k: 'name', t: 'Suspects', items: names }, PR = { k: 'prof', t: 'Professions', items: prof },
-    TW = { k: 'town', t: 'Towns', items: town }, AG = { k: 'age', t: 'Ages', items: ages };
+    TW = { k: 'town', t: atMode ? 'Places' : 'Towns', items: town, at: atMode }, AG = { k: 'age', t: 'Ages', items: ages };
   const cats = diff === 0 ? [N, PR, TW] : diff === 1 ? [N, AG, PR, TW] : [N, AG, PR];
   const C = cats.length, P = lgPerms(n);
   const idn = [...Array(n).keys()];
@@ -4419,7 +4423,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '138 · Nov 28';
+const APP_VERSION = '140 · Nov 28';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
