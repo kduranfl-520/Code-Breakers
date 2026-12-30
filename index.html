@@ -591,6 +591,10 @@ html.dark .figrid .xc.blk{background:#fff}
 .eqs li,.vchip,.ct,.cc2 .cb,.mmhead,.keys button{font-variant-numeric:slashed-zero;font-feature-settings:'zero'}
 .eqs li .lt{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:.5px}.vchip b,.cc2 .cb{font-family:Georgia,'Times New Roman',serif}
 html.dark .cpv{filter:invert(1) hue-rotate(180deg)}
+.pausebtn{width:32px;height:32px;flex:none;border-radius:50%;border:2px solid var(--brass);background:none;color:var(--brass);font:700 11px Georgia,serif;letter-spacing:-2px;padding:0 2px 0 0}
+.timer.paused{opacity:.45;animation:tpulse 1.4s ease-in-out infinite}@keyframes tpulse{50%{opacity:.9}}
+.pauseov{background:rgba(5,4,8,.93);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:60}
+.pausebox{text-align:center}.pauseicon{font-size:44px;color:var(--brass);line-height:1;margin-bottom:6px}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4512,7 +4516,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '154 · Nov 29';
+const APP_VERSION = '155 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4740,13 +4744,14 @@ function startPuzzle(m, opts) {
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
   if (QMODS.includes(m.id) && !REAL.includes(theme)) theme = 'plain';
   const themeName = m.id === 'namesong' ? songTheme(seed).label : theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
-  cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [] };
+  cur = { m, diff, seed, theme, caseId: opts.caseId || ('c' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36)), hints: opts.hints || 0, t: opts.t || 0, won: false, puzzle: null, kp: null, actions: [], holds: new Set() };
+  const oldPause = document.getElementById('pause'); if (oldPause) oldPause.remove();
   const timerEl = h('span', { class: 'timer', text: '0:00' });
   const rewEl = h('span', { class: 'rewbadge', title: 'Points you will earn for solving this puzzle' });
   const top = h('header', { class: 'top' },
     h('button', { class: 'back', text: '‹', onclick: () => leavePuzzle(showHome) }),
     h('h2', {}, m.name, themeName ? h('span', { class: 'tsub', text: 'Theme: ' + themeName }) : null), rewEl, timerEl,
-    liveBtn(), themeBtn(),
+    h('button', { class: 'pausebtn', text: '❚❚', title: 'Pause', onclick: () => holdGame('pause') }), liveBtn(), themeBtn(),
     h('button', { class: 'rulesbtn', text: '?', title: 'Rules', onclick: () => showRules(m) }));
   const ctx = {
     win(extra) { win(extra); },
@@ -4882,7 +4887,7 @@ function startPuzzle(m, opts) {
   }
   if (!save.seen) save.seen = {};
   if (!save.seen[m.id]) { save.seen[m.id] = 1; persist(); showRules(m); }
-  tick = setInterval(() => { if (cur && !cur.won) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
+  tick = setInterval(() => { if (cur && !cur.won && !cur.holds.size) { cur.t++; timerEl.textContent = fmt(cur.t); if (cur.t % 10 === 0) saveCase(); } }, 1000);
 }
 function fitSetup(paper, box, wrap, side) {
   let raf = 0;
@@ -4935,14 +4940,33 @@ function fitSetup(paper, box, wrap, side) {
 }
 function showRules(m) {
   if (document.getElementById('rules')) return;
+  const close = () => { ov.remove(); releaseGame('rules'); };
   const ov = h('div', { class: 'overlay', id: 'rules' },
     h('div', { class: 'modal rules' },
       h('h2', { text: m.name }),
       h('p', { class: 'rtext', text: m.how }),
-      h('button', { class: 'btn big', text: 'Got it', onclick: () => ov.remove() })));
-  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+      h('p', { class: 'small', text: 'The timer is paused while you read.' }),
+      h('button', { class: 'btn big', text: 'Got it', onclick: close })));
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
   document.body.append(ov);
+  holdGame('rules');
 }
+// the timer stops while any hold is active (rules open, or the Pause button)
+function syncPause() { if (cur && cur.timerEl) cur.timerEl.classList.toggle('paused', cur.holds.size > 0); }
+function holdGame(why) {
+  if (!cur || cur.won) return;
+  cur.holds.add(why); syncPause();
+  if (why === 'pause' && !document.getElementById('pause')) {
+    const ov = h('div', { class: 'overlay pauseov', id: 'pause' },
+      h('div', { class: 'modal pausebox' },
+        h('div', { class: 'pauseicon', text: '⏸' }),
+        h('h2', { text: 'Paused' }),
+        h('p', { class: 'small', text: 'The timer is stopped and the puzzle is hidden.' }),
+        h('button', { class: 'btn big', text: 'Resume', onclick: () => { ov.remove(); releaseGame('pause'); } })));
+    document.body.append(ov);
+  }
+}
+function releaseGame(why) { if (cur) { cur.holds.delete(why); syncPause(); } }
 function confirm_skip() { return true; }
 
 function press(k) { if (cur && !cur.won && cur.puzzle && cur.puzzle.onKey) { rec({ k }); cur.puzzle.onKey(k); if (k === 'PENCILALL') spendPts(Math.round(BASEP(cur.diff) * 0.35)); } }
