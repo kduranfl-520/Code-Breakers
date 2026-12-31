@@ -1094,7 +1094,7 @@ function genLogic(seed, diff) {
   const r = rngFrom(seed);
   const n = diff >= 3 ? 6 : diff === 2 ? 5 : 4;
   let names, prof, town, atMode = false;
-  const thId0 = lgThemeNow(), thId = thId0 && typeof FANDOMS !== 'undefined' ? (FANDOMS[thId0] ? thId0 : pick(Object.keys(FANDOMS), r)) : null, TH = thId ? cfFandomTheme(thId, r) : null;
+  const thId0 = lgThemeNow(), thId = thId0 && typeof FANDOMS !== 'undefined' ? (FANDOMS[thId0] && !['potter', 'marvel', 'trek', 'wars', 'disney'].includes(thId0) ? thId0 : pick(Object.keys(FANDOMS).filter(k => !['potter', 'marvel', 'trek', 'wars', 'disney'].includes(k)), r)) : null, TH = thId ? cfFandomTheme(thId, r) : null;
   if (TH) { names = TH.attrs[0].v.slice(0, n); town = TH.attrs[1].v.slice(0, n); prof = TH.attrs[3].v.slice(0, n); atMode = true; }   // people, places and jobs that really fit their categories
   else { names = shuffle(LG_NAMES, r).slice(0, n); prof = shuffle(LG_PROF, r).slice(0, n); town = shuffle(LG_TOWN, r).slice(0, n); }
   const ages = [23, 26, 29, 32, 35, 38, 41, 44].slice(0, n);
@@ -2391,23 +2391,18 @@ const CF_THEMES = [
     { h: 'TOOL', v: ['pruning shears', 'misting can', 'trowel', 'grafting knife', 'seed tray', 'twine'], t: v => 'whoever used the ' + v },
     { h: 'GLOVES', v: ['yellow', 'green', 'canvas', 'leather', 'white', 'rubber'], t: v => 'whoever wore the ' + v + ' gloves' }] },
 ];
-const CF_CHAR_FANDOMS = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
+const CF_CHAR_FANDOMS = ['fantasy'];
 const CF_ANIMAL_THEMES = ['zoo', 'birds', 'dogs', 'dinos', 'ocean'];
 const CF_PLACE_TERMS = ['states', 'countries', 'space', 'mountains'];
 const CF_ITEM_NAMES = ['fruits', 'desserts', 'gems', 'food', 'music', 'flowers'];
-const CF_ITEM_TERMS = ['potter', 'marvel', 'trek', 'wars', 'states', 'countries', 'dogs', 'ocean', 'space', 'sports', 'colors', 'holidays', 'birds', 'dinos'];
-const CF_ROLE_THEMES = ['potter', 'marvel', 'trek', 'wars', 'fantasy'];
+const CF_ITEM_TERMS = ['states', 'countries', 'dogs', 'ocean', 'space', 'sports', 'colors', 'holidays', 'birds', 'dinos'];
+const CF_ROLE_THEMES = ['fantasy'];
 const CF_GEN_PLACES = 'Wedding Carnival Ballroom Library Lighthouse Greenhouse Museum Harbor Bakery Theater Observatory Marketplace Courtyard Aquarium Festival Picnic Banquet Bonfire Rooftop Gallery';
 const CF_GEN_ITEMS = 'umbrella briefcase camera lantern newspaper telescope compass suitcase bouquet trophy teapot violin candle basket mirror kite journal flashlight scarf';
 const CF_GEN_ROLES = 'baker pilot tailor florist waiter diver detective gardener sailor painter chef librarian magician pianist farmer mechanic';
 const CF_FULLNAMES = {
-  potter: ['Harry Potter', 'Hermione Granger', 'Ron Weasley', 'Albus Dumbledore', 'Severus Snape', 'Minerva McGonagall', 'Rubeus Hagrid', 'Draco Malfoy', 'Neville Longbottom', 'Luna Lovegood', 'Ginny Weasley', 'Sirius Black', 'Remus Lupin', 'Cedric Diggory', 'Lucius Malfoy', 'Fred Weasley', 'George Weasley', 'Cho Chang', 'Viktor Krum', 'Fleur Delacour', 'Tom Riddle', 'Dobby', 'Hedwig', 'Crookshanks', 'Buckbeak', 'Dolores Umbridge'],
-  marvel: ['Tony Stark', 'Steve Rogers', 'Thor', 'Loki', 'Natasha Romanoff', 'Bruce Banner', 'Clint Barton', 'Wanda Maximoff', 'Sam Wilson', 'Bucky Barnes', 'Peter Parker', 'Stephen Strange', 'Carol Danvers', 'Scott Lang', 'Nick Fury', 'Thanos', 'Gamora', 'Rocket', 'Groot', 'Star-Lord', 'Shuri', 'Okoye', 'Wolverine', 'Deadpool', 'Daredevil', 'Pepper Potts', 'Maria Hill', 'Phil Coulson', 'Kingpin', 'Jessica Jones', 'Luke Cage'],
-  trek: ['James Kirk', 'Spock', 'Leonard McCoy', 'Nyota Uhura', 'Hikaru Sulu', 'Pavel Chekov', 'Jean-Luc Picard', 'William Riker', 'Data', 'Worf', 'Deanna Troi', 'Beverly Crusher', 'Geordi La Forge', 'Benjamin Sisko', 'Kira Nerys', 'Odo', 'Quark', 'Julian Bashir', 'Kathryn Janeway', 'Chakotay', 'Tuvok', 'Neelix', 'Seven of Nine', 'Jonathan Archer', 'Michael Burnham', 'Christopher Pike', 'Khan', 'Garak', 'Guinan'],
-  wars: ['Luke Skywalker', 'Leia Organa', 'Han Solo', 'Chewbacca', 'Yoda', 'Obi-Wan Kenobi', 'Anakin Skywalker', 'Darth Vader', 'Padme Amidala', 'Darth Maul', 'Count Dooku', 'Ahsoka Tano', 'Rey', 'Finn', 'Poe Dameron', 'Kylo Ren', 'Lando Calrissian', 'Boba Fett', 'Jabba the Hutt', 'Mace Windu', 'Qui-Gon Jinn', 'Admiral Ackbar', 'Mon Mothma', 'Jyn Erso', 'Cassian Andor', 'Grogu', 'Cara Dune', 'R2-D2', 'C-3PO'],
-  disney: ['Mickey Mouse', 'Minnie Mouse', 'Donald Duck', 'Daisy Duck', 'Goofy', 'Pluto', 'Simba', 'Nala', 'Mufasa', 'Scar', 'Timon', 'Pumbaa', 'Aladdin', 'Jasmine', 'Genie', 'Jafar', 'Elsa', 'Anna', 'Olaf', 'Kristoff', 'Moana', 'Maui', 'Belle', 'Gaston', 'Ariel', 'Ursula', 'Cinderella', 'Aurora', 'Rapunzel', 'Mulan', 'Tiana', 'Merida', 'Woody', 'Buzz Lightyear', 'Nemo', 'Dory', 'Stitch', 'Baloo', 'Mowgli', 'Peter Pan', 'Tinker Bell', 'Captain Hook', 'Tigger', 'Eeyore']
 };
-const CF_FULL = { Leaky: 'Leaky Cauldron', Diagon: 'Diagon Alley', Privet: 'Privet Drive', Knockturn: 'Knockturn Alley', Forbidden: 'Forbidden Forest', Platform: 'Platform Nine', Godrics: "Godric's Hollow", Grimmauld: 'Grimmauld Place', Shrieking: 'Shrieking Shack', Astronomy: 'Astronomy Tower', Chamber: 'Chamber of Secrets', Ministry: 'Ministry of Magic', Zonkos: "Zonko's Shop", Stark: 'Stark Tower', Avengers: 'Avengers Compound', Hellskitchen: "Hell's Kitchen", Savage: 'Savage Land', Sanctum: 'Sanctum Sanctorum', Kamartaj: 'Kamar-Taj', Deepspace: 'Deep Space Nine', Alpha: 'Alpha Centauri', Ceti: 'Ceti Alpha Five', Kobayashi: 'Kobayashi Maru', Utopia: 'Utopia Planitia', Mon: 'Mon Cala', Death: 'Death Star', Cloud: 'Cloud City', Ahchto: 'Ahch-To' };
+const CF_FULL = {};
 const CF_DROP = new Set(['Hollow', 'Tower', 'Compound', 'Land', 'Centauri', 'Maru', 'Planitia', 'Cala', 'Star', 'City']);
 function cfFandomTheme(fid, r) {
   const F = FANDOMS[fid]; if (!F) return null;
@@ -3314,7 +3309,7 @@ const FI_THEMES = [
   { t: 'At the Crime Scene', w: ['CLUE','FOOTPRINT','FINGERPRINT','ALIBI','MOTIVE','WITNESS','SUSPECT','EVIDENCE','WEAPON','VICTIM','VERDICT','CULPRIT','LOOTED','LOCKED','BROKEN','WINDOW','TRAIL','SAMPLE','TAPE','BADGE','CUFFS','LAB','CASE','SCENE'] },
   { t: 'Famous French Women', w: ['COLETTE','PIAF','CURIE','SAND','CHANEL','BARDOT','DENEUVE','BINOCHE','COTILLARD','ANTOINETTE','EDITH','COCO','SIMONE','BRIGITTE','CATHERINE','JEANNE','ADELE','JULIETTE','MARGUERITE','AMELIE','BERNHARDT','ARDANT','BEAUVOIR','VEIL','LENGLEN','CAMILLE','CLAUDEL','LOUISE'] },
   { t: 'Mystery Settings', w: ['MANOR','LIBRARY','CELLAR','ATTIC','GARDEN','STUDY','BALLROOM','SALOON','KITCHEN','HALLWAY','TOWER','DUNGEON','HARBOR','TRAIN','HOTEL','THEATRE','MUSEUM','ISLAND','LIGHTHOUSE','CHURCH','CASTLE','BRIDGE','STATION','PARLOR'] },
-  { t: 'Famous Spies and Codebreakers', w: ['TURING','BOND','SMILEY','BOURNE','HARI','PHILBY','SORGE','ENIGMA','BLETCHLEY','MARPLE','HALE','ANDRE','FLEMING','CHURCHILL','MORSE','RIVEST','SHAMIR','FRIEDMAN','YARDLEY','HAYDEN'] },
+  { t: 'Famous Spies and Codebreakers', w: ['TURING','CICERO','BLUNT','BURGESS','HARI','PHILBY','SORGE','ENIGMA','BLETCHLEY','BAKER','HALE','ANDRE','FLEMING','CHURCHILL','MORSE','RIVEST','SHAMIR','FRIEDMAN','YARDLEY','HAYDEN'] },
 ];
 MODULES.push({
   id: 'fillin', name: 'Fill-In', badge: 'ABC',
@@ -3902,46 +3897,54 @@ MODULES.push({
 /* ===== Name That Song: titles with clues (no lyrics shown) ===== */
 // [title, 'From movie' or 'By artist', clue, optional extra accepted answers]
 const SONG_ITEMS = [
-  // Disney and Pixar movies
-  ['Let It Go', 'From Frozen', 'Elsa\'s big power ballad as she builds an ice palace'],
-  ['Do You Want to Build a Snowman?', 'From Frozen', 'Young Anna knocks on her sister\'s bedroom door', ['Build a Snowman']],
-  ['Into the Unknown', 'From Frozen 2', 'Elsa answers a mysterious calling voice'],
-  ['Hakuna Matata', 'From The Lion King', 'Timon and Pumbaa\'s worry-free motto'],
-  ['Circle of Life', 'From The Lion King', 'The opening number as animals gather at Pride Rock'],
-  ['Can You Feel the Love Tonight', 'From The Lion King', 'Romantic ballad for Simba and Nala'],
-  ['I Just Can\'t Wait to Be King', 'From The Lion King', 'Young Simba\'s showy dream of being in charge', ['Cant Wait to Be King']],
-  ['Under the Sea', 'From The Little Mermaid', 'Sebastian the crab says life is better down below'],
-  ['Part of Your World', 'From The Little Mermaid', 'Ariel dreams of life on land'],
-  ['Kiss the Girl', 'From The Little Mermaid', 'Sebastian coaxes Eric in a lagoon at night'],
-  ['Poor Unfortunate Souls', 'From The Little Mermaid', 'Ursula offers Ariel a deal for her voice'],
-  ['Beauty and the Beast', 'From Beauty and the Beast', 'Mrs. Potts sings the gentle title ballad'],
-  ['Be Our Guest', 'From Beauty and the Beast', 'Lumiere puts on a dinner show for Belle'],
-  ['A Whole New World', 'From Aladdin', 'A magic carpet duet over the night sky'],
-  ['Friend Like Me', 'From Aladdin', 'The Genie\'s showstopping introduction'],
-  ['You\'ve Got a Friend in Me', 'From Toy Story', 'Randy Newman\'s song about Woody and Andy', ['Friend in Me']],
-  ['When You Wish Upon a Star', 'From Pinocchio', 'Jiminy Cricket sings Disney\'s signature song'],
-  ['Bibbidi-Bobbidi-Boo', 'From Cinderella', 'The fairy godmother\'s magical chant', ['Bibbidi Bobbidi Boo']],
-  ['A Dream Is a Wish Your Heart Makes', 'From Cinderella', 'Cinderella sings it to the animals at dawn', ['Dream Is a Wish Your Heart Makes']],
-  ['Once Upon a Dream', 'From Sleeping Beauty', 'Aurora and the prince waltz in the forest'],
-  ['Someday My Prince Will Come', 'From Snow White', 'Snow White wishes by the well'],
-  ['Heigh-Ho', 'From Snow White', 'The Seven Dwarfs march off to the mine', ['Hi Ho', 'Heigh Ho']],
-  ['Colors of the Wind', 'From Pocahontas', 'Pocahontas teaches John Smith to see nature differently'],
-  ['How Far I\'ll Go', 'From Moana', 'Moana longs to see beyond the reef'],
-  ['You\'re Welcome', 'From Moana', 'Maui\'s boastful number about his deeds'],
-  ['We Don\'t Talk About Bruno', 'From Encanto', 'The Madrigal family\'s whispered gossip song'],
-  ['Surface Pressure', 'From Encanto', 'Luisa sings about carrying the weight of everything'],
-  ['Remember Me', 'From Coco', 'A lullaby tied to Miguel\'s great-great-grandfather', ['Recuerdame']],
-  ['Reflection', 'From Mulan', 'Mulan sees someone else in the mirror'],
-  ['I\'ll Make a Man Out of You', 'From Mulan', 'Captain Shang\'s training montage', ['Make a Man Out of You']],
-  ['Zero to Hero', 'From Hercules', 'The Muses tell how Hercules became famous'],
-  ['Go the Distance', 'From Hercules', 'Hercules longs for a place where he belongs'],
-  ['The Bare Necessities', 'From The Jungle Book', 'Baloo\'s lazy-living tune', ['Bare Necessities']],
-  ['Cruella de Vil', 'From 101 Dalmatians', 'Roger\'s tune about the fur-loving villain'],
-  ['A Spoonful of Sugar', 'From Mary Poppins', 'Cleaning the nursery becomes a game', ['Spoonful of Sugar']],
-  ['I See the Light', 'From Tangled', 'Floating lanterns and a boat on the lake'],
-  ['When Will My Life Begin', 'From Tangled', 'Rapunzel fills a long day in her tower'],
-  ['Everybody Wants to Be a Cat', 'From The Aristocats', 'Jazz cats play on a Paris rooftop'],
-  ['Try Everything', 'From Zootopia', 'Shakira\'s hopeful song for Judy Hopps'],
+  // More hits
+  ['Livin\' Thing', 'By Electric Light Orchestra', 'A 1976 orchestral pop-rock hit with swooping strings'],
+  ['Don\'t Go Breaking My Heart', 'By Elton John and Kiki Dee', 'A 1976 pop duet where two voices trade playful lines'],
+  ['Take It Easy', 'By Eagles', 'A 1972 country-rock debut single about a corner in Arizona'],
+  ['Wild Thing', 'By The Troggs', 'A 1966 garage-rock hit with a famously simple riff'],
+  ['Good Vibrations', 'By The Beach Boys', 'A 1966 pop symphony with a theremin-like swoop'],
+  ['Surfin\' U.S.A.', 'By The Beach Boys', 'A 1963 surf-rock hit that lists beaches along the coast'],
+  ['California Dreamin\'', 'By The Mamas and the Papas', 'A 1965 folk-pop hit about a cold winter day and a wish for warmth'],
+  ['Heartbreak Hotel', 'By Elvis Presley', 'A 1956 first number-one hit about a lonely street'],
+  ['Peggy Sue', 'By Buddy Holly', 'A 1957 rock and roll hit with a stuttering drum pattern'],
+  ['La Bamba', 'By Ritchie Valens', 'A 1958 rock version of a Mexican folk song'],
+  ['Georgia on My Mind', 'By Ray Charles', 'A 1960 soulful ballad about a home state'],
+  ['Mustang Sally', 'By Wilson Pickett', 'A 1966 soul hit about a woman and a new car'],
+  ['Under the Boardwalk', 'By The Drifters', 'A 1964 doo-wop hit about a seaside hideaway'],
+  ['Build Me Up Buttercup', 'By The Foundations', 'A 1968 pop-soul hit about a stood-up date'],
+  ['Rhiannon', 'By Fleetwood Mac', 'A 1975 mystical rock song about a woman of Welsh legend'],
+  ['Free Bird', 'By Lynyrd Skynyrd', 'A 1973 Southern rock epic with a long guitar finale'],
+  ['Smoke on the Water', 'By Deep Purple', 'A 1972 hard-rock song with one of the most famous riffs ever'],
+  ['Sweet Emotion', 'By Aerosmith', 'A 1975 rock song with a talk-box guitar and bass intro'],
+  ['Little Red Corvette', 'By Prince', 'A 1983 pop-rock hit comparing a fast car to a romance'],
+  ['When Doves Cry', 'By Prince', 'A 1984 hit with no bass line'],
+  ['Lady in Red', 'By Chris de Burgh', 'A 1986 soft-rock ballad about a dance-floor sighting'],
+  ['Heaven Is a Place on Earth', 'By Belinda Carlisle', 'A 1987 pop hit about finding paradise in love'],
+  ['Faith', 'By George Michael', 'A 1987 pop-rock hit that opens with an organ and a guitar strum'],
+  ['Tainted Love', 'By Soft Cell', 'A 1981 synth-pop cover of a soul song'],
+  ['I Love Rock \'n\' Roll', 'By Joan Jett and the Blackhearts', 'A 1981 rock cover about a jukebox encounter'],
+  ['Bette Davis Eyes', 'By Kim Carnes', 'A 1981 raspy-voiced hit named for a classic film star'],
+  ['Wind of Change', 'By Scorpions', 'A 1990 power ballad with a whistled intro about a changing Europe'],
+  ['Under the Bridge', 'By Red Hot Chili Peppers', 'A 1991 rock ballad about loneliness in a big city'],
+  ['Everybody Hurts', 'By R.E.M.', 'A 1992 slow ballad that tells you to hold on'],
+  ['Black Hole Sun', 'By Soundgarden', 'A 1994 grunge song with a swirling, odd-metered riff'],
+  ['Basket Case', 'By Green Day', 'A 1994 punk-pop hit about anxiety'],
+  ['Bitter Sweet Symphony', 'By The Verve', 'A 1997 Britpop hit built on a looping orchestral sample'],
+  ['Truly Madly Deeply', 'By Savage Garden', 'A 1997 pop ballad full of promises'],
+  ['Blue (Da Ba Dee)', 'By Eiffel 65', 'A 1999 Eurodance hit about a man in an all-blue world'],
+  ['Lady Marmalade', 'By Christina Aguilera, Lil\' Kim, Mya and Pink', 'A 2001 pop collaboration remaking a 1975 hit'],
+  ['Hey There Delilah', 'By Plain White T\'s', 'A 2006 acoustic ballad addressed to a girl in New York City'],
+  ['Fix You', 'By Coldplay', 'A 2005 slow-building rock ballad that offers comfort'],
+  ['Chasing Cars', 'By Snow Patrol', 'A 2006 soft-rock ballad about lying on the ground'],
+  ['Wake Me Up', 'By Avicii', 'A 2013 country-flavored dance hit'],
+  ['Get Lucky', 'By Daft Punk', 'A 2013 disco-funk hit featuring Pharrell and Nile Rodgers'],
+  ['Call Me Maybe', 'By Carly Rae Jepsen', 'A 2012 pop earworm about handing over a phone number'],
+  ['Somebody That I Used to Know', 'By Gotye', 'A 2011 hit about a breakup with a xylophone-like hook'],
+  ['Thinking Out Loud', 'By Ed Sheeran', 'A 2014 acoustic ballad about growing old together'],
+  ['Old Town Road', 'By Lil Nas X', 'A 2019 country-rap hit that broke chart records'],
+  ['Blinding Lights', 'By The Weeknd', 'A 2019 synth-pop hit with an 80s sound'],
+  ['Levitating', 'By Dua Lipa', 'A 2020 disco-pop hit about floating on air'],
+  ['Bad Guy', 'By Billie Eilish', 'A 2019 minimalist pop hit with a whispered vocal'],
   // Popular songs
   ['Bohemian Rhapsody', 'By Queen', 'A 1975 six-minute rock opera with no chorus', null, ['Wayne\'s World', 'Waynes World']],
   ['We Will Rock You', 'By Queen', 'Stomp, stomp, clap: a stadium chant'],
@@ -4013,9 +4016,8 @@ const SONG_ITEMS = [
   ['Hound Dog', 'By Elvis Presley', 'A 1956 rock and roll hit about a canine'],
   ['Jailhouse Rock', 'By Elvis Presley', 'A 1957 hit with a famous prison dance number'],
   ['Johnny B. Goode', 'By Chuck Berry', 'A 1958 rock and roll song about a guitar-playing country boy', ['Johnny B Goode']],
-  ['Eye of the Tiger', 'By Survivor', 'The training theme from Rocky III'],
+  ['Eye of the Tiger', 'By Survivor', 'A 1982 rock anthem about rising up to the challenge'],
   ['The Power of Love', 'By Huey Lewis and the News', 'From Back to the Future'],
-  ['Ghostbusters', 'By Ray Parker Jr.', 'The 1984 theme asking who you would call'],
   ['I Will Always Love You', 'By Whitney Houston', 'The 1992 ballad from The Bodyguard that Dolly Parton wrote'],
   ['My Heart Will Go On', 'By Celine Dion', 'The love theme from Titanic'],
   ['Lose Yourself', 'By Eminem', 'The Oscar-winning rap from 8 Mile'],
@@ -4045,8 +4047,8 @@ const SONG_ITEMS = [
   ['Walk Like an Egyptian', 'By The Bangles', 'A 1986 hit with a quirky dance move'],
   ['True Colors', 'By Cyndi Lauper', 'A 1986 ballad about seeing someone\'s real self'],
   ['Never Gonna Give You Up', 'By Rick Astley', 'A 1987 dance-pop hit famous as an internet prank'],
-  ['Take My Breath Away', 'By Berlin', 'The love theme from Top Gun'],
-  ['Danger Zone', 'By Kenny Loggins', 'The high-flying rock song from Top Gun'],
+  ['Take My Breath Away', 'By Berlin', 'A 1986 synth ballad that won an Oscar'],
+  ['Danger Zone', 'By Kenny Loggins', 'A 1986 rock song with a fast synth beat and a risky title'],
   ['Hungry Like the Wolf', 'By Duran Duran', 'A 1982 new-wave hit with a jungle-themed video'],
   ['Wake Me Up Before You Go-Go', 'By Wham!', 'A 1984 upbeat pop hit by George Michael\'s duo', ['Wake Me Up Before You Go Go']],
   ['Careless Whisper', 'By George Michael', 'A 1984 slow song with a famous saxophone riff'],
@@ -4084,7 +4086,6 @@ const SONG_ITEMS = [
   ['Believe', 'By Cher', 'A 1998 dance hit famous for its auto-tuned voice effect'],
   ['Tubthumping', 'By Chumbawamba', 'A 1997 one-hit-wonder pub anthem'],
   ['MMMBop', 'By Hanson', 'A 1997 hit by three brothers', ['Mmm Bop']],
-  ['Barbie Girl', 'By Aqua', 'A 1997 novelty dance hit about a doll'],
   ['Torn', 'By Natalie Imbruglia', 'A 1997 pop-rock hit that was a cover'],
   ['Kiss Me', 'By Sixpence None the Richer', 'A 1998 jangly pop hit heard in She\'s All That'],
   ['I Don\'t Want to Miss a Thing', 'By Aerosmith', 'The 1998 power ballad from Armageddon', ['I Dont Want to Miss a Thing']],
@@ -4149,17 +4150,17 @@ const SONG_ITEMS = [
   ['Shout', 'By The Isley Brothers', 'A 1959 R&B hit with call-and-response, famous from Animal House'],
   ['Twist and Shout', 'By The Beatles', 'A 1963 cover with a raspy John Lennon vocal', null, ['Ferris Bueller\'s Day Off', 'Ferris Bueller']],
   // songs made famous by movies (the last item is the movie)
-  ['Back in Black', 'By AC/DC', 'A 1980 hard-rock classic that plays as a billionaire inventor is in a Humvee', null, ['Iron Man']],
-  ['Shoot to Thrill', 'By AC/DC', 'A 1980 hard-rock song that blasts as a hero makes a grand entrance at an expo', null, ['Iron Man 2', 'Iron Man']],
-  ['Immigrant Song', 'By Led Zeppelin', 'A 1970 rock song about Vikings that plays in a god-of-thunder battle', null, ['Thor: Ragnarok', 'Ragnarok', 'Thor']],
-  ['Hooked on a Feeling', 'By Blue Swede', 'A 1974 cover with an "ooga-chaka" intro that opens a space adventure', null, ['Guardians of the Galaxy']],
-  ['Come and Get Your Love', 'By Redbone', 'A 1974 funk-rock hit as a space outlaw dances across an alien planet', null, ['Guardians of the Galaxy']],
-  ['I Want You Back', 'By The Jackson 5', 'A 1969 Motown hit from a hero\'s mix tape', null, ['Guardians of the Galaxy']],
-  ['Spirit in the Sky', 'By Norman Greenbaum', 'A 1969 fuzzy-guitar rock hit from a hero\'s mix tape', null, ['Guardians of the Galaxy']],
-  ['Moonage Daydream', 'By David Bowie', 'A 1972 glam-rock song from a space adventure\'s soundtrack', null, ['Guardians of the Galaxy']],
-  ['Mr. Blue Sky', 'By Electric Light Orchestra', 'A 1977 sunny pop-rock song that plays as a baby tree dances during a battle', null, ['Guardians of the Galaxy Vol. 2', 'Guardians of the Galaxy', 'Guardians of the Galaxy Volume 2', 'Guardians 2']],
-  ['Brandy (You\'re a Fine Girl)', 'By Looking Glass', 'A 1972 soft-rock song about a sailor and a barmaid', ['Brandy'], ['Guardians of the Galaxy Vol. 2', 'Guardians of the Galaxy', 'Guardians of the Galaxy Volume 2', 'Guardians 2']],
-  ['Dog Days Are Over', 'By Florence and the Machine', 'A 2008 indie-pop hit with a galloping beat', null, ['Guardians of the Galaxy Vol. 3', 'Guardians of the Galaxy', 'Guardians of the Galaxy Volume 3', 'Guardians 3']],
+  ['Back in Black', 'By AC/DC', 'A 1980 hard-rock classic with a famous opening riff'],
+  ['Shoot to Thrill', 'By AC/DC', 'A 1980 hard-rock song with a screaming vocal'],
+  ['Immigrant Song', 'By Led Zeppelin', 'A 1970 rock song about Norse raiders with a wailing vocal'],
+  ['Hooked on a Feeling', 'By Blue Swede', 'A 1974 cover with an "ooga-chaka" chant intro'],
+  ['Come and Get Your Love', 'By Redbone', 'A 1974 funk-rock hit with a famous bass groove'],
+  ['I Want You Back', 'By The Jackson 5', 'A 1969 Motown hit by five brothers'],
+  ['Spirit in the Sky', 'By Norman Greenbaum', 'A 1969 fuzzy-guitar rock hit about the afterlife'],
+  ['Moonage Daydream', 'By David Bowie', 'A 1972 glam-rock song with a spacey title'],
+  ['Mr. Blue Sky', 'By Electric Light Orchestra', 'A 1977 sunny pop-rock song with orchestra and vocoder'],
+  ['Brandy (You\'re a Fine Girl)', 'By Looking Glass', 'A 1972 soft-rock song about a sailor and a barmaid', ['Brandy']],
+  ['Dog Days Are Over', 'By Florence and the Machine', 'A 2008 indie-pop hit with a galloping beat'],
   ['Don\'t You (Forget About Me)', 'By Simple Minds', 'A 1985 hit from the end of a detention-day movie', ['Dont You Forget About Me', 'Dont You'], ['The Breakfast Club']],
   ['(I\'ve Had) The Time of My Life', 'By Bill Medley and Jennifer Warnes', 'A 1987 duet that plays during a famous dance lift', ['Time of My Life', 'The Time of My Life'], ['Dirty Dancing']],
   ['Flashdance... What a Feeling', 'By Irene Cara', 'A 1983 Oscar-winning dance-pop hit', ['What a Feeling', 'Flashdance'], ['Flashdance']],
@@ -4168,7 +4169,7 @@ const SONG_ITEMS = [
   ['Stuck in the Middle with You', 'By Stealers Wheel', 'A 1972 folk-rock song that plays during a famous ear scene', null, ['Reservoir Dogs']],
   ['Misirlou', 'By Dick Dale', 'A 1962 surf-guitar instrumental that opens a famous crime film', null, ['Pulp Fiction']],
   ['Old Time Rock and Roll', 'By Bob Seger', 'A 1979 song danced to in socks and a shirt', null, ['Risky Business']],
-  ['Gonna Fly Now', 'By Bill Conti', 'A 1976 trumpet-filled instrumental for running up steps', null, ['Rocky']],
+  ['Gonna Fly Now', 'By Bill Conti', 'A 1976 trumpet-filled instrumental for running up steps'],
   ['Axel F', 'By Harold Faltermeyer', 'A 1984 synth instrumental for a Detroit detective', ['Axel Foley'], ['Beverly Hills Cop']],
   ['You\'re the One That I Want', 'By John Travolta and Olivia Newton-John', 'A 1978 duet that closes a rock and roll high-school musical', ['Youre the One That I Want'], ['Grease']],
   ['Summer Nights', 'By John Travolta and Olivia Newton-John', 'A 1978 duet where two groups tell different versions of a romance', null, ['Grease']],
@@ -4201,7 +4202,7 @@ const SONG_YEAR = it => { const m = /\b(19[5-9]\d|20[0-2]\d)\b/.exec(it[2]); ret
 const SONG_MOVIE = it => it[1].startsWith('From ') || !!it[4];
 const SONG_THEMES = [
   { label: 'Mixed hits', ok: () => true },
-  { label: 'Disney movies', ok: it => it[1].startsWith('From ') },
+  { label: 'Party and dance hits', ok: it => /dance|party|disco|funk|club|clap|shake/i.test(it[2]) },
   { label: 'Songs from movies', ok: SONG_MOVIE },
   { label: '1980s hits', ok: it => { const y = SONG_YEAR(it); return y >= 1980 && y < 1990; } },
   { label: '1990s hits', ok: it => { const y = SONG_YEAR(it); return y >= 1990 && y < 2000; } },
@@ -4507,7 +4508,7 @@ Object.keys(OPEN_THEMES).forEach(k => {
 });
 
 const THEME_LIST = [['mixed', 'All fandoms'], ['potter', 'Harry Potter'], ['marvel', 'Marvel'], ['trek', 'Star Trek'], ['wars', 'Star Wars'], ['fantasy', 'Fantasy'], ['disney', 'Disney']];
-let ORIG = null;
+let ORIG = null, CB_NOCOPY = false;
 function applyThemeData(id) {
   if (!ORIG) ORIG = {
     pc: PC_WORDS.slice(), pw: PW_SETS.slice(), ss: SS_CITIES.slice(), ln: LG_NAMES.slice(), lp: LG_PROF.slice(), lt: LG_TOWN.slice(),
@@ -4515,7 +4516,7 @@ function applyThemeData(id) {
     cl: JSON.parse(JSON.stringify(CL_WORDS)), ck: CK_WORDS.slice(), cw: CW_WORDS.slice(),
   };
   const plain = id === 'plain';
-  const ids = id && FANDOMS[id] ? [id] : Object.keys(FANDOMS);
+  const ids = id && FANDOMS[id] ? [id] : Object.keys(FANDOMS).filter(k => !(CB_NOCOPY && ['potter', 'marvel', 'trek', 'wars', 'disney'].includes(k)));
   const F = ids.map(k => FANDOMS[k]);
   const sp = s => s.split(/\s+/).filter(Boolean);
   const U = s => s.toUpperCase().replace(/[^A-Z]/g, '');
@@ -4645,7 +4646,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '170 · Dec 30';
+const APP_VERSION = '171 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4868,8 +4869,11 @@ function startPuzzle(m, opts) {
   const fids = Object.keys(FANDOMS);
   const QMODS = ['crypto', 'wordcolumns', 'lastlines', 'interception', 'anagramquote'], REAL = ['potter', 'marvel', 'trek', 'wars', 'fantasy', 'disney'];
   const NOTHEME = ['codedoku', 'mastermind', 'crosscount', 'wordcount', 'hiddenword', 'wordladder', 'wacky', 'namesong', 'numfill', 'liars', 'pyramid', 'magic', 'signs', 'mosaic', 'nonogram', 'futoshiki', 'casefile'];
-  const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : fids;
+  const COPYF = ['potter', 'marvel', 'trek', 'wars', 'disney'], copyOK = QMODS.includes(m.id) || m.id === 'wordsearch';
+  const pool = QMODS.includes(m.id) ? REAL.concat(['plain']) : copyOK ? fids : fids.filter(k => !COPYF.includes(k));
   let theme = opts.theme || pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
+  if (!copyOK && COPYF.includes(theme)) theme = pool[Math.floor(rngFrom(seed + 7)() * pool.length)];
+  CB_NOCOPY = !copyOK;
   if (!opts.theme && m.id === 'lastlines') { const r0 = rngFrom(seed + 7)(); theme = r0 < 0.08 ? 'plain' : REAL[Math.min(REAL.length - 1, Math.floor((r0 - 0.08) / 0.92 * REAL.length))]; }
   if (QMODS.includes(m.id) && !REAL.includes(theme)) theme = 'plain';
   const themeName = m.id === 'namesong' ? songTheme(seed).label : theme === 'plain' || NOTHEME.includes(m.id) ? '' : FANDOMS[theme] ? FANDOMS[theme].label : '';
