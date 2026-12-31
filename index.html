@@ -558,7 +558,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .ngmode.on{background:#2a2118;color:#fff;border-color:#2a2118}
 .rewbadge{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.1}.rewbadge b{font-size:14px}.rewbadge small{font-size:11px;font-weight:700;opacity:.85}
 .ngsw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid #0006}
-.ngpill{border-radius:5px;padding:0 4px;margin:1px 0}
+.ngmode.done{opacity:.4}.ngpill.cdone{opacity:.3}.ngpill{border-radius:5px;padding:0 4px;margin:1px 0}
 .ngrc .ngpill{margin:0 1px}
 .ngmodes{flex-wrap:wrap}
 .ngmode{min-width:0}
@@ -2987,7 +2987,7 @@ MODULES.push({
     const mX = h('button', { class: 'ngmode', text: '✕ Mark empty', onclick: () => { mode = X; setMode(); } });
     function setMode() { modeBtns.forEach((b, k) => b.classList.toggle('on', mode === k + 1)); mX.classList.toggle('on', mode === X); }
     const cells = ex$(n * n).map(i => h('div', { class: 'ngc', onclick: () => { if (given.has(i)) return; st[i] = st[i] === mode ? 0 : mode; showBad = live() || showBad; render(); check(); } }));
-    const pill = ([len, c]) => h('span', isCol ? { text: String(len), class: 'ngpill', style: 'background:' + palette[c - 1][1] + ';color:' + palette[c - 1][2] } : { text: String(len) });
+    const pill = ([len, c]) => h('span', isCol ? { text: String(len), class: 'ngpill', 'data-c': String(c), style: 'background:' + palette[c - 1][1] + ';color:' + palette[c - 1][2] } : { text: String(len) });
     const rc = rows.map(c => h('div', { class: 'ngrc' }, c.length ? c.map(pill) : [h('span', { text: '0' })])), cc = cols.map(c => h('div', { class: 'ngcc' }, c.length ? c.map(pill) : [h('span', { text: '0' })]));
     const grid = h('div', { class: 'nggrid', style: 'grid-template-columns:auto repeat(' + n + ',var(--ngs));--ngs:clamp(14px,calc((min(100vw,560px) - 150px - ' + (2 * n) + 'px) / ' + n + '),54px)' }, [h('div'), ...cc]);
     ex$(n).forEach(i => { grid.append(rc[i]); ex$(n).forEach(j => grid.append(cells[i * n + j])); });
@@ -3019,6 +3019,7 @@ MODULES.push({
     const rowOK = i => JSON.stringify(ngcClue(lineOf(ex$(n).map(j => st[i * n + j])))) === JSON.stringify(rows[i]), colOK = j => JSON.stringify(ngcClue(lineOf(ex$(n).map(i => st[i * n + j])))) === JSON.stringify(cols[j]);
     function render() {
       cells.forEach((e, i) => { const v = st[i], fl = v >= 1 && v <= K; e.className = 'ngc' + (fl ? ' f' : '') + (v === X ? ' x' : '') + (given.has(i) ? ' given' : '') + (showBad && fl && v !== g[(i / n) | 0][i % n] ? ' bad' : ''); e.style.background = fl && isCol && !e.className.includes('bad') ? palette[v - 1][1] : ''; e.textContent = v === X ? '✕' : ''; });
+      if (isCol) palette.forEach((_, k) => { const v = k + 1; let done = true; for (let q = 0; q < n * n && done; q++) if ((st[q] === v) !== (g[(q / n) | 0][q % n] === v)) done = false; modeBtns[k].classList.toggle('done', done); grid.querySelectorAll('.ngpill[data-c="' + v + '"]').forEach(e => e.classList.toggle('cdone', done)); });
       rc.forEach((e, i) => e.className = 'ngrc' + (rowOK(i) ? ' ok' : '')); cc.forEach((e, j) => e.className = 'ngcc' + (colOK(j) ? ' ok' : ''));
     }
     function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: picName ? 'The picture is ' + (/^[AEIOU]/.test(picName) ? 'an ' : 'a ') + picName.toLowerCase() + '!' : 'The picture is complete.' }); }
@@ -4606,7 +4607,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '162 · Dec 30';
+const APP_VERSION = '163 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
