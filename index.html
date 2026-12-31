@@ -2519,8 +2519,15 @@ MODULES.push({
     const want = [...Array(m)].map((_, a) => { const w = Array(n); G.sol[a].forEach((desk, v) => w[desk] = v); return w; });
     const val = [...Array(m)].map(() => Array(n).fill(-1)), given = new Set(); let sel = null, showBad = live();
     // entity texts use CF_ATTRS values, so map CF value order to this puzzle's names via names[a]
+    let lead = 0; const off = Math.floor(r() * 3);
     const txt = c => {
-      const E = e => CA[e.a].t(names[e.a][e.v]);
+      const LEADS = ['whoever ', 'the one who ', 'the person who '];
+      const E = e => {
+        const t = CA[e.a].t(names[e.a][e.v]);
+        if (!/^whoever /.test(t)) return t;
+        const ld = LEADS[(lead++ + off) % LEADS.length];
+        return ld + t.slice(8);
+      };
       return cfTextN(c, E, U, PREP);
     };
     const slotEls = [], rowEls = [];
@@ -4638,7 +4645,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '169 · Dec 30';
+const APP_VERSION = '170 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
