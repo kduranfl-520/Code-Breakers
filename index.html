@@ -558,7 +558,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .ngmode.on{background:#2a2118;color:#fff;border-color:#2a2118}
 .rewbadge{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.1}.rewbadge b{font-size:14px}.rewbadge small{font-size:11px;font-weight:700;opacity:.85}
 .ngsw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid #0006}
-.ngmode.done{opacity:.55}.ngmode.done::after{content:' ✓ done';color:#7fd08a;font-weight:800;margin-left:.35em}.ngpill.cdone{opacity:.3}.ngpill{border-radius:5px;padding:0 4px;margin:1px 0}
+.ngmode.done{opacity:.4}.ngpill.cdone{opacity:.3}.ngpill{border-radius:5px;padding:0 4px;margin:1px 0}
 .ngrc .ngpill{margin:0 1px}
 .ngmodes{flex-wrap:wrap}
 .ngmode{min-width:0}
@@ -4607,7 +4607,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '164 · Dec 30';
+const APP_VERSION = '165 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
