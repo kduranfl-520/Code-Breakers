@@ -551,7 +551,7 @@ html.dark .figrid .xc.blk{background:#fff}
 .reward small{opacity:.85}
 .rewbadge{font-weight:800;font-size:13px;color:var(--brass);margin-right:6px;white-space:nowrap}html[data-cat] .top:not(.home) .rewbadge{color:#ffe08a}#app.scribbling .top .rewbadge{display:none}
 .lsc{position:relative}.lsc.hintring{outline:5px solid #2b1a00;outline-offset:-5px;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff;animation:lshp 1s ease-in-out infinite;z-index:1}.lsc.hintring::after{content:'TAP';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:#2b1a00}@keyframes lshp{50%{transform:scale(.92)}}
-.nggrid{--ngs:clamp(32px,10vw,54px);width:max-content;max-width:100%;gap:2px;margin:8px auto;justify-content:center}.nggrid .ngc{width:var(--ngs);height:var(--ngs);aspect-ratio:auto}.ngcc,.ngrc{font-size:clamp(13px,3.4vw,18px)}
+.nggrid{touch-action:none;user-select:none;-webkit-user-select:none;--ngs:clamp(32px,10vw,54px);width:max-content;max-width:100%;gap:2px;margin:8px auto;justify-content:center}.nggrid .ngc{width:var(--ngs);height:var(--ngs);aspect-ratio:auto}.ngcc,.ngrc{font-size:clamp(13px,3.4vw,18px)}
 #app.play .actions:last-child{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .ngmodes{display:flex;gap:8px;justify-content:center;margin:6px 0 2px}
 .ngmode{font:700 15px system-ui,sans-serif;padding:9px 14px;border-radius:10px;border:2px solid #8b7a5a;background:#fffaf0;color:#2a2118;min-width:110px}
@@ -3001,6 +3001,20 @@ MODULES.push({
     requestAnimationFrame(fitNg); setTimeout(fitNg, 120); setTimeout(fitNg, 500);
     const onRz = () => { if (!grid.isConnected) { window.removeEventListener('resize', onRz); return; } fitNg(); };
     window.addEventListener('resize', onRz);
+    // drag across squares to fill (or erase) a whole run without lifting
+    (() => {
+      let d = null;
+      const cellAt = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY); return el ? cells.indexOf(el.closest ? el.closest('.ngc') : null) : -1; };
+      const apply = q => { if (given.has(q)) return; const want = d.val; if (want ? st[q] !== mode : st[q] === mode) { if (want ? st[q] === mode : st[q] !== mode) return; cells[q].click(); } };
+      grid.addEventListener('pointerdown', ev => { const i = cellAt(ev); if (i < 0 || ev.button > 0) return; d = { start: i, last: i, moved: false, val: st[i] === mode ? 0 : mode }; });
+      grid.addEventListener('pointermove', ev => {
+        if (!d) return; const i = cellAt(ev); if (i < 0 || i === d.last) return;
+        if (!d.moved) { d.moved = true; if (!given.has(d.start) && (d.val ? st[d.start] !== mode : st[d.start] === mode)) cells[d.start].click(); }
+        d.last = i; apply(i); ev.preventDefault();
+      });
+      const end = () => { if (d && d.moved) { window.__ngSup = true; setTimeout(() => { window.__ngSup = false; }, 60); } d = null; };
+      grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end); window.addEventListener('pointerup', end);
+    })();
     const lineOf = q => q.map(v => v >= 1 && v <= K ? v : 0);
     const rowOK = i => JSON.stringify(ngcClue(lineOf(ex$(n).map(j => st[i * n + j])))) === JSON.stringify(rows[i]), colOK = j => JSON.stringify(ngcClue(lineOf(ex$(n).map(i => st[i * n + j])))) === JSON.stringify(cols[j]);
     function render() {
@@ -4592,7 +4606,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '161 · Dec 30';
+const APP_VERSION = '162 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
@@ -4932,7 +4946,7 @@ function startPuzzle(m, opts) {
     cur.kp = kp;
   }
   setScreen(top, main, kp, true);
-  paper.addEventListener('click', ev => { if (replaying || (ev.target.closest && (ev.target.closest('.pad') || ev.target.closest('.nolog')))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
+  paper.addEventListener('click', ev => { if (window.__ngSup) { ev.stopPropagation(); ev.preventDefault(); return; } if (replaying || (ev.target.closest && (ev.target.closest('.pad') || ev.target.closest('.nolog')))) return; const pa = pathOf(paper, ev.target); if (pa && pa.length) rec({ c: pa }); }, true);
   lastPad = document.querySelector('.pad');
   document.querySelectorAll('.pad').forEach(pd => pd.addEventListener('focus', () => { lastPad = pd; }));
   setupScribble();
