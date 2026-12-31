@@ -3046,10 +3046,17 @@ MODULES.push({
       cc.forEach((e, j) => dimRuns(e, cols[j], ex$(n).map(i => st[i * n + j])));
       rc.forEach((e, i) => e.className = 'ngrc' + (rowOK(i) ? ' ok' : '')); cc.forEach((e, j) => e.className = 'ngcc' + (colOK(j) ? ' ok' : ''));
     }
-    function check() { if (ex$(n).every(i => rowOK(i) && colOK(i))) ctx.win({ note: picName ? 'The picture is ' + (/^[AEIOU]/.test(picName) ? 'an ' : 'a ') + picName.toLowerCase() + '!' : 'The picture is complete.' }); }
+    const themeEl = h('div', { class: 'theme', text: isCol ? 'Numbers give the runs in each line. Colors matter!' : 'Numbers give the runs of filled squares in each line.' });
+    function check() {
+      if (ex$(n).every(i => rowOK(i) && colOK(i))) {
+        const note = picName ? 'The picture is ' + (/^[AEIOU]/.test(picName) ? 'an ' : 'a ') + picName.toLowerCase() + '!' : 'The picture is complete.';
+        themeEl.textContent = '✔ ' + note; themeEl.style.fontWeight = '700';
+        ctx.win({ note });
+      }
+    }
     render();
     return {
-      node: h('div', {}, h('div', { class: 'theme', text: isCol ? 'Numbers give the runs in each line. Colors matter!' : 'Numbers give the runs of filled squares in each line.' }), h('div', { class: 'ngmodes' }, modeBtns, mX), grid),
+      node: h('div', {}, themeEl, h('div', { class: 'ngmodes' }, modeBtns, mX), grid),
       keys: null, noPad: true, onKey() {},
       hint() { const want = q => g[(q / n) | 0][q % n], have = q => st[q] >= 1 && st[q] <= K ? st[q] : 0; const i = ex$(n * n).find(q => !given.has(q) && want(q) !== have(q)); if (i == null) return false; st[i] = want(i) || X; given.add(i); render(); check(); return true; },
       check() { showBad = true; render(); },
@@ -4631,7 +4638,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '168 · Dec 30';
+const APP_VERSION = '169 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
