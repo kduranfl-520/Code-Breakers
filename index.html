@@ -2989,8 +2989,18 @@ MODULES.push({
     const cells = ex$(n * n).map(i => h('div', { class: 'ngc', onclick: () => { if (given.has(i)) return; st[i] = st[i] === mode ? 0 : mode; showBad = live() || showBad; render(); check(); } }));
     const pill = ([len, c]) => h('span', isCol ? { text: String(len), class: 'ngpill', style: 'background:' + palette[c - 1][1] + ';color:' + palette[c - 1][2] } : { text: String(len) });
     const rc = rows.map(c => h('div', { class: 'ngrc' }, c.length ? c.map(pill) : [h('span', { text: '0' })])), cc = cols.map(c => h('div', { class: 'ngcc' }, c.length ? c.map(pill) : [h('span', { text: '0' })]));
-    const grid = h('div', { class: 'nggrid', style: 'grid-template-columns:auto repeat(' + n + ',var(--ngs));--ngs:clamp(17px,calc((100vw - 112px - ' + (2 * n) + 'px) / ' + n + '),54px)' }, [h('div'), ...cc]);
+    const grid = h('div', { class: 'nggrid', style: 'grid-template-columns:auto repeat(' + n + ',var(--ngs));--ngs:clamp(14px,calc((min(100vw,560px) - 150px - ' + (2 * n) + 'px) / ' + n + '),54px)' }, [h('div'), ...cc]);
     ex$(n).forEach(i => { grid.append(rc[i]); ex$(n).forEach(j => grid.append(cells[i * n + j])); });
+    // fit the whole board (clues included) to the real container width, not the screen width
+    const fitNg = () => {
+      if (!grid.isConnected) return;
+      const par = grid.parentElement, cs = par && getComputedStyle(par);
+      const avail = Math.min(par ? par.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0) : 560, window.innerWidth - 16) - 4;
+      for (let s = 54; s >= 11; s--) { grid.style.setProperty('--ngs', s + 'px'); if (grid.scrollWidth <= avail) break; }
+    };
+    requestAnimationFrame(fitNg); setTimeout(fitNg, 120); setTimeout(fitNg, 500);
+    const onRz = () => { if (!grid.isConnected) { window.removeEventListener('resize', onRz); return; } fitNg(); };
+    window.addEventListener('resize', onRz);
     const lineOf = q => q.map(v => v >= 1 && v <= K ? v : 0);
     const rowOK = i => JSON.stringify(ngcClue(lineOf(ex$(n).map(j => st[i * n + j])))) === JSON.stringify(rows[i]), colOK = j => JSON.stringify(ngcClue(lineOf(ex$(n).map(i => st[i * n + j])))) === JSON.stringify(cols[j]);
     function render() {
@@ -4582,7 +4592,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '160 · Dec 30';
+const APP_VERSION = '161 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
