@@ -599,6 +599,8 @@ html.dark .cpv{filter:invert(1) hue-rotate(180deg)}
 @media(max-width:430px){.top{gap:5px;padding-left:8px;padding-right:8px}.top h2{font-size:16px;min-width:0}.top .rulesbtn,.top .livebtn,.top .themebtn,.top .pausebtn{width:30px;height:30px;flex:none}.ngrc{gap:.4em}}
 .ngcc,.ngrc{font-size:clamp(9px,calc(var(--ngs) * .5),18px)!important}.ngwrapx{overflow-x:auto}
 .updbar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:90;background:#1d3a24;border:2px solid #6fbf7f;color:#eaf7ec;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font:600 14px sans-serif;box-shadow:0 6px 18px #000a}.updbar .btn{padding:6px 12px;min-height:0}
+@media(max-width:430px){.top h2{font-size:14px;overflow:hidden}.top h2 .tsub{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rewbadge{margin-right:2px;font-size:12px}#app.play .actions{gap:5px}.actions .btn{font-size:12.5px;padding:0 4px;flex:1 1 auto;min-width:0}}
+@media(max-height:760px){#app.play .key{min-height:36px;height:38px}#app.play .btn{min-height:36px}#app.play .pad{min-height:40px}.keypad .krow,.kbd .krow{gap:5px}}
 </style></head>
 <body><div id="app"></div><script>
 function live() { try { return !!(cur && save.liveBy && save.liveBy[cur.m.id]); } catch (e) { return false; } }
@@ -4689,7 +4691,7 @@ const SAVE_KEY = 'codeBreakers.endless.v1';
 let save = { solved: {}, streak: {}, best: {}, diff: {}, seen: {}, dark: null, theme: 'mixed', favs: {}, cases: [], liveBy: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) save = Object.assign(save, s); } catch (e) {}
 save.cases = (save.cases || []).filter(c => c.m !== 'towers' && c.m !== 'lights' && c.m !== 'minefield');
-const APP_VERSION = '174 · Dec 30';
+const APP_VERSION = '175 · Dec 30';
 const INKS = ['#1f3a73', '#b3261e', '#1b6b2f', '#6a2c91', '#d6277f', '#0b6b73', '#a85a00', '#222222'];
 function applyInk() { document.documentElement.style.setProperty('--ink', save.ink || INKS[0]); }
 applyInk();
